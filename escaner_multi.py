@@ -11,7 +11,7 @@ from xm_forex.mt5_bridge import export_close_to_mt5
 import main as core_main
 
 BASE_CFG = copy.deepcopy(load_config())
-BEST_PAIRS = ["USD/JPY", "CAD/JPY"]
+BEST_PAIRS = ["USD/JPY", "USD/CHF"]
 
 def _apply_profile(mode_name):
     cfg = copy.deepcopy(BASE_CFG)

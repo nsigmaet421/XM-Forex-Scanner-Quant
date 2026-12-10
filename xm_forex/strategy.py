@@ -1,3 +1,4 @@
+import pandas as pd
 # Capa de analisis en vivo. Construye feats y llama a decide().
 # Lee tf_fast y tf_slow dinamicamente desde CFG["market"].
 from . import indicators as ind
@@ -65,6 +66,11 @@ def analyze(pair, df_fast, df_slow, fast_label=None, slow_label=None):
         int(cfg["strategy"]["ema_fast"]),
         int(cfg["strategy"]["ema_slow"])
     )
+    # Escudo Anti-Gap de Fin de Semana (Viernes >= 16:00 UTC)
+    cut_hr = int(cfg.get("risk", {}).get("friday_cutoff_utc", 16))
+    last_dt = pd.to_datetime(df_fast["datetime"].iloc[-1], utc=True)
     out = decide(pair, feats, cfg)
+    if last_dt.dayofweek == 4 and last_dt.hour >= cut_hr and out["direction"] in ("BUY", "SELL"):
+        out["blocks"].append(f"Escudo Anti-Gap Viernes (>={cut_hr}:00 UTC)")
     out["feats"] = feats
     return out
