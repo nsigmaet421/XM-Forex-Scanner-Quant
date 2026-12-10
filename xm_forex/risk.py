@@ -200,46 +200,36 @@ def stopout_pips(pair, lot, price, equity, margin_mxn, usdmxn):
 
 def check_correlation(pair, open_pairs, frames_dict, window=50):
     import numpy as np
+    import pandas as pd
     if not open_pairs or pair not in frames_dict:
         return False, 0.0, None
     df_new = frames_dict[pair][0] if isinstance(frames_dict[pair], tuple) else frames_dict[pair]
     if df_new is None or len(df_new) < window + 2:
         return False, 0.0, None
-    ret_new = df_new["close"].pct_change().dropna().tail(window).to_numpy(dtype=float)
-    max_corr = 0.0
-    worst_pair = None
+
+    a = df_new[["datetime", "close"]].copy()
+    a["ret"] = a["close"].pct_change()
+
+    max_corr, worst_pair = 0.0, None
     max_allowed = float(CFG.get("risk", {}).get("max_pair_correlation", 0.75))
+
     for op in open_pairs:
         if op == pair or op not in frames_dict:
             continue
         df_op = frames_dict[op][0] if isinstance(frames_dict[op], tuple) else frames_dict[op]
         if df_op is None or len(df_op) < window + 2:
             continue
-        ret_op = df_op["close"].pct_change().dropna().tail(window).to_numpy(dtype=float)
-        n = min(len(ret_new), len(ret_op))
-        if n >= 20:
-            c = abs(float(np.corrcoef(ret_new[-n:], ret_op[-n:])[0, 1]))
-            if c > max_corr:
-                max_corr = c
-                worst_pair = op
+        b = df_op[["datetime", "close"]].copy()
+        b["ret"] = b["close"].pct_change()
+
+        m = pd.merge(a[["datetime", "ret"]], b[["datetime", "ret"]],
+                     on="datetime", suffixes=("_new", "_op")).dropna().tail(window)
+        if len(m) < 20:
+            continue
+        c = abs(float(m["ret_new"].corr(m["ret_op"])))
+        if np.isfinite(c) and c > max_corr:
+            max_corr, worst_pair = c, op
+
     if max_corr > max_allowed:
         return True, max_corr, worst_pair
     return False, max_corr, worst_pair
-
-
-def kelly_risk_pct(default_pct=1.0):
-    from . import db
-    closed = db.closed_trades(limit=40)
-    if len(closed) < 15:
-        return float(default_pct)
-    pnls = [float(t["pnl_mxn"] or 0.0) for t in closed]
-    wins = [x for x in pnls if x > 0]
-    losses = [-x for x in pnls if x < 0]
-    if not wins or not losses:
-        return float(default_pct)
-    w = len(wins) / len(pnls)
-    r_ratio = (sum(wins) / len(wins)) / (sum(losses) / len(losses))
-    kelly = w - ((1.0 - w) / max(0.1, r_ratio))
-    # Kelly fraccionario (25%) acotado entre 0.5% y 1.5%
-    frac_kelly_pct = (kelly * 0.25) * 100.0
-    return max(0.5, min(1.5, frac_kelly_pct))

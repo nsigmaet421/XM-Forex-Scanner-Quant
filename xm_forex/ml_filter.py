@@ -67,7 +67,7 @@ def _get_model():
 def predict_win_prob(clf, feat_dict):
     model = clf or _get_model()
     if model is None:
-        return 1.0
+        return None
     x = np.array([[float(feat_dict.get(k, 0.0)) for k in FEATURE_COLS]], dtype=float)
     return float(model.predict_proba(x)[0][1])
 

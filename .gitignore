@@ -7,3 +7,5 @@ __pycache__/
 backups/
 data/history/*.csv
 data/reports/*.md
+
+data/raw_mt5/
