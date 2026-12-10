@@ -1,0 +1,141 @@
+XM FOREX SCANNER FINAL v6.0.0 - SOLO ANALISIS Y SIMULACION
+
+PASOS
+1. Doble clic en INSTALAR.bat (una sola vez).
+2. Abre .env con Bloc de notas y pega tu clave de Twelve Data.
+3. Doble clic en INICIAR.bat y elige opcion.
+
+OPCIONES INICIAR.bat
+1 = escanear una vez
+2 = monitor continuo
+3 = panel Streamlit
+4 = Etapa 5: backtest de cartera + walk-forward + Monte Carlo
+5 = pruebas de fontaneria
+
+NOVEDADES v6.0.0
+- Backtest de CARTERA COMPARTIDA: todos los pares operan sobre una sola
+  cuenta de $3,000 MXN, con max_open_positions, max_simultaneous_same_currency,
+  margen total <= 50% del equity, filtro SL vs stop-out y bloqueo global
+  por perdida diaria. El desglose por par es solo informativo.
+- Sin look-ahead en la vela lenta: la vela diaria se alinea por su hora de
+  CIERRE. Una vela rapida a las 12:00 del dia D solo lee la vela lenta de D-1.
+- Comision por lote aplicada al backtest si commission_per_lot > 0.
+- Cache historico con frescura: si el CSV local tiene 3 dias habiles o menos,
+  Etapa 5 lo usa directo y NO re-descarga 5,000 velas.
+- Actualizacion incremental: con cache local, main.py y Etapa 5 piden solo
+  30 velas recientes y las fusionan sin duplicados.
+- Importacion de historial profundo exportado desde MetaTrader 5.
+
+PERFIL ACTIVO POR DEFECTO
+mode = mediano_plazo
+Cuenta: XM Ultra Low Micro, MXN, 1:100, Swap-Free.
+Balance virtual: $3,000 MXN.
+Riesgo por operacion: 1.0% = $30 MXN.
+Temporalidad rapida: 4h.
+Temporalidad lenta: 1day.
+Max holding: 336 horas = 14 dias.
+Scan interval: 14400 s = 4 horas.
+
+PARES POR DEFECTO
+USD/JPY, EUR/GBP, AUD/CAD.
+Estos tres pares no comparten monedas entre si, lo que permite
+max_simultaneous_same_currency = 1 sin impedir abrir las 3 posiciones.
+
+HISTORIAL PROFUNDO DESDE METATRADER 5 (recomendado)
+Sirve para que Etapa 5 tenga miles de velas sin gastar creditos de Twelve Data.
+
+1. Abre MetaTrader 5.
+2. Presiona Ctrl + U (o menu Ver -> Simbolos).
+3. Selecciona el par, por ejemplo USD/JPY.
+4. Entra a la pestana "Barras".
+5. Elige la temporalidad (4h, 1day, etc.) y el rango de fechas.
+6. Pulsa "Exportar" y guarda el CSV.
+7. Copia el CSV a la carpeta del proyecto y ejecuta en CMD:
+
+     python importar_mt5.py USDJPY_4h.csv
+
+   Con nombre y temporalidad explicitos:
+
+     python importar_mt5.py --pair USD/JPY --interval 4h barras.csv
+
+   Si el servidor MT5 no esta en UTC, indica las horas de adelanto.
+   El script las resta para guardar todo en UTC:
+
+     python importar_mt5.py --utc-offset 2 USDJPY_4h.csv
+
+   Para reemplazar el cache en vez de fusionarlo:
+
+     python importar_mt5.py --no-merge USDJPY_4h.csv
+
+El script acepta columnas <DATE>,<TIME>,<OPEN>,<HIGH>,<LOW>,<CLOSE>
+separadas por tabuladores o comas, y guarda el resultado estandar en:
+
+     data/history/USD_JPY_4h.csv
+     data/history/USD_JPY_1day.csv
+
+Despues de importar, Etapa 5 usa ese historial directo mientras tenga
+3 dias habiles o menos de antiguedad. Si esta mas viejo, pide solo 30 velas
+nuevas a Twelve Data y las fusiona sin duplicados.
+
+CONSUMO DE CREDITOS
+Sin cache: la primera descarga de Etapa 5 pide 5,000 velas (rapida) y
+1,250 velas (lenta) por par. Con cache fresco: 0 llamadas.
+Con cache viejo o en main.py: 30 velas por par y temporalidad.
+main.py usa 3 pares x 2 temporalidades = 6 llamadas API por escaneo.
+Para mantener ese limite, main.py usa USD/MXN fallback del config
+y no consulta USD/MXN en vivo en cada escaneo.
+Si quieres USD/MXN real en vivo, cambia en main.py:
+  usdmxn = float(CFG["account"].get("usd_mxn_fallback", 19.85))
+por:
+  usdmxn, fx_live = data.usd_mxn()
+Eso agregaria 1 credito mas por escaneo.
+
+CAMBIAR A CORTO PLAZO (1 a 2 dias)
+Edita config.json y cambia solamente:
+
+  "mode": "corto_plazo"
+
+Valores exactos del perfil corto_plazo:
+
+  market.tf_fast                 = "1h"
+  market.tf_slow                 = "4h"
+  market.scan_interval_seconds   = 900
+  risk.max_holding_hours         = 36
+  strategy.sl_atr_multiplier     = 1.8
+  strategy.tp_rr                 = 2.0
+  strategy.swing_lookback        = 12
+  strategy.score_threshold       = 70
+
+NOTA NUMERICA IMPORTANTE SOBRE PIPS
+Con contract_size = 1000 y lot = 0.01, la posicion real es de 10 unidades.
+En USD/JPY, con precio ~150 y USD/MXN ~19.85, el valor correcto es ~$0.013 MXN/pip.
+La referencia ~$0.12 MXN/pip corresponde a 100 unidades:
+  - lot = 0.1 con contract_size = 1000, o
+  - lot = 0.01 con contract_size = 10000.
+El bug antiguo inflaba a ~$120 MXN/pip porque usaba 100,000 como base.
+Este proyecto corrige eso y protege contra esa inflacion.
+
+CRUCES SIN USD
+EUR/GBP, AUD/CAD, GBP/JPY y similares ahora se calculan usando tasas fallback:
+  gbpusd_fallback, audusd_fallback, usdcad_fallback, usdchf_fallback, nzdusd_fallback.
+El sistema marca esos valores como aproximados, pero YA NO BLOQUEA la senal
+solo por ser aproximada. La senal puede ser ACTIONABLE si pasa riesgo, margen,
+stop-out y limites de posiciones.
+
+LIMITACIONES IMPORTANTES
+- Feed externo (Twelve Data), NO es bid/ask de XM. Todo es virtual.
+- No envia ordenes reales.
+- Margin call 50% / stop-out 20% son referencia del acuerdo general:
+  margin_levels_verified=false hasta confirmar TU contrato.
+- contract_size=1000 (Ultra Low Micro). specs_verified=false: verificar
+  volumen minimo e incremento en la plataforma.
+- Estrategia hipotesis (EMA+RSI+ATR, score heuristico). NO validada.
+  El score NO es probabilidad de exito.
+- Cuota free Twelve Data (8 creditos/min, 800/dia): default 3 pares.
+  Para 12 pares necesitas plan de pago.
+- Simulador conservador: si SL y TP caen en la misma vela, cuenta SL primero.
+- Etapa 5 incluida. Un veredicto PASS significa "candidata a paper trading",
+  NO rentabilidad garantizada.
+- El historial importado desde MT5 puede incluir la vela en curso; el
+  backtest usa velas cerradas para las senales, pero revisa el rango si
+  ves un salto en el ultimo registro.
