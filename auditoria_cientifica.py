@@ -3,7 +3,7 @@ from xm_forex import data, history, backtest
 from xm_forex.science_suite import full_risk_metrics, probability_of_overfitting, hour_performance_table
 
 cfg = load_config()
-pairs = ["USD/JPY", "USD/CHF"]
+pairs = ["USD/JPY"]
 usdmxn, _ = data.usd_mxn()
 frames = {p: (history.load_history(p, "4h"), history.load_history(p, "1day")) for p in pairs}
 

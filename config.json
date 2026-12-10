@@ -48,8 +48,7 @@
   },
   "market": {
     "pairs": [
-      "USD/JPY",
-      "USD/CHF"
+      "USD/JPY"
     ],
     "pairs_full": [
       "EUR/USD",
