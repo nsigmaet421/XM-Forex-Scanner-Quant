@@ -77,8 +77,11 @@ def scan_once():
 
         if sig["direction"] in ("BUY", "SELL") and not sig["blocks"] and CFG.get("strategy", {}).get("use_ml_filter", False):
             prob = predict_win_prob(None, extract_ml_features(sig.get("feats") or sig, sig["direction"]))
-            sig["reasons"].append("ML_prob=" + format(prob * 100.0, ".1f") + "%")
-            if prob < float(CFG["strategy"].get("ml_min_prob", 0.44)):
+            if prob is None:
+                sig["blocks"].append("ML activo sin modelo entrenado")
+            else:
+                sig["reasons"].append("ML_prob=" + format(prob * 100.0, ".1f") + "%")
+                if prob < float(CFG["strategy"].get("ml_min_prob", 0.48)):
                 sig["blocks"].append("filtro IA probabilidad baja (" + format(prob * 100.0, ".1f") + "%)")
 
         if sig["direction"] in ("BUY", "SELL") and not sig["blocks"]:

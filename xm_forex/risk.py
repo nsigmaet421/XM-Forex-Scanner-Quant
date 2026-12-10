@@ -233,3 +233,20 @@ def check_correlation(pair, open_pairs, frames_dict, window=50):
     if max_corr > max_allowed:
         return True, max_corr, worst_pair
     return False, max_corr, worst_pair
+
+
+def kelly_risk_pct(default_pct=1.0):
+    from . import db
+    closed = db.closed_trades(limit=60)
+    if len(closed) < 50:
+        return float(default_pct)
+    pnls = [float(t.get("pnl_mxn") or 0.0) for t in closed]
+    wins = [x for x in pnls if x > 0]
+    losses = [-x for x in pnls if x < 0]
+    if not wins or not losses:
+        return float(default_pct)
+    p = len(wins) / len(pnls)
+    b = (sum(wins) / len(wins)) / (sum(losses) / len(losses))
+    kelly = max(0.0, p - ((1.0 - p) / b))
+    frac_kelly_pct = (kelly * 0.25) * 100.0
+    return max(0.5, min(1.5, frac_kelly_pct))
