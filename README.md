@@ -259,3 +259,26 @@ XM_Forex_Scanner_Final/
 * **Fase 3 — Triple Barrier + Meta-Labeling (AUDITADA):** Implementados `triple_barrier.py` y `meta_labeling.py` (*Purging + Embargo + Uniqueness*). Se mantiene `v13.0` como baseline ganador.
 * **Fase 4 — Validacion en Vivo Demo & Transicion a Real (EN CURSO):** Acumular 4 a 8 semanas en Demo y luego cambiar `demo_scale=1.0` en `xm_forex/mt5_bridge.py` para operar en cuenta Real Ultra Low Micro (`$3,000 MXN`).
 * **Fase 5 — Escalamiento Multi-Activo (`$30,000 MXN+`):** Al escalar capital a `$30,000 MXN` (manteniendo apalancamiento `1:100` y subiendo riesgo gradualmente hacia Kelly `2.0% - 2.5%`), habilitar contratos de Oro (`GOLD#`) y Solana (`SOLUSD#`) mediante modelos especialistas dedicados.
+
+---
+
+## 6. Inteligencia Artificial (Machine Learning) y Mecanica Operativa en Vivo
+
+### Rol Exacto del Machine Learning (Regresion Logistica Regularizada)
+En este sistema, el **Machine Learning NO intenta predecir la direccion del precio por si solo** (lo cual genera sobreajuste), sino que funciona como un **auditor probabilistico de doble filtro** entrenado estrictamente sin mirar el futuro (*Walk-Forward*):
+
+1. **Filtro Probabilistico de Entrada (`xm_forex/ml_filter.py`):**
+   * **Cuando actua:** Antes de ejecutar cualquier senal aprobada por los filtros fractales (`Hurst R/S`, `Entropia`, `Kalman` y `OU`) en horizonte de mediano plazo (`4h / 1day`).
+   * **Como decide:** Evalua un vector de estado (`ADX`, `RSI`, `Z-Score`, `ATR_ratio`, distancia normalizada a `EMA20` y `EMA200`, hora UTC y direccion) mediante una **Regresion Logistica con escalado estandar (`StandardScaler` + penalizacion `L2`)**. Si la probabilidad estimada de exito es menor a `0.48` (`ml_min_prob`), descarta la operacion.
+2. **Clasificador de Salidas Dinamicas (`xm_forex/ml_exit.py`):**
+   * **Cuando actua:** Cada **15 minutos** durante el ciclo de vigilancia rapida, unicamente sobre operaciones abiertas que ya acumulan una ganancia flotante igual o superior a **`+0.85R`**.
+   * **Como decide:** Analiza si el impulso de Kalman se esta agotando y si sube la entropia. Si la probabilidad de continuacion cae por debajo de **`0.36`**, emite la instruccion **`CLOSE_EARLY`** hacia MetaTrader 5 para asegurar la ganancia flotante antes de un retroceso.
+
+### Mecanica Completa del Ciclo de Vida de una Operacion (Lazo Cerrado)
+1. **Descubrimiento (Python — Reloj Lento `1h` / `4h`):** `escaner_multi.py` actualiza velas, verifica el **Escudo de Noticias** (`news_shield.py`), revisa el **Kill Switch Diario (`-2.0%`)** y valida que la correlacion entre `USD/JPY` y `CAD/JPY` sea `<= 0.75`.
+2. **Dimensionamiento Exacto (`xm_forex/risk.py`):** Consulta el tipo de cambio `USD/MXN` en vivo desde MT5 y calcula el lote Micro exacto para que la distancia al `Stop Loss` equivalga al **`1.00%` del balance (`$30.00 MXN` en cuenta de `$3,000 MXN`)**.
+3. **Transmision por Puente JSON (`xm_forex/mt5_bridge.py`):** Escribe la orden con un `id` unico en `MetaQuotes\Terminal\Common\Files\xm_ordenes.json`.
+4. **Ejecucion y Defensa Tick-a-Tick (`mt5_ea/XM_Bridge_Executor.mq5`):**
+   * Cada 5 segundos lee el archivo JSON y ejecuta la orden en `USDJPY#` o `CADJPY#`.
+   * **Break-Even + Trailing Stop ATR:** Al avanzar `+1.5R`, sube el `Stop Loss` por encima del precio de entrada (`entry + 0.15 * init_risk`, eliminando el riesgo de perdida) y lo arrastra detras del precio a `2.0 * ATR(4H)`.
+   * **Piramidacion Antifragil (`_PYR`):** En ese mismo punto (`+1.5R`, ya con riesgo neto `$0 MXN`), abre automaticamente un segundo bloque de refuerzo del **`65%`** del lote inicial para multiplicar la ganancia si la tendencia continua.
