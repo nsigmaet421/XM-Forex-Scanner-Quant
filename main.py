@@ -82,7 +82,7 @@ def scan_once():
             else:
                 sig["reasons"].append("ML_prob=" + format(prob * 100.0, ".1f") + "%")
                 if prob < float(CFG["strategy"].get("ml_min_prob", 0.48)):
-                sig["blocks"].append("filtro IA probabilidad baja (" + format(prob * 100.0, ".1f") + "%)")
+                    sig["blocks"].append("filtro IA probabilidad baja (" + format(prob * 100.0, ".1f") + "%)")
 
         if sig["direction"] in ("BUY", "SELL") and not sig["blocks"]:
             blocked_news, news_msg = check_news_block(pair, minutes_before=60, minutes_after=30)

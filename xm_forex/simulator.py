@@ -93,9 +93,9 @@ def manage_open(frames, usdmxn):
                 if be_trigger_rr > 0 and not be_triggered and initial_risk_dist > 0:
                     if hi >= float(t["entry"]) + be_trigger_rr * initial_risk_dist:
                         current_sl = max(current_sl, float(t["entry"]) + cost_dist)
-                _tm = float(CFG["risk"].get("trailing_atr_mult", 2.0))
-                if _tm > 0 and atr_now > 0:
-                    current_sl = max(current_sl, float(bar["high"]) - _tm * atr_now)
+                        _tm = float(CFG["risk"].get("trailing_atr_mult", 2.0))
+                        if _tm > 0 and initial_risk_dist > 0:
+                            current_sl = max(current_sl, float(b["high"]) - (_tm / 2.2) * initial_risk_dist)
                         be_triggered = True
                         if lo <= current_sl:
                             exit_px, reason = current_sl, "SL"
@@ -110,9 +110,9 @@ def manage_open(frames, usdmxn):
                 if be_trigger_rr > 0 and not be_triggered and initial_risk_dist > 0:
                     if lo <= float(t["entry"]) - be_trigger_rr * initial_risk_dist:
                         current_sl = min(current_sl, float(t["entry"]) - cost_dist)
-                _tm = float(CFG["risk"].get("trailing_atr_mult", 2.0))
-                if _tm > 0 and atr_now > 0:
-                    current_sl = min(current_sl, float(bar["low"]) + _tm * atr_now)
+                        _tm = float(CFG["risk"].get("trailing_atr_mult", 2.0))
+                        if _tm > 0 and initial_risk_dist > 0:
+                            current_sl = min(current_sl, float(b["low"]) + (_tm / 2.2) * initial_risk_dist)
                         be_triggered = True
                         if hi >= current_sl:
                             exit_px, reason = current_sl, "SL"

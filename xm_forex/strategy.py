@@ -65,4 +65,6 @@ def analyze(pair, df_fast, df_slow, fast_label=None, slow_label=None):
         int(cfg["strategy"]["ema_fast"]),
         int(cfg["strategy"]["ema_slow"])
     )
-    return decide(pair, feats, cfg)
+    out = decide(pair, feats, cfg)
+    out["feats"] = feats
+    return out
