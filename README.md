@@ -1,3 +1,64 @@
+# XM Forex Scanner & Quantitative Execution Engine (`v13.0` — Candidata a Paper Trading)
+
+> **Proposito de este documento:** Bitacora tecnica, cientifica y operativa de **reconstruccion total** (*Disaster Recovery*). Esta redactada para que, partiendo desde cero y sin contexto previo, sea posible entender toda la evolucion del proyecto, la fisica exacta de la cuenta **XM Global Ultra Low Micro (MXN)**, por que se tomaron cada una de las decisiones matematicas y como levantar el ecosistema completo en minutos.
+
+---
+
+## 1. Historia del Proyecto: De Idea Inicial a Sistema Cuantitativo Auditado
+
+Este sistema nacio con el objetivo de construir un **motor algoritmico autonomo** capaz de analizar el mercado Forex en tiempo real, filtrar ruido estadistico, gestionar el riesgo de forma estricta sobre un capital inicial real de **$3,000.00 MXN** y ejecutar ordenes automaticamente en **MetaTrader 5 (XM Global Limited)** sin intervencion emocional.
+
+### Evolucion Cronologica y Lecciones Aprendidas (Lo que funciono vs. Lo que se descarto)
+
+1. **Version 1.0 – 3.0 (Base Tecnica y Conexion):**
+   * Se construyo el escaner con medias moviles (`EMA 20/50/200`), `RSI 14`, `ATR 14`, `ADX 14` y `Z-Score`, conectado a Twelve Data y Yahoo Finance.
+   * **Primer hallazgo critico:** Operar solo con indicadores tecnicos clasicos generaba demasiadas senales falsas en mercados laterales y no contemplaba el tipo de cambio real `USD/MXN` ni las restricciones de margen de una cuenta en pesos mexicanos.
+2. **Version 4.0 – 6.0 (Gestion de Riesgo Institucional + Puente MT5 + Noticias):**
+   * Se incorporo **Criterio de Kelly Fraccionario (`0.25x`)**, **Matriz de Correlacion en Tiempo Real (`r <= 0.75`)** para evitar duplicar riesgo en divisas hermanas, **Escudo de Calendario Economico (`news_shield.py`)** que bloquea entradas 60 minutos antes de noticias de alto impacto (Fed, BoJ, NFP) y el **Puente JSON bidireccional** hacia el Expert Advisor **`XM_Bridge_Executor.mq5`** en MetaTrader 5.
+3. **Version 7.0 – 8.2 (Geometria Fractal, Teoria del Caos, Kalman y Ornstein-Uhlenbeck):**
+   * **Problema detectado:** Los indicadores clasicos tienen retraso (*lag*) y fallan cuando el mercado entra en ruido aleatorio.
+   * **Solucion matematica:**
+     * **Exponente de Hurst (`R/S` de Mandelbrot):** Mide la memoria fractal de la serie. Si `0.47 <= H <= 0.53` (caminata aleatoria), el bot bloquea cualquier operacion. Si `H > 0.53` (persistencia), habilita seguimiento de tendencia; si `H < 0.47` (antipersistencia), habilita reversion elastica.
+     * **Entropia de Permutacion (`perm_entropy`):** Bloquea el mercado cuando el desorden estructural supera `0.96`.
+     * **Filtro de Kalman 1D (`kalman_filter`):** Estima la velocidad oculta de tendencia sin el retraso de las EMAs.
+     * **Proceso de Ornstein-Uhlenbeck (`ou_halflife`):** En rangos, mide la velocidad de reversion a la media (*half-life*) y exige que este entre `2` y `48` velas antes de operar contra-tendencia.
+     * **Ajuste de Ratio Riesgo/Beneficio (`RR = 2.50`):** Dejar correr las tendencias hasta `2.5x` el riesgo inicial elevo significativamente la esperanza matematica.
+4. **Version 9.0 – 9.1 (Experimento Anti-Stop-Hunt — Descartado):**
+   * Se probo entrar por mechas largas de barrido de liquidez (`Liquidity Sweep`) y desplazar el *Stop Loss* lejos de numeros redondos (`.00` y `.50`).
+   * **Resultado cientifico:** Agrandar el *Stop Loss* aumento las perdidas cuando el precio continuaba cayendo y elevo la probabilidad de ruina a `7.20%`. **Se descarto y se restauro el nucleo `v8.2`.**
+5. **Version 10.0 – 12.0 (Piramidacion Antifragil + IA de Salidas Dinamicas + Doble Frecuencia):**
+   * **Piramidacion Antifragil (*Zero-Risk Pyramiding*):** Cuando una posicion avanza `+1.5x` veces el riesgo inicial, el sistema mueve el `SL` a ganancia asegurada (`entry + 0.15 * init_risk`, dejando el riesgo neto en `$0 MXN`) y anade un **segundo bloque de refuerzo (`0.65x` del lote)** si `Kalman` y `Hurst > 0.53` confirman continuacion.
+   * **Doble Frecuencia Sincronizada (`escaner_multi.py`):** Reloj lento de apertura (`1h` / `4h` al cierre de vela) combinado con reloj rapido de vigilancia dinamica cada **15 minutos (`900s`)** mientras haya posiciones abiertas.
+6. **Version 13.0 Actual (Torneo de 15–19 Anos Reales de XM — `CANDIDATA A PAPER TRADING`):**
+   * **El descubrimiento mas importante del proyecto:** Al exportar directamente desde MetaTrader 5 los historiales completos de **15 a 19 anos (2007–2026)** y auditar 13 activos distintos (Forex, Oro, Indices, Gas Natural y Criptomonedas) con sus contratos y spreads reales de XM:
+     * Se descubrio que `AUD/USD`, `EUR/JPY`, `GBP/JPY`, `USD/CHF`, `ETH/USD`, `CHN50` y `NGAS` pierden dinero o empatan a largo plazo.
+     * **Unicamente `USD/JPY` (`PF 1.28`, `OOS PF 1.39`) y `CAD/JPY` (`PF 1.03`, `OOS PF 1.09`) demostraron ventaja estructural sostenida durante 15 anos completos**, aprobando **las 6 puertas cientificas de la Etapa 5** al mismo tiempo (`OOS PF = 1.30`, `130 trades OOS`, `+$576.97 MXN OOS`, `PBO = 9.0%`, `0.00%` probabilidad de ruina).
+7. **Auditorias Doctrinales Negativas (Experimentos 2A, 2B y 3A — Descartados por Rigor Cientifico):**
+   * Siguiendo la doctrina de **Marcos Lopez de Prado (*AFML*)**, **James Hamilton** y **Lo & MacKinlay**, se sometio a `v13.0` a tres pruebas estrictas fuera de muestra:
+     * *Triple Barrier corta (`72h`) + Meta-Labeling (`Purging + Embargo + Sample Uniqueness`)*: `AUC OOS = 0.532 < 0.55` y `Prob(B > A) = 51.1%` -> **Descartado.**
+     * *Hurst por Variance-Ratio (Lo & MacKinlay)*: `Prob(B > A) = 28.9%` -> **Descartado (Hurst R/S actual es superior).**
+     * *Filtro Causal Markov-Switching de Hamilton (3 estados)*: `Prob(B > A) = 51.8%` -> **Descartado.**
+
+---
+
+## 2. Especificaciones Exactas de la Cuenta y Mecanica Operativa
+
+### Configuracion de Cuenta (XM Global Limited)
+* **Tipo de cuenta:** `Ultra Low Micro` (Swap-Free = `True`, sin comisiones por lote, spreads desde `0.8 pips`).
+* **Divisa base:** `MXN` (Pesos Mexicanos).
+* **Capital base de diseno:** `$3,000.00 MXN` (escalable proporcionalmente a `$30,000.00 MXN+`).
+* **Apalancamiento:** `1:100` *(Punto optimo institucional: congela solo ~$69 MXN de garantia por operacion de `0.35` Micro, dejando >93% de margen libre y manteniendo el nivel de margen >1,400%, lejos del Stop Out de 20%)*.
+* **Tamano de contrato (`contract_size`):** `1,000` unidades por `1.00` lote Micro (`min_lot = 0.01`, `lot_step = 0.01`).
+
+### Reglas de Gestion de Riesgo y Ejecucion
+* **Riesgo por operacion:** `1.00%` del balance (`$30.00 MXN` en cuenta de `$3,000 MXN`).
+* **Stop Loss Estructural:** `min(entry - 2.20 * ATR, swing_low_20 - 0.25 * ATR)` para compras (inverso en ventas).
+* **Take Profit:** `2.50x` la distancia del riesgo (`RR = 2.50`).
+* **Duracion maxima:** `336 horas` (14 dias) en perfil `mediano_plazo` (`4h / 1day`) y `48 horas` en `corto_plazo` (`1h / 4h`).
+* **Frenos de seguridad:**
+  * *Kill Switch Diario:* Bloquea nuevas entradas si la perdida del dia alcanza `-2.0%` (`-$60.00 MXN`).
+  * *Escudo de Correlacion:* Bloquea abrir un segundo activo si su correlacion movil supera `0.75` con una posicion abierta.
+  * *Escala Demo (`demo_scale`):* En `xm_forex/mt5_bridge.py`, `demo_scale=0.01` envia el lote minimo (`0.01`) durante pruebas en Demo; **cambiar a `demo_scale=1.0` al pasar a cuenta Real**.
 ﻿# XM Forex Scanner & Quantitative Execution Engine (`v13.0` — Candidata a Paper Trading)
 
 > **Propósito de este documento:** Bitácora técnica, científica y operativa de **reconstrucción total** (*Disaster Recovery*). Está redactada para que, partiendo desde cero y sin contexto previo, sea posible entender toda la evolución del proyecto, la física exacta de la cuenta **XM Global Ultra Low Micro (MXN)**, por qué se tomaron cada una de las decisiones matemáticas y cómo levantar el ecosistema completo en minutos.
