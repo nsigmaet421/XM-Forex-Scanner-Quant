@@ -141,3 +141,60 @@ Si alguna vez pierdes tu computadora o reinstalas Windows, sigue estos 5 pasos p
   2. Cambiar `demo_scale=1.0` en `xm_forex/mt5_bridge.py` y arrancar en cuenta **Real Ultra Low Micro (`$3,000 MXN`)** con riesgo `1.0%` (`$30 MXN`/trade).
 * **Fase 5 — Escalamiento Multi-Activo (`$30,000 MXN+` — Largo Plazo):**
   * Al escalar el capital a `$30,000 MXN` (manteniendo apalancamiento `1:100` y subiendo gradualmente riesgo hacia el óptimo de Kelly `2.0% – 2.5%`), se habilitan contratos de **Oro (`GOLD#`, `0.01` lot = `~$300 MXN` riesgo)** y **Solana (`SOLUSD#`)** mediante modelos especialistas dedicados por activo en un laboratorio aislado.
+
+---
+
+## 3. Arquitectura del Proyecto (Mapa de Archivos)
+
+```text
+XM_Forex_Scanner_Final/
+├── config.json                  # Parametros maestros (pares USD/JPY, CAD/JPY, perfiles 1h/4h y 4h/1day)
+├── main.py                      # Motor principal de escaneo, tamano de lote, correlacion y puente MT5
+├── escaner_multi.py             # Orquestador v12.0 de Doble Frecuencia (Apertura 1h/4h + Vigilancia 15m)
+├── run_etapa5.py                # Validador cientifico completo (Walk-Forward OOS + Costos x2 + Monte Carlo)
+├── auditoria_cientifica.py      # Metricas institucionales (Sharpe, Sortino, Calmar, VaR/CVaR, PBO, Heatmap)
+├── importar_mt5.py              # Importador de barras historicas CSV desde MetaTrader 5 a UTC
+├── dashboard.py                 # Tablero visual interactivo en Streamlit
+├── 1_SOLO_CORTO_PLAZO.bat       # Ejecutable directo horizonte 1h / 4h
+├── 2_SOLO_MEDIANO_PLAZO.bat     # Ejecutable directo horizonte 4h / 1day
+├── 3_AMBOS_PLAZOS.bat           # Ejecutable dual recomendado (opera ambos horizontes sincronizados)
+├── mt5_ea/
+│   └── XM_Bridge_Executor.mq5   # Robot Expert Advisor v5.0 en MQL5 para MetaTrader 5
+└── xm_forex/
+    ├── indicators.py            # Hurst R/S, Entropia de Permutacion, Kalman 1D, Ornstein-Uhlenbeck, ATR, ADX
+    ├── decide.py                # Motor de decision dual (Tendencia Fractal vs. Reversion OU)
+    ├── strategy.py              # Orquestacion de features, regimen y reglas de entrada
+    ├── risk.py                  # Calculo exacto de valor de pip en MXN, margen, lote y correlacion
+    ├── simulator.py             # Gestion de posiciones virtuales, Break-Even, Trailing ATR y Kill Switch
+    ├── backtest.py              # Simulador historico de cartera compartida con Piramidacion Antifragil
+    ├── ml_filter.py             # Filtro probabilistico de entrada (Regresion Logistica regularizada)
+    ├── ml_exit.py               # Clasificador ML de salidas dinamicas (CLOSE_EARLY ante agotamiento)
+    ├── news_shield.py           # Escudo de calendario economico de alto impacto
+    ├── mt5_bridge.py            # Exportador de ordenes JSON hacia Common\Files\xm_ordenes.json
+    ├── science_suite.py         # Suite de riesgo institucional y calculo de Overfitting (PBO)
+    ├── triple_barrier.py        # Etiquetador Triple Barrera (Marcos Lopez de Prado)
+    ├── meta_labeling.py         # Purging, Embargo y Sample Uniqueness
+    ├── microstructure.py        # Perfil de spread medido por hora UTC
+    ├── history.py               # Gestion y validacion de integridad de cache historico
+    └── db.py                    # Base de datos SQLite de senales y operaciones
+```
+
+---
+
+## 4. Guia Rapida de Reconstruccion desde Cero (Disaster Recovery)
+
+1. Clonar repositorio y crear entorno virtual (`py -m venv .venv` + `pip install -r requirements.txt`).
+2. Copiar `.env.example` a `.env` y colocar tu clave gratuita de `TWELVEDATA_API_KEY`.
+3. Abrir XM Global MT5 -> `F4` (MetaEditor) -> copiar `mt5_ea/XM_Bridge_Executor.mq5` a `MQL5\Experts\Advisors\` -> compilar con `F7` (`0 errors`) y activar el boton superior **Algo Trading** en verde.
+4. En MT5 (`Herramientas > Opciones > Graficos`), fijar *Max. barras en el grafico* en `Unlimited`, exportar `USDJPY#` y `CADJPY#` (`H4` y `D1`) e importar con `py importar_mt5.py ... --utc-offset 2`.
+5. Validar con `py run_etapa5.py` y ejecutar `3_AMBOS_PLAZOS.bat` -> Opcion `2`.
+
+---
+
+## 5. Path Consolidado de I+D+i y Escalamiento Futuro
+
+* **Fase 1 — Robustez Operativa (COMPLETADA):** Integridad de datos, costos x2.0, Kill Switch `-2%`, correlacion rolling y 15 anos oficiales de XM.
+* **Fase 2 — Regimen Probabilistico (AUDITADA):** Evaluados Lo & MacKinlay VR y Hamilton Markov-Switching; se conserva el nucleo fractal `v13.0` (`OOS PF 1.30`).
+* **Fase 3 — Triple Barrier + Meta-Labeling (AUDITADA):** Implementados `triple_barrier.py` y `meta_labeling.py` (*Purging + Embargo + Uniqueness*). Se mantiene `v13.0` como baseline ganador.
+* **Fase 4 — Validacion en Vivo Demo & Transicion a Real (EN CURSO):** Acumular 4 a 8 semanas en Demo y luego cambiar `demo_scale=1.0` en `xm_forex/mt5_bridge.py` para operar en cuenta Real Ultra Low Micro (`$3,000 MXN`).
+* **Fase 5 — Escalamiento Multi-Activo (`$30,000 MXN+`):** Al escalar capital a `$30,000 MXN` (manteniendo apalancamiento `1:100` y subiendo riesgo gradualmente hacia Kelly `2.0% - 2.5%`), habilitar contratos de Oro (`GOLD#`) y Solana (`SOLUSD#`) mediante modelos especialistas dedicados.
