@@ -12,6 +12,17 @@ _YF_MAP = {
 }
 _SEC = {"15min": 900, "1h": 3600, "4h": 14400, "1day": 86400}
 
+
+def _try_mt5_candles(pair: str, interval: str, outputsize: int = 500):
+    try:
+        from xm_forex.mt5_feed import fetch_mt5_candles
+        df = fetch_mt5_candles(pair, interval, count=outputsize)
+        if df is not None and len(df) >= 60:
+            return df, "xm_mt5_live"
+    except Exception:
+        pass
+    return None, None
+
 def candles(pair, interval=None, size=200):
     interval = interval or CFG["market"].get("tf_fast", "4h")
     sym = _YF_MAP.get(pair, pair.replace("/", "") + "=X")

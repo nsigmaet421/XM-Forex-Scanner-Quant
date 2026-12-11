@@ -194,6 +194,8 @@ void OnTimer()
    {
       CloseByCommentPrefix(comment);
       last_processed_id = id;
+      GlobalVariableSet(GVAR_ID, (double)id);
+      FileDelete(InpOrderFile, FILE_COMMON);
       return;
    }
 
@@ -201,6 +203,8 @@ void OnTimer()
    if(sym == "")
    {
       last_processed_id = id;
+      GlobalVariableSet(GVAR_ID, (double)id);
+      FileDelete(InpOrderFile, FILE_COMMON);
       return;
    }
 
@@ -218,5 +222,7 @@ void OnTimer()
    {
       Print("Orden ejecutada en XM: ", direction, " ", sym, " | Lote: ", lot, " | SL: ", sl, " | TP: ", tp);
       last_processed_id = id;
+      GlobalVariableSet(GVAR_ID, (double)id);
+      FileDelete(InpOrderFile, FILE_COMMON);
    }
 }

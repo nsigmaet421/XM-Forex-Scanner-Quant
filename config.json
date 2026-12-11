@@ -92,7 +92,8 @@
     "use_ml_filter": false,
     "ml_min_prob": 0.48,
     "max_ou_halflife": 60.0,
-    "max_entropy": 0.96
+    "max_entropy": 0.96,
+    "rr_target": 2.5
   },
   "validation": {
     "min_profit_factor": 1.2,
@@ -149,5 +150,12 @@
         "ml_min_prob": 0.48
       }
     }
-  }
+  },
+  "mt5": {
+    "demo_scale": 1.0,
+    "note": "1.0 = lote real de v15.1 en Demo. 0.01 = prueba minima."
+  },
+  "pairs": [
+    "USD/JPY"
+  ]
 }
