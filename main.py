@@ -27,7 +27,8 @@ def _oms_sync_cycle():
         pass
 
 def _oms_sync_cycle():
-    scan_once():
+
+def scan_once():
     db.init_db()
     from xm_forex.ml_filter import MODEL_PATH
     if CFG.get("strategy", {}).get("use_ml_filter", False):
