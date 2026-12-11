@@ -20,16 +20,11 @@ def _hist(pair, interval, full_size):
     return history.ensure_history(pair, interval, full_size=full_size)
 
 
-def _oms_sync_cycle():
+def scan_once():
     try:
         oms_direct.manage_breakeven_direct()
     except Exception:
         pass
-
-def _oms_sync_cycle():
-    oms_direct.manage_breakeven_direct()
-
-def scan_once():
     db.init_db()
     from xm_forex.ml_filter import MODEL_PATH
     if CFG.get("strategy", {}).get("use_ml_filter", False):
@@ -152,9 +147,7 @@ def scan_once():
 
         if actionable:
             simulator.open_trade(sig, sid)
-            _mt5_cfg = CFG.get("mt5", {}) or {}
-            _demo_scale = float(_mt5_cfg.get("demo_scale", 0.01))
-            b_path, b_lot = export_order_to_mt5(sig, sid, demo_scale=_demo_scale)
+            b_path, b_lot = export_order_to_mt5(sig, sid, demo_scale=0.01)
             print(f'   [Puente MT5] Orden exportada ({b_lot} lotes Demo) -> {b_path}')
             msg = (
                 sig["direction"] + " " + pair + " score " + str(sig["score"])
@@ -190,14 +183,12 @@ def main():
         print("Monitor continuo cada " + str(iv) + " s (Ctrl+C para salir)")
         try:
             while True:
-                _oms_sync_cycle()
-    scan_once()
+                scan_once()
                 time.sleep(iv)
         except KeyboardInterrupt:
             print("Detenido por el usuario.")
     else:
-        _oms_sync_cycle()
-    scan_once()
+        scan_once()
 
 
 if __name__ == "__main__":
