@@ -48,7 +48,7 @@ def run_full_scan(modo):
         _apply_profile("mediano_plazo")
         core_main.scan_once()
 
-def oms_direct.manage_breakeven_direct(); run_dynamic_reeval():
+def run_dynamic_reeval():
     # Re-evaluacion dinamica rapida cada 15 min sobre ordenes ya abiertas
     db.init_db()
     abiertas = db.open_trades()
