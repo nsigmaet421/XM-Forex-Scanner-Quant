@@ -51,7 +51,7 @@ def decide(pair, feats, cfg):
     tp_dist = sl_dist * rr_target
     dec = 3 if "JPY" in pair else 5
 
-    if t_s == "bull" and t_f == "bull":
+    if t_s == "ALCISTA" and t_f == "ALCISTA":
         out["direction"] = "BUY"
         out["regime"] = "MOMENTUM_OCKHAM"
         out["score"] = round(min(100.0, abs(float(feats.get("ema20", c)) - float(feats.get("ema50", c))) / a * 50.0), 1)
@@ -60,7 +60,7 @@ def decide(pair, feats, cfg):
         out["tp2"] = round(c + tp_dist * 1.4, dec)
         out["rr"] = rr_target
         out["reasons"].append("Momentum Ockham Alcista (Macro 1D bull + 4H bull)")
-    elif t_s == "bear" and t_f == "bear":
+    elif t_s == "BAJISTA" and t_f == "BAJISTA":
         out["direction"] = "SELL"
         out["regime"] = "MOMENTUM_OCKHAM"
         out["score"] = round(min(100.0, abs(float(feats.get("ema20", c)) - float(feats.get("ema50", c))) / a * 50.0), 1)
