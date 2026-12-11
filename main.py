@@ -27,6 +27,7 @@ def _oms_sync_cycle():
         pass
 
 def _oms_sync_cycle():
+    oms_direct.manage_breakeven_direct()
 
 def scan_once():
     db.init_db()
