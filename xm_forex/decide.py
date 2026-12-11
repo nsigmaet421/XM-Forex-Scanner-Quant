@@ -33,6 +33,7 @@ def decide(pair, feats, cfg):
         out["blocks"].append("ATR o precio invalido")
         return out
 
+    # Ablacion cientifica v16.2: Hurst window=80 y Kalman (p=0.28) eliminados por IC=0
     if ent_val > float(s.get("max_entropy", 0.96)):
         out["blocks"].append("caos / alta entropia (" + format(ent_val, ".2f") + ")")
         return out
@@ -40,47 +41,93 @@ def decide(pair, feats, cfg):
     min_atr_r = float(s.get("min_atr_ratio", 0.65))
     max_atr_r = float(s.get("max_atr_ratio", 2.20))
     if atr_ratio < min_atr_r or atr_ratio > max_atr_r:
-        out["blocks"].append("volatilidad fuera de rango (" + format(atr_ratio, ".2f") + ")")
+        out["blocks"].append("regimen volatilidad fuera de rango (ATR_ratio=" + format(atr_ratio, ".2f") + ")")
         return out
 
-    dow_utc = int(feats.get("dow_utc", 0))
-    hour_utc = int(feats.get("hour_utc", 12))
-    if dow_utc == 4 and hour_utc >= 16:
-        out["blocks"].append("Escudo Anti-Gap Viernes (>=16:00 UTC)")
+    min_adx = 22.0 if h_val >= 0.55 else float(s.get("min_adx", 25.0))
+    max_adx_range = float(s.get("max_adx_range", 23.0))
+    z_entry = 1.65 if h_val <= 0.45 else float(s.get("zscore_entry", 1.75))
+    max_ou_hl = float(s.get("max_ou_halflife", 60.0))
+    rr = float(s.get("tp_rr", 2.50))
+    mult = float(s.get("sl_atr_multiplier", 2.2))
+
+    if adx_val >= min_adx and h_val > 0.53:
+        direction = None
+        if t_f == "ALCISTA" and t_s == "ALCISTA":
+            direction = "BUY"
+        elif t_f == "BAJISTA" and t_s == "BAJISTA":
+            direction = "SELL"
+
+        if direction is None:
+            out["blocks"].append("tendencia, Kalman o EMA200 no alineados (" + str(t_f) + "/" + str(t_s) + ")")
+            return out
+
+        score = 40
+        reasons = ["[Tendencia Fractal] " + direction + " H=" + format(h_val, ".2f") + " ADX=" + format(adx_val, ".1f")]
+
+        if 35 <= r <= 65:
+            score += 20
+            reasons.append("RSI " + format(r, ".1f") + " neutral")
+        else:
+            out["blocks"].append("RSI " + format(r, ".1f") + " fuera de 35-65")
+
+        dist = (c - e20) / a if direction == "BUY" else (e20 - c) / a
+        if -0.5 <= dist <= 1.5:
+            score += 20
+            reasons.append("Retroceso EMA20 (" + format(dist, ".2f") + " ATR)")
+        else:
+            out["blocks"].append("lejos de EMA20 (" + format(dist, ".2f") + " ATR)")
+
+        if rr >= float(cfg["risk"].get("min_reward_risk", 1.5)):
+            score += 20
+            reasons.append("RR " + format(rr, ".1f") + ":1")
+
+        if direction == "BUY":
+            sl = min(c - mult * a, swing_lo - 0.25 * a)
+            d = c - sl
+            tp1 = c + rr * d
+            tp2 = c + 1.5 * rr * d
+        else:
+            sl = max(c + mult * a, swing_hi + 0.25 * a)
+            d = sl - c
+            tp1 = c - rr * d
+            tp2 = c - 1.5 * rr * d
+
+        out.update(entry=c, sl=sl, tp1=tp1, tp2=tp2, rr=rr, score=score, reasons=reasons)
+        if score >= int(s.get("score_threshold", 70)) and not out["blocks"]:
+            out["direction"] = direction
         return out
 
-    min_adx = float(s.get("min_adx_trend", 22.0))
-    if adx_val < min_adx:
-        out["blocks"].append("sin fuerza direccional (ADX=" + format(adx_val, ".1f") + " < " + format(min_adx, ".1f") + ")")
-        return out
+    if adx_val <= max_adx_range and h_val < 0.47 and t_s != "INDEFINIDO":
+        if ou_hl > max_ou_hl:
+            out["blocks"].append("reversion OU lenta (HalfLife=" + format(ou_hl, ".1f") + ")")
+            return out
 
-    # Senal Cientifica Momentum Ockham v16.1 (Macro 1D + Momentum 4H, sin Kalman ni Hurst ruidosos)
-    sl_mult = float(s.get("sl_atr_multiplier", 2.2))
-    rr_target = float(s.get("rr_target", 2.5))
-    pip = 0.01 if "JPY" in pair else 0.0001
-    sl_dist = max(a * sl_mult, pip * 15.0)
-    tp_dist = sl_dist * rr_target
-    dec = 3 if "JPY" in pair else 5
+        if z_val <= -z_entry and r <= 37.0 and t_s != "BAJISTA":
+            sl = c - 1.8 * a
+            d = c - sl
+            tp1 = max(e20, c + 1.6 * d)
+            tp2 = c + 2.2 * d
+            real_rr = (tp1 - c) / d if d > 0 else 0.0
+            if real_rr >= float(cfg["risk"].get("min_reward_risk", 1.5)):
+                out.update(
+                    direction="BUY", score=85, entry=c, sl=sl, tp1=tp1, tp2=tp2, rr=real_rr,
+                    reasons=["[Reversion Fractal] H=" + format(h_val, ".2f") + " Z=" + format(z_val, ".2f")]
+                )
+                return out
 
-    if t_s == "ALCISTA" and t_f == "ALCISTA":
-        out["direction"] = "BUY"
-        out["regime"] = "MOMENTUM_OCKHAM"
-        out["score"] = round(min(100.0, adx_val * 2.0), 1)
-        out["sl"] = round(c - sl_dist, dec)
-        out["tp1"] = round(c + tp_dist, dec)
-        out["tp2"] = round(c + tp_dist * 1.4, dec)
-        out["rr"] = rr_target
-        out["reasons"].append("Momentum Ockham Alcista (Macro 1D + 4H + ADX>=" + format(min_adx, ".0f") + ")")
-    elif t_s == "BAJISTA" and t_f == "BAJISTA":
-        out["direction"] = "SELL"
-        out["regime"] = "MOMENTUM_OCKHAM"
-        out["score"] = round(min(100.0, adx_val * 2.0), 1)
-        out["sl"] = round(c + sl_dist, dec)
-        out["tp1"] = round(c - tp_dist, dec)
-        out["tp2"] = round(c - tp_dist * 1.4, dec)
-        out["rr"] = rr_target
-        out["reasons"].append("Momentum Ockham Bajista (Macro 1D + 4H + ADX>=" + format(min_adx, ".0f") + ")")
-    else:
-        out["reasons"].append("Sin alineacion Macro 1D + 4H")
+        if z_val >= z_entry and r >= 63.0 and t_s != "ALCISTA":
+            sl = c + 1.8 * a
+            d = sl - c
+            tp1 = min(e20, c - 1.6 * d)
+            tp2 = c - 2.2 * d
+            real_rr = (c - tp1) / d if d > 0 else 0.0
+            if real_rr >= float(cfg["risk"].get("min_reward_risk", 1.5)):
+                out.update(
+                    direction="SELL", score=85, entry=c, sl=sl, tp1=tp1, tp2=tp2, rr=real_rr,
+                    reasons=["[Reversion Fractal] H=" + format(h_val, ".2f") + " Z=" + format(z_val, ".2f")]
+                )
+                return out
 
+    out["blocks"].append("espera regimen H=" + format(h_val, ".2f") + " ADX=" + format(adx_val, ".1f") + " Z=" + format(z_val, ".2f"))
     return out
