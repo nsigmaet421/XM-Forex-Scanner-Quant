@@ -1,81 +1,75 @@
-"""
-Motor de Decision Cuantitativo v16.0 (Momentum Ockham - Ciencia Cuantitativa).
-Validado por Ablacion, IC, Meseta de Parametros (8/9 PF>1.15) y Perturbacion de Ruido (?3 pips):
-  - Senal Economica: Alineacion Macro 1D (EMA20 vs EMA60) + Impulso 4H (EMA20 vs EMA50)
-  - Filtro de Regimen: Entropia de Permutacion < 0.97 + Escudo Anti-Gap Viernes (>= 16:00 UTC)
-  - Gestion de Riesgo: Stop Estructural 2.2 * ATR(14) y Take Profit 2.5 * SL (RR = 2.50)
-"""
-import numpy as np
-import pandas as pd
-from xm_forex.settings import load_config
-
-def decide(pair, feats, tf_entry="4h", tf_macro="1day", cfg=None):
-    cfg = cfg or load_config()
-    st_cfg = cfg.get("strategy", {})
-    sl_mult = float(st_cfg.get("sl_atr_multiplier", 2.2))
-    rr_target = float(st_cfg.get("rr_target", 2.5))
-
-    close = float(feats.get("close", 0.0))
-    atr = float(feats.get("atr", 0.0))
-    ema20 = float(feats.get("ema20", close))
-    ema50 = float(feats.get("ema50", close))
-    macro_ema20 = float(feats.get("macro_ema20", close))
-    macro_ema60 = float(feats.get("macro_ema60", feats.get("macro_ema50", close)))
-    entropy = float(feats.get("perm_entropy", 0.90))
-    dow = int(feats.get("dow_utc", 0))
-    hour_utc = int(feats.get("hour_utc", 12))
-
-    blocks = []
-    reasons = []
-
-    if close <= 0 or atr <= 0:
-        blocks.append("Datos invalidos (close/atr <= 0)")
-    if dow == 4 and hour_utc >= 16:
-        blocks.append("Escudo Anti-Gap Viernes (>=16:00 UTC)")
-    if entropy > 0.97:
-        blocks.append(f"Desorden extremo (Entropia={entropy:.2f} > 0.97)")
-
-    # Regla economica limpia (Navaja de Ockham)
-    macro_bull = macro_ema20 > macro_ema60
-    macro_bear = macro_ema20 < macro_ema60
-    fast_bull = ema20 > ema50
-    fast_bear = ema20 < ema50
-
-    direction = "WAIT"
-    if not blocks:
-        if macro_bull and fast_bull:
-            direction = "BUY"
-            reasons.append("Momentum Ockham Alcista (Macro 1D EMA20>EMA60 + 4H EMA20>EMA50)")
-        elif macro_bear and fast_bear:
-            direction = "SELL"
-            reasons.append("Momentum Ockham Bajista (Macro 1D EMA20<EMA60 + 4H EMA20<EMA50)")
-        else:
-            reasons.append("Sin alineacion Macro 1D + 4H")
-
-    pip = 0.01 if "JPY" in pair else 0.0001
-    sl_dist = max(atr * sl_mult, pip * 15.0)
-    tp_dist = sl_dist * rr_target
-
-    if direction == "BUY":
-        sl = round(close - sl_dist, 3 if "JPY" in pair else 5)
-        tp1 = round(close + tp_dist, 3 if "JPY" in pair else 5)
-        tp2 = round(close + tp_dist * 1.4, 3 if "JPY" in pair else 5)
-    elif direction == "SELL":
-        sl = round(close + sl_dist, 3 if "JPY" in pair else 5)
-        tp1 = round(close - tp_dist, 3 if "JPY" in pair else 5)
-        tp2 = round(close - tp_dist * 1.4, 3 if "JPY" in pair else 5)
-    else:
-        sl = tp1 = tp2 = 0.0
-
-    return {
-        "direction": direction,
-        "score": round(min(100.0, abs(ema20 - ema50) / max(1e-6, atr) * 50.0), 1) if direction != "WAIT" else 0.0,
-        "regime": "MOMENTUM_OCKHAM",
-        "entry": close,
-        "sl": sl,
-        "tp1": tp1,
-        "tp2": tp2,
-        "rr": rr_target,
-        "reasons": reasons,
-        "blocks": blocks,
+def decide(pair, feats, cfg):
+    s = cfg["strategy"]
+    out = {
+        "pair": pair, "direction": "WAIT", "score": 0, "reasons": [], "blocks": [],
+        "entry": None, "sl": None, "tp1": None, "tp2": None, "rr": None
     }
+
+    fast_label = feats.get("fast_label", "fast")
+    slow_label = feats.get("slow_label", "slow")
+    t_f = feats.get("trend_fast", feats.get("trend1h", "INDEFINIDO"))
+    t_s = feats.get("trend_slow", feats.get("trend4h", "INDEFINIDO"))
+
+    c = float(feats.get("close", 0.0))
+    e20 = float(feats.get("ema20", 0.0))
+    e200 = float(feats.get("ema200", c))
+    r = float(feats.get("rsi", 50.0))
+    a = float(feats.get("atr", 0.0))
+    atr_ratio = float(feats.get("atr_ratio", 1.0))
+    adx_val = float(feats.get("adx", 25.0))
+    z_val = float(feats.get("zscore", 0.0))
+    kvel = float(feats.get("kalman_vel", 0.0))
+    ou_hl = float(feats.get("ou_hl", 15.0))
+    h_val = float(feats.get("hurst", 0.50))
+    ent_val = float(feats.get("entropy", 0.80))
+    swing_lo = float(feats.get("swing_low", feats.get("swing_low_10", c)))
+    swing_hi = float(feats.get("swing_high", feats.get("swing_high_10", c)))
+
+    out.update(fast_label=fast_label, slow_label=slow_label, trend_fast=t_f, trend_slow=t_s,
+               rsi=r, atr=a, adx=adx_val, zscore=z_val, kalman_vel=kvel, ou_hl=ou_hl,
+               hurst=h_val, entropy=ent_val)
+
+    if a <= 0 or c <= 0:
+        out["blocks"].append("ATR o precio invalido")
+        return out
+
+    if ent_val > 0.97:
+        out["blocks"].append("caos / alta entropia (" + format(ent_val, ".2f") + ")")
+        return out
+
+    dow_utc = int(feats.get("dow_utc", 0))
+    hour_utc = int(feats.get("hour_utc", 12))
+    if dow_utc == 4 and hour_utc >= 16:
+        out["blocks"].append("Escudo Anti-Gap Viernes (>=16:00 UTC)")
+        return out
+
+    # Regla Cientifica Momentum Ockham v16.0 (Navaja de Ockham: Macro 1D + Momentum 4H)
+    sl_mult = float(s.get("sl_atr_multiplier", 2.2))
+    rr_target = float(s.get("rr_target", 2.5))
+    pip = 0.01 if "JPY" in pair else 0.0001
+    sl_dist = max(a * sl_mult, pip * 15.0)
+    tp_dist = sl_dist * rr_target
+    dec = 3 if "JPY" in pair else 5
+
+    if t_s == "bull" and t_f == "bull":
+        out["direction"] = "BUY"
+        out["regime"] = "MOMENTUM_OCKHAM"
+        out["score"] = round(min(100.0, abs(float(feats.get("ema20", c)) - float(feats.get("ema50", c))) / a * 50.0), 1)
+        out["sl"] = round(c - sl_dist, dec)
+        out["tp1"] = round(c + tp_dist, dec)
+        out["tp2"] = round(c + tp_dist * 1.4, dec)
+        out["rr"] = rr_target
+        out["reasons"].append("Momentum Ockham Alcista (Macro 1D bull + 4H bull)")
+    elif t_s == "bear" and t_f == "bear":
+        out["direction"] = "SELL"
+        out["regime"] = "MOMENTUM_OCKHAM"
+        out["score"] = round(min(100.0, abs(float(feats.get("ema20", c)) - float(feats.get("ema50", c))) / a * 50.0), 1)
+        out["sl"] = round(c + sl_dist, dec)
+        out["tp1"] = round(c - tp_dist, dec)
+        out["tp2"] = round(c - tp_dist * 1.4, dec)
+        out["rr"] = rr_target
+        out["reasons"].append("Momentum Ockham Bajista (Macro 1D bear + 4H bear)")
+    else:
+        out["reasons"].append("Sin alineacion Macro 1D + 4H")
+
+    return out
