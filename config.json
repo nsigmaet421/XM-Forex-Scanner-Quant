@@ -148,7 +148,11 @@
         "swing_lookback": 20,
         "score_threshold": 70,
         "ml_min_prob": 0.48
-      }
+      },
+      "pairs": [
+        "USD/JPY",
+        "CAD/JPY"
+      ]
     }
   },
   "mt5": {
