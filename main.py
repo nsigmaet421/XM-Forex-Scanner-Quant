@@ -26,7 +26,7 @@ def _oms_sync_cycle():
     except Exception:
         pass
 
-def _oms_sync_cycle()
+def _oms_sync_cycle():
     scan_once():
     db.init_db()
     from xm_forex.ml_filter import MODEL_PATH
