@@ -69,6 +69,7 @@ def decide(pair, feats, tf_entry="4h", tf_macro="1day", cfg=None):
 
     return {
         "direction": direction,
+        "score": round(min(100.0, abs(ema20 - ema50) / max(1e-6, atr) * 50.0), 1) if direction != "WAIT" else 0.0,
         "regime": "MOMENTUM_OCKHAM",
         "entry": close,
         "sl": sl,
