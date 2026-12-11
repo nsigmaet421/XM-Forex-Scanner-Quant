@@ -1,3 +1,4 @@
+from xm_forex import oms_direct
 # Orquestador v12.0: Lazo Cerrado de Doble Frecuencia Sincronizada
 # - Reloj 1 (Apertura): cada 1h (corto/ambos) o 4h (mediano) busca nuevas oportunidades.
 # - Reloj 2 (Vigilancia Dinamica): cada 15 min re-evalua posiciones abiertas para modificar SL o cerrar por IA.
@@ -47,7 +48,7 @@ def run_full_scan(modo):
         _apply_profile("mediano_plazo")
         core_main.scan_once()
 
-def run_dynamic_reeval():
+def oms_direct.manage_breakeven_direct(); run_dynamic_reeval():
     # Re-evaluacion dinamica rapida cada 15 min sobre ordenes ya abiertas
     db.init_db()
     abiertas = db.open_trades()
@@ -93,13 +94,13 @@ def main():
                     run_full_scan(args.modo)
                     last_open_scan = time.time()
                 else:
-                    run_dynamic_reeval()
+                    oms_direct.manage_breakeven_direct(); run_dynamic_reeval()
                 time.sleep(dyn_step)
         except KeyboardInterrupt:
             print("\nMonitor detenido por el usuario.")
     else:
         run_full_scan(args.modo)
-        run_dynamic_reeval()
+        oms_direct.manage_breakeven_direct(); run_dynamic_reeval()
 
 if __name__ == "__main__":
     main()
