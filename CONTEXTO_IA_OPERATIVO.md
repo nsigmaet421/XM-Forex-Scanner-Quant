@@ -8,3 +8,10 @@
 1. **Mantener el Foco en el Reto 20x en Corto Plazo:** Toda simulaci?n en RAM debe medir expl?citamente: **% de ?xito hacia `20x`**, **% de recuperaci?n del capital inicial (`2.5x`)**, **% de liquidaci?n**, **Valor Esperado (`EV`)** y **tiempo mediano en D?AS**.
 2. **Experimentar en RAM Primero:** No crear scripts basura en la ra?z; ejecutar pruebas en memoria RAM (`@' ... '@ | py`) y promover al c?digo ?nicamente lo que supere al `Blind Walk` bajo margen real XM (`1:100`).
 3. **Actualizar `REPO_COMPLETO_LLM.txt`:** Cada vez que se promueva una mejora al c?digo, regenerar `REPO_COMPLETO_LLM.txt` para mantener sincronizado el snapshot p?blico.
+
+
+---
+
+## REGISTRO LEAN DE ESTANDARIZACION (`v19.1` CONGELADO PARA DEMO)
+* **Estado del Producto:** `v19.1` (`35` iteraciones Kaizen auditadas en *Out-of-Sample* puro `2021?2026` bajo margen real XM `1:100`: Meta `20x` `93.4%`, Rec. Principal `99.8%`, Hito `$24k` banco `96.1%`, `EV = +$60,555.66 MXN`, `CVaR 95% = +$18,990.09 MXN`).
+* **Regla Lean Activa:** Queda **estrictamente prohibido modificar par?metros, filtros o reglas durante las pr?ximas 4 semanas (o primeros 20 trades ejecutados en vivo en Demo)** para auditar la calidad real de ejecuci?n (*slippage* y *spread* de XM frente al modelo).

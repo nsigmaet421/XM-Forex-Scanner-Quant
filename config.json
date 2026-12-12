@@ -162,7 +162,7 @@
   "pairs": [
     "USD/JPY"
   ],
-  "version": "v17.7_APICS_SCOR_Pareto",
+  "version": "v19.1_Reto_20x_Pareto_Taguchi_Congelado",
   "mediano_plazo": {
     "enabled": true,
     "pairs": [
@@ -187,10 +187,12 @@
   },
   "pareto_vault": {
     "capital_inicial_mxn": 3000.0,
-    "riesgo_extremo_pct": 9.0,
-    "riesgo_normal_pct": 2.0,
+    "riesgo_extremo_pct": 20.0,
+    "riesgo_normal_pct": 3.0,
     "hito_1_principal_mxn": 7500.0,
-    "hito_2_beca1_mxn": 9000.0,
-    "hito_3_meta_mxn": 20000.0
+    "hito_2_beca1_mxn": 15000.0,
+    "hito_3_beca2_mxn": 30000.0,
+    "hito_4_meta_20x_mxn": 60000.0,
+    "regla_lean_congelado_hasta_trades": 20
   }
 }
