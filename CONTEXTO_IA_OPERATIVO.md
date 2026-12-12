@@ -63,3 +63,53 @@ Carpeta 100% aislada del motor principal. Todos sus bots en vivo tienen **bloque
 1. **Siempre enfrentar contra Placebo (`Blind Walk`):** Ninguna estrategia o filtro se acepta si no supera al azar (`50/50`) bajo exactamente las mismas barreras y spreads reales de XM.
 2. **Separaci?n estricta `In-Sample (70%)` vs. `Out-of-Sample (30%)` + Muestra M?nima (`>= 40` trades):** Rechazar cualquier resultado bonito que tenga pocos disparos (`Data Snooping`).
 3. **Sin adornos ni promesas:** Reportar siempre porcentajes con `IC95`, Desviaci?n Est?ndar, Percentiles (`P5..P95`), `CVaR 95%` y limitaciones reales.
+
+
+---
+
+## 6. Plantillas Exactas de PowerShell (Anti-Error de Comillas - USO OBLIGATORIO)
+
+**Regla critica de escape:** En Windows PowerShell, el bloque `@' ... '@ | py` pasa el texto literal a Python. Si escribes un archivo `.py` nuevo desde dentro de otro script Python usando `"""..."""`, **siempre usa raw triple-quotes (`r"""..."""`)** o escapa `\\n` para evitar `SyntaxError: unterminated f-string literal`.
+
+### Plantilla A - Crear una Carpeta Nueva y un Script `.py` (100% infalible)
+```powershell
+cd C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final
+
+@'
+import py_compile
+from pathlib import Path
+
+carpeta = Path("nombre_carpeta_lab")
+carpeta.mkdir(parents=True, exist_ok=True)
+
+codigo = r'''import numpy as np
+print("Script creado sin errores de comillas ni \n")
+'''
+
+archivo = carpeta / "nuevo_script.py"
+archivo.write_text(codigo, encoding="utf-8")
+py_compile.compile(str(archivo), doraise=True)
+print(f"[OK] Creado y compilado: {archivo}")
+'@ | py
+```
+
+### Plantilla B - Parchear un Archivo `.py` Existente con Verificacion
+```powershell
+cd C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final
+
+@'
+import py_compile
+from pathlib import Path
+
+p = Path("ruta/al/archivo.py")
+txt = p.read_text(encoding="utf-8")
+
+viejo = r'''borrar_esto_exacto''#
+nuevo = r'#'nuevo_bloque_limpio'''
+
+assert viejo in txt, "No se encontro el bloque a parchear"
+p.write_text(txt.replace(viejo, nuevo, 1), encoding="utf-8")
+py_compile.compile(str(p), doraise=True)
+print(f"[OK] Parche aplicado y compilado: {p}")
+'@ | py
+```
