@@ -43,6 +43,14 @@ def filling_valido(sym: str) -> int:
     return 1
 
 def evaluar_senal_20x(sym: str):
+    rd1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_D1, 0, 70)
+    if rd1 is not None and len(rd1) >= 62:
+        d1_df = pd.DataFrame(rd1[:-1])
+        h1, l1, c1 = d1_df["high"].astype(float), d1_df["low"].astype(float), d1_df["close"].astype(float)
+        tr1 = np.maximum(h1 - l1, np.maximum((h1 - c1.shift(1)).abs(), (l1 - c1.shift(1)).abs()))
+        v1d = float(tr1.rolling(14).mean().iloc[-1]) / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))
+        if v1d < 0.75:
+            return 0, f"VOL_DIARIA_BAJA({v1d:.2f}<0.75)", 0.0, 0.50, 0
     r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 250)
     r4h = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H4, 0, 120)
     if r15 is None or r4h is None or len(r15) < 210 or len(r4h) < 105:
@@ -173,8 +181,8 @@ def main():
                 if (atr / max(1e-9, atr60)) <= 1.15:
                     time.sleep(5.0)
                     continue
-                rk_pct = 0.28
-                lote_calc = round(max(info.volume_min, min((cartucho * 0.75) / 200.5, (cartucho * rk_pct) / max(1.0, (sl_d / 0.01)))), 2)
+                rk_pct = 0.40 if st.get("rec_1k", False) else 0.30
+                lote_calc = round(max(info.volume_min, min((cartucho * 0.85) / 200.5, (cartucho * rk_pct) / max(1.0, (sl_d / 0.01)))), 2)
                 res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote_calc, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": px, "sl": sl, "tp": tp, "deviation": 30, "magic": MAGIC_20X, "comment": "Sprint20x_SS"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(sym)})
                 if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                     st["ultima_vela"] = bar_ts; guardar_estado(st)
