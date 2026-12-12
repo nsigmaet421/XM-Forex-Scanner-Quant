@@ -1,16 +1,10 @@
-# CONTEXTO OPERATIVO Y FILOSOF?A CENTRAL (LEER PRIMERO EN CADA SESI?N)
+# CONTEXTO OPERATIVO PARA LLM (LEER PRIMERO EN CADA SESI?N)
 
-## 1. Pilar Rector: Filosof?a de Producci?n Pareto (80/20)
-- **Objetivo del Sistema:** Escalar una cuenta minorista peque?a (**$3,000.00 MXN** en XM Global MT5) enfoc?ndose exclusivamente en el **20% vital** que genera el **80% de los retornos** y eliminando el 80% de ruido/desperdicio.
-- **Regla de Oro para la IA:** Toda propuesta, experimento o mejora futura debe evaluarse bajo **Pareto 80/20 + Falsaci?n Emp?rica**:
-  1. No a?adir indicadores complejos ni pares secundarios sin que venzan al **Placebo (`Blind Walk`)** en **Out-of-Sample puro (`30%` final)** con muestra `>= 40` trades.
-  2. Proteger la asimetr?a positiva (**cortar p?rdidas en `1R`**, **piramidar `0.75x` en `+1.75R` con riesgo `$0`**, **dejar correr hasta `7.5R` con Trailing `2.2 ? ATR`**).
-  3. Priorizar **Extracciones Tempranas a B?veda (`pareto_vault.py`)**: sacar el principal (`$3,000 MXN`) al tocar **`2.5x` (`$7,500 MXN`)** y asegurar **`$4,500 MXN`** al tocar **`$9,000 MXN`**.
+## 1. Objetivo ?nico del Proyecto
+- **Foco Central:** Investigaci?n y perfeccionamiento algor?tmico de **escalada r?pida de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`, o su equivalente `20x` sobre `$3,000.00 MXN`) en corto plazo**, utilizando **Pareto 80/20**, **Six Sigma**, **Lean**, **TOC** y **APICS/SCOR**.
+- **Problema T?cnico a Resolver:** En estrategias de rachas r?pidas (Poisson, Regresi?n Lineal, Soros / Inter?s Compuesto), el sistema logra llegar a `20x` en d?as con alta frecuencia, pero queda expuesto a liquidaci?n total en el `~20%` de eventos extremos si no existe extracci?n temprana de capital (`pareto_vault.py`) y filtrado de ruido (`KER`, `Killzone`, `Dos golpes y fuera`).
 
-## 2. Arquitectura Vigente (`v16.5 Pareto Edition`)
-- **Activo ?nico Aprobado (`TOC` Out-of-Sample):** `USD/JPY` en horizonte `4H / 1D` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` azar). Todos los dem?s pares (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) fueron descartados por rendimiento inferior fuera de muestra.
-- **M?dulos Clave:**
-  - `xm_forex/oms_direct.py` (`v16.5`, `magic = 16022026`): Ejecuci?n directa MT5, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
-  - `xm_forex/pareto_vault.py`: Control de hitos de retiro (`$7,500` y `$9,000 MXN`), riesgo Pareto (`6.0%` acotado / `9.0%` agresivo) y alerta en Escritorio (`ALERTA_RETIRO_PARETO.txt`).
-  - `xm_forex/material_constraints.py`: L?mites f?sicos reales de spread, margen `1:100` y contrato (`1,000` Micro vs `100,000` Standard).
-  - `experimento_tiro_unico_500/`: Laboratorio aislado de corto plazo (solo Demo).
+## 2. Reglas de Trabajo para la IA
+1. **Mantener el Foco en el Reto 20x en Corto Plazo:** Toda simulaci?n en RAM debe medir expl?citamente: **% de ?xito hacia `20x`**, **% de recuperaci?n del capital inicial (`2.5x`)**, **% de liquidaci?n**, **Valor Esperado (`EV`)** y **tiempo mediano en D?AS**.
+2. **Experimentar en RAM Primero:** No crear scripts basura en la ra?z; ejecutar pruebas en memoria RAM (`@' ... '@ | py`) y promover al c?digo ?nicamente lo que supere al `Blind Walk` bajo margen real XM (`1:100`).
+3. **Actualizar `REPO_COMPLETO_LLM.txt`:** Cada vez que se promueva una mejora al c?digo, regenerar `REPO_COMPLETO_LLM.txt` para mantener sincronizado el snapshot p?blico.

@@ -1,86 +1,82 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.7 APICS / SCOR / Pareto Industrial)
-# Generado UTC: 2026-12-12T17:42:00.035850+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Escalada 20x $1,000 -> $20,000 MXN | Pareto 80/20)
+# Generado UTC: 2026-12-12T18:05:43.749357+00:00
 ====================================================================================================
 
 
 ### ARCHIVO: CONTEXTO_IA_OPERATIVO.md ###
 --------------------------------------------------------------------------------
-# CONTEXTO OPERATIVO Y FILOSOF?A CENTRAL (LEER PRIMERO EN CADA SESI?N)
+# CONTEXTO OPERATIVO PARA LLM (LEER PRIMERO EN CADA SESI?N)
 
-## 1. Pilar Rector: Filosof?a de Producci?n Pareto (80/20)
-- **Objetivo del Sistema:** Escalar una cuenta minorista peque?a (**$3,000.00 MXN** en XM Global MT5) enfoc?ndose exclusivamente en el **20% vital** que genera el **80% de los retornos** y eliminando el 80% de ruido/desperdicio.
-- **Regla de Oro para la IA:** Toda propuesta, experimento o mejora futura debe evaluarse bajo **Pareto 80/20 + Falsaci?n Emp?rica**:
-  1. No a?adir indicadores complejos ni pares secundarios sin que venzan al **Placebo (`Blind Walk`)** en **Out-of-Sample puro (`30%` final)** con muestra `>= 40` trades.
-  2. Proteger la asimetr?a positiva (**cortar p?rdidas en `1R`**, **piramidar `0.75x` en `+1.75R` con riesgo `$0`**, **dejar correr hasta `7.5R` con Trailing `2.2 ? ATR`**).
-  3. Priorizar **Extracciones Tempranas a B?veda (`pareto_vault.py`)**: sacar el principal (`$3,000 MXN`) al tocar **`2.5x` (`$7,500 MXN`)** y asegurar **`$4,500 MXN`** al tocar **`$9,000 MXN`**.
+## 1. Objetivo ?nico del Proyecto
+- **Foco Central:** Investigaci?n y perfeccionamiento algor?tmico de **escalada r?pida de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`, o su equivalente `20x` sobre `$3,000.00 MXN`) en corto plazo**, utilizando **Pareto 80/20**, **Six Sigma**, **Lean**, **TOC** y **APICS/SCOR**.
+- **Problema T?cnico a Resolver:** En estrategias de rachas r?pidas (Poisson, Regresi?n Lineal, Soros / Inter?s Compuesto), el sistema logra llegar a `20x` en d?as con alta frecuencia, pero queda expuesto a liquidaci?n total en el `~20%` de eventos extremos si no existe extracci?n temprana de capital (`pareto_vault.py`) y filtrado de ruido (`KER`, `Killzone`, `Dos golpes y fuera`).
 
-## 2. Arquitectura Vigente (`v16.5 Pareto Edition`)
-- **Activo ?nico Aprobado (`TOC` Out-of-Sample):** `USD/JPY` en horizonte `4H / 1D` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` azar). Todos los dem?s pares (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) fueron descartados por rendimiento inferior fuera de muestra.
-- **M?dulos Clave:**
-  - `xm_forex/oms_direct.py` (`v16.5`, `magic = 16022026`): Ejecuci?n directa MT5, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
-  - `xm_forex/pareto_vault.py`: Control de hitos de retiro (`$7,500` y `$9,000 MXN`), riesgo Pareto (`6.0%` acotado / `9.0%` agresivo) y alerta en Escritorio (`ALERTA_RETIRO_PARETO.txt`).
-  - `xm_forex/material_constraints.py`: L?mites f?sicos reales de spread, margen `1:100` y contrato (`1,000` Micro vs `100,000` Standard).
-  - `experimento_tiro_unico_500/`: Laboratorio aislado de corto plazo (solo Demo).
+## 2. Reglas de Trabajo para la IA
+1. **Mantener el Foco en el Reto 20x en Corto Plazo:** Toda simulaci?n en RAM debe medir expl?citamente: **% de ?xito hacia `20x`**, **% de recuperaci?n del capital inicial (`2.5x`)**, **% de liquidaci?n**, **Valor Esperado (`EV`)** y **tiempo mediano en D?AS**.
+2. **Experimentar en RAM Primero:** No crear scripts basura en la ra?z; ejecutar pruebas en memoria RAM (`@' ... '@ | py`) y promover al c?digo ?nicamente lo que supere al `Blind Walk` bajo margen real XM (`1:100`).
+3. **Actualizar `REPO_COMPLETO_LLM.txt`:** Cada vez que se promueva una mejora al c?digo, regenerar `REPO_COMPLETO_LLM.txt` para mantener sincronizado el snapshot p?blico.
 
 
 
 ### ARCHIVO: README.md ###
 --------------------------------------------------------------------------------
-# XM Forex Scanner & Quantitative Execution Engine (v16.5 ? Filosof?a de Producci?n Pareto 80/20)
+# Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
 
-**Arquitectura cuantitativa, bit?cora experimental y sistema de producci?n** dise?ado para escalar una **cuenta minorista peque?a ($3,000.00 MXN)** sobre **MetaTrader 5 (XM Global Limited)** bajo la **Filosof?a Central de Calidad Pareto (80/20)**.
-
----
-
-## 0. Pilar Principal: Filosof?a de Producci?n Pareto (80/20) para Cuenta Peque?a
-
-Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el **Principio de Pareto (80/20)** combinado con **Ingenier?a Industrial (Lean / Poka-Yoke / Teor?a de Restricciones)**:
-
-1. **Concentraci?n en el 20% Vital de Activos (`USD/JPY 4H/1D`):** Tras someter 7 pares mayores a torneo *Out-of-Sample* (`2021?2026`), descartamos el 80% de pares laterales o con expectativa negativa (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) y concentramos el **100% del margen** en **`USD/JPY` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` del azar)**.
-2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.75R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.75R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
-3. **Extracciones Tempranas a B?veda (`xm_forex/pareto_vault.py` ? `MODO_BECA_PARETO`):** Para blindar el capital de una cuenta minorista frente a colas extremas, no se deja el 100% expuesto en el br?ker:
-   * **Hito 1 (`2.5x` = `$7,500.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
-   * **Hito 2 (`$9,000.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
-   * **Hito 3 (`8x` = `$24,000.00 MXN` acumulados):** Kill Switch de meta coronada.
-4. **Regla de Mejora Continua (Kaizen Pareto):** Ning?n filtro, indicador o par nuevo entra a producci?n a menos que demuestre **vencer al Placebo (`Blind Walk`)** en *Out-of-Sample* puro (`30%` final) con muestra v?lida (`>= 40` trades) y mejorar el retorno neto sin degradar el `CVaR 95%`.
+Repositorio de investigaci?n algor?tmica, simulaci?n Monte Carlo y ejecuci?n en MetaTrader 5 (XM Global) dedicado **exclusivamente a resolver el problema de escalado de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`) en corto plazo** mediante **Ingenier?a Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)**.
 
 ---
 
-## 1. Estructura del Ecosistema (Dos Entornos Separados)
+## 1. El Problema Central de Investigaci?n (La Paradoja 80/20 en Escalada R?pida)
 
-1. **M?dulo de Producci?n Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):**
-   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
-   * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.5x` / `$9,000 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
-   * **`xm_forex/material_constraints.py`:** *Poka-Yoke* f?sico contra *spread* excesivo, l?mites de margen real (`1:100`), escala de contrato (`1,000` Micro vs `100,000` Standard) y freno escalonado por *drawdown*.
-2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):**
-   * Entorno independiente (bloqueado exclusivamente para cuenta Demo) con l?nea base inmutable (`base_tiro_unico.py`, `N = 10,000` Monte Carlo) y prototipos estad?sticos (`bot_regresion_alpha_beta_demo.py`, `bot_demo_m5_asimetrico.py`).
+En el trading algor?tmico de corto plazo con rachas r?pidas (modelos basados en **Intensidad de Poisson**, **Regresi?n Lineal** e **Inter?s Compuesto / Soros**), el escalado acelerado (`$1,000` ? `$20,000 MXN` en pocos d?as) presenta una distribuci?n de cola pesada asim?trica:
 
----
-
-## 2. Gu?a R?pida de Ejecuci?n
-
-### A) Escaneo y Reconciliaci?n Directa (`v16.5 Pareto`)
-```powershell
-py main.py --once
-```
-
-### B) Auditor?a Materialista (`Out-of-Sample` + `CVaR 95%`)
-```powershell
-py auditoria_materialista.py
-```
-
-### C) Monitoreo Continuo en Vivo (Demo MT5)
-```powershell
-3_AMBOS_PLAZOS.bat
-```
+1. **Sin Protecci?n Pareto (`Apuesta Continua 20x`):** Un motor de alta tasa de acierto o inter?s compuesto escalonado logra alcanzar r?pidamente el objetivo en d?as, pero al mantener el `100%` del saldo expuesto dentro del br?ker, **un solo evento adverso o racha an?mala (el ~20% de cola)** liquida todo el capital acumulado (`Riesgo de Ruina = 100%` del saldo en br?ker).
+2. **El Enfoque Pareto 80/20 + Ingenier?a Industrial:** En lugar de buscar perfecci?n predictiva imposible en micro-marcos (`M5/M15`, donde el *spread* y el ruido destruyen la esperanza matem?tica), aplicamos tres capas de control de calidad:
+   * **Pareto del Tiempo y Se?al (`Six Sigma`):** Abstenci?n total durante el `80%` de horarios laterales; disparo concentrado ?nicamente en ventanas de alta liquidez y eficiencia direccional (`KER >= 0.25` + confirmaci?n direccional).
+   * **Pareto de Expectativa (`Antifragilidad`):** Proteger r?pido en *Break-Even* (`+0.20R`), a?adir bloque de refuerzo (`0.75x`) cuando la inercia est? confirmada (`+1.75R`) y dejar correr los *outliers* positivos con *Trailing Stop* adaptativo por Exponente de Hurst (`Hurst > 0.55`).
+   * **Pareto del Capital (`B?veda de Extracci?n Temprana`):** Dividir el recorrido `20x` en escalones de retiro bancario (`2.5x` para recuperar el capital inicial y dejar **riesgo propio = `$0`**, y `5.0x` para asegurar utilidad neta antes de completar el tramo final hacia `20x`).
 
 ---
 
-## 3. Ciclo de Mejora Continua (Roadmap Pareto 80/20)
+## 2. Arquitectura del Repositorio (`APICS / SCOR + Pareto`)
 
-1. **Fase 1 ? Estandarizaci?n y Observaci?n en Vivo (4 Semanas en Demo MT5):** Congelar par?metros de `v16.5` y auditar la calidad de ejecuci?n real (*Andon*: *slippage* y latencia frente al precio te?rico).
-2. **Fase 2 ? Autopsia Peri?dica de P?rdidas (Cada 30 Trades):** Aplicar an?lisis Pareto (80/20) sobre `logs/` para identificar si alg?n r?gimen espec?fico concentra el 80% de los *Stop Loss* y validarlo estrictamente fuera de muestra antes de tocar el c?digo.
-3. **Fase 3 ? Telemetr?a M?vil y Paso a Real (`$3,000.00 MXN`):** Conectar alertas de retiro (`2.5x` / `$9,000`) y migrar a cuenta Real XM Ultra Low Micro tras completar la auditor?a en Demo.
+* **`experimento_tiro_unico_500/` (Laboratorio Central de Escalada 20x en Corto Plazo):**
+  * `bot_regresion_alpha_beta_demo.py`: Implementaci?n intrad?a con Regresi?n Lineal, Proceso de Poisson, *Killzone* Londres?NY, circuito de seguridad *"Dos golpes y fuera"* y b?veda de extracci?n temprana.
+  * `base_tiro_unico.py`: Simulador Monte Carlo (`N = 10,000`) de presupuesto cerrado para medir probabilidad de ?xito `20x`, tiempo en d?as y riesgo de liquidaci?n frente al azar (*Blind Walk*).
+  * `bot_demo_eth_sabado.py`: Ejecutor de prueba continua 24/7 en Demo MT5 (`ETHUSD#`).
+* **`xm_forex/` (Motor Cuantitativo y Controles Industriales):**
+  * `pareto_vault.py`: Gesti?n de escalones de retiro (`2.5x`, `5.0x`, `20x`) y riesgo din?mico por r?gimen de volatilidad (`ATR14/ATR60`).
+  * `oms_direct.py`: Ejecuci?n directa en MT5 (`magic = 16022026`) con *Break-Even*, piramidaci?n `0.75x` y *Trailing Stop* adaptativo por `Hurst`.
+  * `strategy.py` & `indicators.py`: Filtros de reducci?n de ruido Six Sigma (`KER`, Entrop?a de Permutaci?n, Exponente de Hurst y estructura `EMA 200`).
+  * `andon_quality.py`, `oee_six_sigma.py` & `scor_supply.py`: Sensores *Poka-Yoke* anti-duplicaci?n, parada autom?tica *Jidoka* por *slippage*, auditor?a de materia prima (*SCOR Source*) y tablero `OEE / Cpk / Perfect Order Fulfillment`.
+  * `material_constraints.py`: Restricciones f?sicas reales de margen (`1:100`), escala de lotes micro (`0.01`) y *spread* m?ximo.
+
+---
+
+## 3. Protocolo de Experimentaci?n y Falsaci?n Emp?rica
+
+Toda hip?tesis nueva en este proyecto se somete a **4 reglas estrictas** antes de modificar el c?digo:
+1. **Prueba en Memoria RAM (`Zero-Bloat`):** Todo experimento se ejecuta primero en memoria RAM sin crear archivos temporales en el repositorio.
+2. **Contraste contra Placebo (`Blind Walk`):** Ninguna regla se acepta si no supera al azar bajo exactamente las mismas comisiones, *spread* y restricciones de margen (`1:100`).
+3. **Evaluaci?n Integral (`Exito 20x` + `Recuperaci?n Principal` + `Tiempo en D?as`):** Se mide tanto la velocidad de escalado como la supervivencia del capital inicial ante el `20%` de eventos adversos.
+4. **Ciclo Kaizen PDCA:** Un cambio a la vez, validado fuera de muestra y auditado en vivo en Cuenta Demo MT5 antes de cualquier uso real.
+
+---
+
+## 4. Comandos R?pidos
+
+* **Ejecutar el Bot Intrad?a de Escalada 20x (Poisson + Regresi?n + Pareto en Demo MT5):**
+  ```powershell
+  py experimento_tiro_unico_500/bot_regresion_alpha_beta_demo.py
+  ```
+* **Ejecutar el Esc?ner Principal (`main.py`) y Tablero Industrial (`SCOR / OEE`):**
+  ```powershell
+  py main.py --once
+  ```
+* **Auditor?a Semanal PDCA / Pareto 80/20 sobre Operaciones Reales en MT5:**
+  ```powershell
+  py auditoria_semanal_demo.py
+  ```
 
 
 
@@ -589,6 +585,863 @@ if __name__ == "__main__":
 
 
 
+### ARCHIVO: experimento_tiro_unico_500/bot_regresion_alpha_beta_demo.py ###
+--------------------------------------------------------------------------------
+"""
+BOT EXPERIMENTAL INTRADIA PARETO (3 CAPAS: EXPECTATIVA ASIMETRICA + KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x)
+Exclusivo para Cuenta Demo MT5 (magic = 202109). No interfiere con v16.7 (magic = 16022026).
+"""
+import time
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
+from scipy.stats import poisson
+import MetaTrader5 as mt5
+
+CANDIDATOS_SIMBOLO = ["USDJPY#", "USDJPYm#", "USDJPY", "EURUSD#", "EURUSDm#"]
+TIMEFRAME = mt5.TIMEFRAME_M5
+VENTANA_REG = 30
+MAX_SPREAD_PIPS = 1.5
+UMBRAL_SIGMA = 1.35
+CARTUCHO_INICIAL = 1000.0
+MAX_PERDIDAS_DIA = 2            # Regla "Dos golpes y fuera" (Circuit Breaker diario)
+APUESTA_BASE_PCT = 0.15
+MAGIC_REG = 202109
+
+def detectar_simbolo():
+    for s in CANDIDATOS_SIMBOLO:
+        if mt5.symbol_info(s) is not None:
+            mt5.symbol_select(s, True)
+            return s
+    raise RuntimeError(f"No se encontro simbolo liquido en MT5: {CANDIDATOS_SIMBOLO}")
+
+def en_killzone_pareto() -> bool:
+    # Solapamiento Londres - Nueva York (12:00 a 16:00 UTC = 06:00 a 10:00 AM hora Puebla)
+    now = datetime.now(timezone.utc)
+    if now.weekday() >= 5:
+        return False
+    return 12 <= now.hour < 16
+
+def calcular_canal_pareto(rates, pip_size, spread_pips):
+    cl = np.array([r["close"] for r in rates], dtype=float)
+    op = np.array([r["open"] for r in rates], dtype=float)
+    hi = np.array([r["high"] for r in rates], dtype=float)
+    lo = np.array([r["low"] for r in rates], dtype=float)
+
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    atr_pips = float(np.mean(tr[-14:]) / pip_size)
+
+    y = cl[-VENTANA_REG:]
+    x = np.arange(VENTANA_REG, dtype=float)
+    beta_raw, alpha = np.polyfit(x, y, 1)
+    residuos = y - (alpha + beta_raw * x)
+
+    sigma = max(float(np.std(residuos)), pip_size * 0.5)
+    z_canal = float(residuos[-1] / sigma)
+    beta_pips = float(beta_raw / pip_size)
+
+    # Pareto Expectativa: SL = 1.5x ATR, TP = 3.0x SL (outliers positivos)
+    sl_pips = round(max(8.0, atr_pips * 1.5), 1)
+    tp_pips = round(sl_pips * 3.0, 1)
+
+    # Filtro volatilidad: bloquear si spread > 15% del objetivo TP
+    vol_ok = (spread_pips <= tp_pips * 0.15) and (spread_pips <= MAX_SPREAD_PIPS)
+
+    cuerpos = np.abs(cl - op)
+    impulsos = (cuerpos > np.mean(cuerpos[:-1]) * 1.05).astype(int)
+    prob_poisson = float(poisson.cdf(int(np.sum(impulsos[-5:])), mu=max(float(np.mean(impulsos[:-5]) * 5.0), 0.4)))
+
+    sig = 0
+    if vol_ok and abs(z_canal) >= UMBRAL_SIGMA:
+        if abs(beta_pips) >= 0.25 and prob_poisson >= 0.65:
+            sig = 1 if (z_canal > 0 and beta_pips > 0) else (-1 if (z_canal < 0 and beta_pips < 0) else 0)
+        else:
+            sig = -1 if z_canal > 0 else 1
+
+    return sig, z_canal, beta_pips, prob_poisson, tp_pips, sl_pips, vol_ok
+
+def gestionar_be_intradia(simbolo):
+    for p in (mt5.positions_get(symbol=simbolo) or []):
+        if p.magic != MAGIC_REG or p.sl == 0.0:
+            continue
+        info = mt5.symbol_info(simbolo)
+        tick = mt5.symbol_info_tick(simbolo)
+        if not info or not tick:
+            continue
+        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
+        px = tick.bid if es_compra else tick.ask
+        riesgo = abs(p.price_open - p.sl)
+        avance = (px - p.price_open) if es_compra else (p.price_open - px)
+        if riesgo > 0 and (avance / riesgo) >= 1.2:
+            be_sl = round((p.price_open + 0.15 * riesgo) if es_compra else (p.price_open - 0.15 * riesgo), info.digits)
+            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
+                mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": simbolo, "position": p.ticket, "sl": be_sl, "tp": p.tp})
+
+def main():
+    if not mt5.initialize():
+        print("Error conectando a MT5:", mt5.last_error())
+        sys.exit(1)
+    cuenta = mt5.account_info()
+    if cuenta is None or cuenta.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+        print("[SEGURIDAD] Bloqueado: solo cuenta DEMO.")
+        mt5.shutdown()
+        sys.exit(1)
+
+    simbolo = detectar_simbolo()
+    pip_size = 0.01 if "JPY" in simbolo else 0.0001
+    saldo_inicio = cuenta.balance
+    balance_previo = saldo_inicio
+    perdidas_hoy = 0
+    dia_actual = datetime.now(timezone.utc).date()
+    extraido_boveda = 0.0
+    hito_2_5x, hito_5x = False, False
+    ultimo_ts = 0
+
+    print("=" * 108)
+    print(f" BOT INTRADIA PARETO 3 CAPAS (KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x) | {simbolo}")
+    print("=" * 108)
+
+    try:
+        while True:
+            hoy = datetime.now(timezone.utc).date()
+            if hoy != dia_actual:
+                dia_actual = hoy
+                perdidas_hoy = 0
+
+            cuenta = mt5.account_info()
+            tick = mt5.symbol_info_tick(simbolo)
+            pos = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == MAGIC_REG]
+            flotante = sum(p.profit + p.swap for p in pos)
+
+            if len(pos) == 0 and round(cuenta.balance, 2) != round(balance_previo, 2):
+                if cuenta.balance < balance_previo:
+                    perdidas_hoy += 1
+                    print(f"\n[GOLPE #{perdidas_hoy}/{MAX_PERDIDAS_DIA}] Stop Loss alcanzado hoy.")
+                balance_previo = cuenta.balance
+
+            cartucho = CARTUCHO_INICIAL + ((cuenta.balance + flotante) - saldo_inicio) - extraido_boveda
+
+            # Pareto Capital: Extracciones escalonadas (2.5x principal, 5x beca, 10x cierre)
+            if not hito_2_5x and cartucho >= CARTUCHO_INICIAL * 2.5:
+                extraido_boveda += CARTUCHO_INICIAL
+                hito_2_5x = True
+                print(f"\n[BOVEDA PARETO 2.5x] Extraidos ${CARTUCHO_INICIAL:,.2f} MXN -> Riesgo de bolsillo = $0.00!")
+            if not hito_5x and cartucho >= CARTUCHO_INICIAL * 5.0:
+                extraido_boveda += CARTUCHO_INICIAL * 2.0
+                hito_5x = True
+                print(f"\n[BOVEDA PARETO 5.0x] Extraidos ${CARTUCHO_INICIAL*2:,.2f} MXN limpios a beca!")
+            if (cartucho + extraido_boveda) >= CARTUCHO_INICIAL * 10.0:
+                print(f"\n[CIERRE DE CICLO PARETO 10x] Meta completa alcanzada. Bot apagado.")
+                break
+
+            gestionar_be_intradia(simbolo)
+            ahora = datetime.now().strftime("%H:%M:%S")
+            kz = "KZ_ON" if en_killzone_pareto() else "KZ_OFF"
+            sp_p = ((tick.ask - tick.bid) / pip_size) if tick else 99.0
+            print(f"\r[{ahora}] {kz} | Golpes:{perdidas_hoy}/{MAX_PERDIDAS_DIA} | Spread:{sp_p:4.2f}p | Cartucho:${cartucho:7.2f} | Boveda:${extraido_boveda:7.2f} | Pos:{len(pos)}   ", end="", flush=True)
+
+            if perdidas_hoy < MAX_PERDIDAS_DIA and en_killzone_pareto() and len(pos) == 0:
+                rates = mt5.copy_rates_from_pos(simbolo, TIMEFRAME, 0, 50)
+                if rates is not None and len(rates) >= 40:
+                    sig, z_c, b_p, pois, tp_p, sl_p, vol_ok = calcular_canal_pareto(rates, pip_size, sp_p)
+                    t_bar = int(rates[-1]["time"])
+                    if sig != 0 and t_bar != ultimo_ts:
+                        inf_s = mt5.symbol_info(simbolo)
+                        escala = 1000.0 / max(1.0, float(inf_s.trade_contract_size))
+                        pip_v = 1.00 if "JPY" in simbolo else 1.85
+                        lote = round(max(0.01, min(1.0, ((cartucho * APUESTA_BASE_PCT) / (sl_p * pip_v)) * escala)), 2)
+                        dig = inf_s.digits
+                        tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if sig == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
+                        sl = round(px - sl_p * pip_size, dig) if sig == 1 else round(px + sl_p * pip_size, dig)
+                        tp = round(px + tp_p * pip_size, dig) if sig == 1 else round(px - tp_p * pip_size, dig)
+                        res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": simbolo, "volume": lote, "type": tipo, "price": px, "sl": sl, "tp": tp, "deviation": 25, "magic": MAGIC_REG, "comment": "Pareto3Capas_M5", "type_time": mt5.ORDER_TIME_GTC, "type_filling": 1})
+                        if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+                            ultimo_ts = t_bar
+                            print(f"\n[DISPARO PARETO] {'BUY' if sig==1 else 'SELL'} {lote} {simbolo} @ {px} | TP:+{tp_p}p (3R) | SL:-{sl_p}p")
+
+            time.sleep(2.0)
+    except KeyboardInterrupt:
+        print("\n[PAUSA MANUAL] Bot detenido.")
+    finally:
+        mt5.shutdown()
+
+if __name__ == "__main__":
+    main()
+
+
+
+### ARCHIVO: experimento_tiro_unico_500/base_tiro_unico.py ###
+--------------------------------------------------------------------------------
+"""
+MOTOR BASE INMUTABLE v2: DISTRIBUCIONES COMPLETAS DE PROBABILIDAD Y RIESGO
+Experimento Tiro Unico ($3,000.00 MXN -> $3,500.00 MXN y retiro definitivo | N = 10,000 Monte Carlo)
+"""
+import sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex import history
+
+CAPITAL_INICIAL = 3000.00
+META_FINAL = 3500.00
+ESCALONES_BASE = [(2.0, 250.00), (1.5, 150.00), (1.0, 100.00)]
+
+SPECS_PARES = {
+    "EUR/USD": {"pip": 0.0001, "spread_pips": 1.0, "pip_val_1micro": 1.85},
+    "USD/JPY": {"pip": 0.01,   "spread_pips": 1.1, "pip_val_1micro": 1.00},
+}
+
+def cargar_par(pair: str) -> pd.DataFrame:
+    df = history.load_history(pair, "4h").sort_values("datetime").reset_index(drop=True)
+    df["dt"] = pd.to_datetime(df["datetime"], utc=True)
+    return df
+
+def _ic95_binom(k: int, n: int) -> tuple:
+    p = k / max(1, n)
+    se = np.sqrt(max(0.0, p * (1.0 - p) / max(1, n)))
+    return (max(0.0, (p - 1.96 * se) * 100.0), min(100.0, (p + 1.96 * se) * 100.0))
+
+def evaluar_estrategia_tiro_unico(df: pd.DataFrame, pair: str, sig_arr: np.ndarray, nombre: str, n_runs: int = 10000, seed: int = 42) -> dict:
+    spec = SPECS_PARES[pair]
+    pip = spec["pip"]
+    sp_pips = spec["spread_pips"]
+    pv_1micro = spec["pip_val_1micro"]
+
+    op = df["open"].to_numpy(float)
+    hi = df["high"].to_numpy(float)
+    lo = df["low"].to_numpy(float)
+    n = len(df)
+
+    rng = np.random.default_rng(seed)
+    max_start = max(120, n - 1000)
+    starts = rng.integers(110, max_start, size=n_runs)
+
+    exitos = 0
+    liquidaciones = 0
+    atrapados = 0
+    fallos_escalon = {1: 0, 2: 0, 3: 0}
+
+    saldos_finales = np.empty(n_runs, dtype=float)
+    dolor_flotante = np.empty(n_runs, dtype=float)
+    dias_todos = np.empty(n_runs, dtype=float)
+    dias_exito = []
+
+    for k, st in enumerate(starts):
+        idx = int(st)
+        saldo = CAPITAL_INICIAL
+        paso = 0
+        velas = 0
+        peor_dd = 0.0
+        estado = "RUN"
+
+        while paso < 3 and idx < n - 5:
+            s = int(sig_arr[idx])
+            if s == 0:
+                idx += 1
+                continue
+
+            direccion = (1 if rng.random() < 0.5 else -1) if s == 99 else s
+            lote, meta_mxn = ESCALONES_BASE[paso]
+            ep = op[idx + 1]
+            v_pip = pv_1micro * lote
+            stop_out_xm = 40.0 * lote
+
+            for j in range(idx + 1, n):
+                fav_mxn = (((hi[j] - ep) if direccion == 1 else (ep - lo[j])) / pip - sp_pips) * v_pip
+                adv_mxn = (((ep - lo[j]) if direccion == 1 else (hi[j] - ep)) / pip + sp_pips) * v_pip
+
+                dd_inst = (CAPITAL_INICIAL - saldo) + adv_mxn
+                if dd_inst > peor_dd:
+                    peor_dd = dd_inst
+
+                if (saldo - adv_mxn) <= stop_out_xm:
+                    saldo = stop_out_xm
+                    estado = "LIQ"
+                    fallos_escalon[paso + 1] += 1
+                    velas += (j - idx)
+                    idx = j + 1
+                    break
+
+                if fav_mxn >= meta_mxn:
+                    saldo += meta_mxn
+                    paso += 1
+                    velas += (j - idx)
+                    idx = j + 1
+                    if saldo >= META_FINAL - 0.01:
+                        estado = "OK"
+                    break
+            else:
+                estado = "TRAP"
+                break
+
+            if estado in ("LIQ", "OK"):
+                break
+
+        d_tot = velas * 4.0 / 24.0
+        if estado == "OK":
+            exitos += 1
+            dias_exito.append(d_tot)
+        elif estado == "LIQ":
+            liquidaciones += 1
+        else:
+            atrapados += 1
+
+        saldos_finales[k] = saldo
+        dolor_flotante[k] = peor_dd
+        dias_todos[k] = d_tot
+
+    pnl_arr = saldos_finales - CAPITAL_INICIAL
+    d_ok_arr = np.array(dias_exito, dtype=float) if dias_exito else np.array([0.0])
+
+    return {
+        "nombre": nombre,
+        "pair": pair,
+        "n_runs": n_runs,
+        "exito_pct": exitos / n_runs * 100.0,
+        "exito_ic95": _ic95_binom(exitos, n_runs),
+        "liq_pct": liquidaciones / n_runs * 100.0,
+        "liq_ic95": _ic95_binom(liquidaciones, n_runs),
+        "trap_pct": atrapados / n_runs * 100.0,
+        "fallos_escalon": fallos_escalon,
+        "pnl_mean": float(np.mean(pnl_arr)),
+        "pnl_std": float(np.std(pnl_arr)),
+        "pnl_pcts": {p: float(np.percentile(pnl_arr, p)) for p in (5, 10, 25, 50, 75, 95)},
+        "dd_mean": float(np.mean(dolor_flotante)),
+        "dd_std": float(np.std(dolor_flotante)),
+        "dd_pcts": {p: float(np.percentile(dolor_flotante, p)) for p in (50, 75, 90, 95)},
+        "dias_mean": float(np.mean(d_ok_arr)),
+        "dias_std": float(np.std(d_ok_arr)),
+        "dias_pcts": {p: float(np.percentile(d_ok_arr, p)) for p in (25, 50, 75, 95)},
+    }
+
+def imprimir_distribucion_completa(r: dict, base_r: dict = None):
+    cada_x = (100.0 / r["liq_pct"]) if r["liq_pct"] > 0 else 999.0
+    delta_str = ""
+    if base_r is not None:
+        d_ok = r["exito_pct"] - base_r["exito_pct"]
+        d_liq = r["liq_pct"] - base_r["liq_pct"]
+        d_ev = r["pnl_mean"] - base_r["pnl_mean"]
+        delta_str = f"  [vs Base -> Exito: {d_ok:+5.1f}% | Liq: {d_liq:+5.1f}% | EV: ${d_ev:+6.2f}]"
+
+    print(f"\n  * {r['nombre']}{delta_str}")
+    print(f"    1. PROBABILIDADES (N={r['n_runs']}):")
+    print(f"       - Exito (+$500 MXN) : {r['exito_pct']:5.1f}% (IC95: [{r['exito_ic95'][0]:4.1f}%, {r['exito_ic95'][1]:4.1f}%])")
+    print(f"       - Liquidacion Total : {r['liq_pct']:5.1f}% (IC95: [{r['liq_ic95'][0]:4.1f}%, {r['liq_ic95'][1]:4.1f}%]) -> 1 cada {cada_x:4.1f} intentos | Fallos E1:{r['fallos_escalon'][1]} / E2:{r['fallos_escalon'][2]} / E3:{r['fallos_escalon'][3]}")
+    print(f"       - Atrapado fin datos: {r['trap_pct']:5.1f}%")
+    p = r["pnl_pcts"]
+    print(f"    2. DISTRIBUCION DE DINERO NETO (MXN): Promedio ${r['pnl_mean']:+7.2f} | Desv.Est ${r['pnl_std']:7.2f}")
+    print(f"       - Percentiles PnL   : P5=${p[5]:+8.2f} | P10=${p[10]:+8.2f} | P25=${p[25]:+7.2f} | P50=${p[50]:+7.2f} | P95=${p[95]:+7.2f}")
+    d = r["dd_pcts"]
+    print(f"    3. DISTRIBUCION DE DOLOR FLOTANTE (MAE MXN): Promedio -${r['dd_mean']:7.2f} | Desv.Est ${r['dd_std']:7.2f}")
+    print(f"       - Percentiles Dolor : P50=-${d[50]:7.2f} | P75=-${d[75]:7.2f} | P90=-${d[90]:7.2f} | P95=-${d[95]:7.2f}")
+    t = r["dias_pcts"]
+    print(f"    4. DISTRIBUCION DE TIEMPO EN EXITO (DIAS): Promedio {r['dias_mean']:5.1f}d | Desv.Est {r['dias_std']:5.1f}d")
+    print(f"       - Percentiles Dias  : P25={t[25]:4.1f}d | P50={t[50]:4.1f}d | P75={t[75]:4.1f}d | P95={t[95]:5.1f}d")
+
+if __name__ == "__main__":
+    print("=" * 114)
+    print(" LINEA BASE INMUTABLE v2: DISTRIBUCIONES COMPLETAS DE PROBABILIDAD ($3,000 -> $3,500 MXN | N = 10,000)")
+    print("=" * 114)
+    for pair in ("EUR/USD", "USD/JPY"):
+        df = cargar_par(pair)
+        dow = df["dt"].dt.dayofweek.to_numpy(int)
+        hr = df["dt"].dt.hour.to_numpy(int)
+        cl = df["close"].astype(float)
+        z = ((cl - cl.rolling(20).mean().bfill()) / cl.rolling(20).std().bfill().replace(0, 1e-6)).to_numpy(float)
+
+        sig_blind = np.where((dow == 4) & (hr >= 16), 0, 99)
+        sig_blind[:105] = 0
+        res_blind = evaluar_estrategia_tiro_unico(df, pair, sig_blind, "0. LINEA BASE: Blind Walk (Azar a ciegas)")
+
+        sig_z = np.zeros(len(df), dtype=int)
+        for i in range(105, len(df) - 2):
+            if not (dow[i] == 4 and hr[i] >= 16) and abs(z[i]) >= 1.5:
+                sig_z[i] = -1 if z[i] > 0 else 1
+        res_z = evaluar_estrategia_tiro_unico(df, pair, sig_z, "1. Estrategia Base: Reversion Z > 1.5")
+
+        print(f"\n>>> ACTIVO: {pair} ({len(df)} velas 4H | Capital: $3,000.00 MXN -> Meta: $3,500.00 MXN)")
+        imprimir_distribucion_completa(res_blind)
+        imprimir_distribucion_completa(res_z, base_r=res_blind)
+
+
+
+### ARCHIVO: experimento_tiro_unico_500/bot_demo_eth_sabado.py ###
+--------------------------------------------------------------------------------
+"""
+EJECUTOR EN VIVO DEMO SABADO 24/7: ETHUSD# (MOTOR v17.7 PARETO INDUSTRIAL)
+- Exclusivo Cuenta Demo MT5 (magic = 20261212). No contamina historial de USDJPY# (magic = 16022026).
+- Incluye: KER >= 0.25 + Vela Direccional + EMA 200 + ATR x 2.5 + Piramidacion +1.75R + Trailing Hurst.
+"""
+import time
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from datetime import datetime, timezone
+import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.indicators import perm_entropy, hurst_exponent
+
+SIMBOLO = "ETHUSD#"
+MAGIC_ETH = 20261212
+CARTUCHO_MXN = 3000.0
+YA_PIRAMIDADOS = set()
+
+def filling_valido(sym: str) -> int:
+    tk = mt5.symbol_info_tick(sym)
+    inf = mt5.symbol_info(sym)
+    if tk and inf:
+        for fm in (1, 0, 2):
+            chk = mt5.order_check({
+                "action": mt5.TRADE_ACTION_DEAL,
+                "symbol": sym,
+                "volume": inf.volume_min,
+                "type": mt5.ORDER_TYPE_BUY,
+                "price": tk.ask,
+                "type_time": mt5.ORDER_TIME_GTC,
+                "type_filling": fm,
+            })
+            if chk and chk.retcode == 0:
+                return fm
+    return 1
+
+def evaluar_senal_eth():
+    r4 = mt5.copy_rates_from_pos(SIMBOLO, mt5.TIMEFRAME_H4, 0, 250)
+    r1 = mt5.copy_rates_from_pos(SIMBOLO, mt5.TIMEFRAME_D1, 0, 100)
+    if r4 is None or r1 is None or len(r4) < 210 or len(r1) < 65:
+        return 0, "DATOS_INSUFICIENTES", 0.0, 0.50, 0.02, 0
+
+    d4 = pd.DataFrame(r4[:-1])  # Velas 4H cerradas
+    d1 = pd.DataFrame(r1[:-1])  # Velas 1D cerradas
+    bar_ts = int(d4["time"].iloc[-1])
+
+    c1 = d1["close"].astype(float)
+    m1d = 1 if float(c1.ewm(span=20).mean().iloc[-1]) > float(c1.ewm(span=60).mean().iloc[-1]) else -1
+
+    cl = d4["close"].astype(float)
+    hi, lo, op = d4["high"].astype(float), d4["low"].astype(float), d4["open"].astype(float)
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    atr14 = float(tr.rolling(14).mean().iloc[-1])
+    atr60 = float(tr.rolling(60).mean().iloc[-1])
+    vol_ratio = atr14 / max(1e-9, atr60)
+
+    ef = float(cl.ewm(span=20).mean().iloc[-1])
+    es = float(cl.ewm(span=50).mean().iloc[-1])
+    e200 = float(cl.ewm(span=200).mean().iloc[-1])
+    c_act, o_act = float(cl.iloc[-1]), float(op.iloc[-1])
+
+    neto = abs(float(cl.iloc[-1]) - float(cl.iloc[-11]))
+    pasos = float(cl.diff().abs().iloc[-10:].sum())
+    ker = (neto / pasos) if pasos > 1e-9 else 0.0
+    ent = float(perm_entropy(cl, 30).fillna(1.0).iloc[-1])
+    hurst = float(hurst_exponent(cl, 100).fillna(0.50).iloc[-1])
+
+    if ent > 0.96 or ker < 0.25:
+        return 0, f"RUIDO_ALTO (KER={ker:.2f}, Ent={ent:.2f})", atr14, hurst, 0.02, bar_ts
+
+    sig = 1 if (m1d == 1 and ef > es) else (-1 if (m1d == -1 and ef < es) else 0)
+    if sig == 0:
+        return 0, f"SIN_ALINEACION_1D_4H (1D={m1d})", atr14, hurst, 0.02, bar_ts
+    if (sig == 1 and c_act <= o_act) or (sig == -1 and c_act >= o_act):
+        return 0, "VELA_4H_NO_DIRECCIONAL", atr14, hurst, 0.02, bar_ts
+    if (sig == 1 and c_act <= e200) or (sig == -1 and c_act >= e200):
+        return 0, "CONTRA_EMA200_4H", atr14, hurst, 0.02, bar_ts
+
+    riesgo = 0.090 if (vol_ratio < 0.85 or vol_ratio > 1.15) else 0.020
+    return sig, f"SENAL_VALIDA (KER={ker:.2f}, Hurst={hurst:.2f}, VolR={vol_ratio:.2f})", atr14, hurst, riesgo, bar_ts
+
+def gestionar_posiciones_eth():
+    pos = [p for p in (mt5.positions_get(symbol=SIMBOLO) or []) if p.magic == MAGIC_ETH]
+    if not pos:
+        return
+    info = mt5.symbol_info(SIMBOLO)
+    tk = mt5.symbol_info_tick(SIMBOLO)
+    if not info or not tk:
+        return
+    _, _, atr4, hurst, _, _ = evaluar_senal_eth()
+    tp_mult = 9.0 if hurst > 0.55 else 7.5
+    trail_mult = 2.8 if hurst > 0.55 else 2.2
+
+    for p in pos:
+        if p.sl == 0.0:
+            continue
+        es_c = (p.type == mt5.POSITION_TYPE_BUY)
+        px = tk.bid if es_c else tk.ask
+        r_dist = abs(p.price_open - p.sl)
+        if r_dist <= 0:
+            continue
+        r_act = ((px - p.price_open) if es_c else (p.price_open - px)) / r_dist
+        tp_new = round((p.price_open + tp_mult * r_dist) if es_c else (p.price_open - tp_mult * r_dist), info.digits)
+        sl_new = None
+
+        if r_act >= 1.75:
+            be = round((p.price_open + 0.20 * r_dist) if es_c else (p.price_open - 0.20 * r_dist), info.digits)
+            if (es_c and p.sl < be) or ((not es_c) and p.sl > be):
+                sl_new = be
+            if p.ticket not in YA_PIRAMIDADOS and "PYR_" not in (p.comment or ""):
+                vol_r = round(max(info.volume_min, p.volume * 0.75), 2)
+                sl_r = round((p.price_open + 0.10 * r_dist) if es_c else (p.price_open - 0.10 * r_dist), info.digits)
+                res = mt5.order_send({
+                    "action": mt5.TRADE_ACTION_DEAL, "symbol": SIMBOLO, "volume": vol_r,
+                    "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL,
+                    "price": tk.ask if es_c else tk.bid, "sl": sl_r, "tp": tp_new,
+                    "deviation": 30, "magic": MAGIC_ETH, "comment": f"PYR_{p.ticket}"[:30],
+                    "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(SIMBOLO),
+                })
+                if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+                    YA_PIRAMIDADOS.add(p.ticket)
+                    print(f"\n[PIRAMIDACION ETH +1.75R] Refuerzo {vol_r} abierto (Hurst={hurst:.2f})")
+
+        if r_act >= 2.2 and atr4 > 0:
+            tr_sl = round((px - trail_mult * atr4) if es_c else (px + trail_mult * atr4), info.digits)
+            base_c = sl_new if sl_new is not None else p.sl
+            if (es_c and tr_sl > base_c) or ((not es_c) and tr_sl < base_c):
+                sl_new = tr_sl
+
+        if sl_new is not None:
+            mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": SIMBOLO, "position": p.ticket, "sl": sl_new, "tp": tp_new})
+
+def main():
+    if not mt5.initialize():
+        print("[ERROR] Abre MetaTrader 5 primero.")
+        sys.exit(1)
+    acc = mt5.account_info()
+    if acc is None or acc.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+        print("[SEGURIDAD] Bloqueado: solo Cuenta DEMO.")
+        mt5.shutdown()
+        sys.exit(1)
+
+    mt5.symbol_select(SIMBOLO, True)
+    ultima_vela = 0
+    print("=" * 106)
+    print(f" BOT EN VIVO DEMO SABADO 24/7: {SIMBOLO} (MOTOR v17.7 PARETO | MAGIC: {MAGIC_ETH})")
+    print("=" * 106)
+
+    try:
+        while True:
+            gestionar_posiciones_eth()
+            sig, motivo, atr4, hurst, riesgo, bar_ts = evaluar_senal_eth()
+            pos = [p for p in (mt5.positions_get(symbol=SIMBOLO) or []) if p.magic == MAGIC_ETH]
+            tk = mt5.symbol_info_tick(SIMBOLO)
+            sp = (tk.ask - tk.bid) if tk else 0.0
+            ahora = datetime.now().strftime("%H:%M:%S")
+            print(f"\r[{ahora}] {SIMBOLO} | {motivo:46s} | Pos:{len(pos)} | Spread:{sp:.2f}   ", end="", flush=True)
+
+            if sig != 0 and len(pos) == 0 and bar_ts != ultima_vela and atr4 > 0:
+                info = mt5.symbol_info(SIMBOLO)
+                sl_d = max(sp * 3.0, 2.5 * atr4)
+                tp_d = sl_d * (9.0 if hurst > 0.55 else 7.5)
+                vol = info.volume_min  # Lote minimo seguro para prueba sabado
+                px = tk.ask if sig == 1 else tk.bid
+                sl = round(px - sl_d, info.digits) if sig == 1 else round(px + sl_d, info.digits)
+                tp = round(px + tp_d, info.digits) if sig == 1 else round(px - tp_d, info.digits)
+                res = mt5.order_send({
+                    "action": mt5.TRADE_ACTION_DEAL, "symbol": SIMBOLO, "volume": vol,
+                    "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL,
+                    "price": px, "sl": sl, "tp": tp, "deviation": 30,
+                    "magic": MAGIC_ETH, "comment": "v17.7_ETH_Demo"[:30],
+                    "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(SIMBOLO),
+                })
+                if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+                    ultima_vela = bar_ts
+                    print(f"\n[DISPARO ETH v17.7] {'BUY' if sig==1 else 'SELL'} {vol} {SIMBOLO} @ {px} | SL:{sl} | TP:{tp}")
+                elif res:
+                    print(f"\n[AVISO XM ETH] retcode={res.retcode} | {res.comment}")
+
+            time.sleep(10.0)
+    except KeyboardInterrupt:
+        print("\n[PAUSA] Bot ETH detenido.")
+    finally:
+        mt5.shutdown()
+
+if __name__ == "__main__":
+    main()
+
+
+
+### ARCHIVO: xm_forex/pareto_vault.py ###
+--------------------------------------------------------------------------------
+"""
+MODO BECA PARETO 80/20 v17.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
+- Regimen Extremo (ATR14/ATR60 < 0.85 o > 1.15): Riesgo 9.0% (20% vital donde nacen megatendencias)
+- Regimen Normal  (0.85 <= ATR14/ATR60 <= 1.15): Riesgo 2.0% (poda de ruido lateral)
+- Hitos de retiro: 2.5x ($6,600 MXN -> sacar $3,000) y $9,000 MXN (sacar $4,500 beca).
+"""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
+
+STATE_PATH = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
+DESKTOP_ALERT = Path.home() / "Desktop" / "ALERTA_RETIRO_PARETO.txt"
+
+def cargar_boveda(capital_base: float = 3000.0) -> dict:
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if STATE_PATH.exists():
+        try:
+            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    estado = {
+        "activo": True,
+        "version": "v17.6_pareto_volatilidad",
+        "inicio_utc": datetime.now(timezone.utc).isoformat(),
+        "capital_inicial_mxn": float(capital_base),
+        "riesgo_extremo_pct": 9.0,
+        "riesgo_normal_pct": 2.0,
+        "hito_2_2x_recuperado": False,
+        "hito_8100_beca_asegurada": False,
+        "hito_meta_maxima_8x": False,
+        "total_extraido_banco_mxn": 0.0,
+        "historial_alertas": [],
+    }
+    guardar_boveda(estado)
+    return estado
+
+def guardar_boveda(estado: dict):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(estado, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def obtener_riesgo_pareto_volatilidad(df_4h=None, default_pct: float = 1.0) -> tuple:
+    """
+    Devuelve (riesgo_pct, etiqueta_regimen, vol_ratio).
+    Validado OOS 2021-2026: PF 1.56 | Beca 1: 64.7% | EV: +$10,064.22 MXN.
+    """
+    st = cargar_boveda()
+    if not st.get("activo", False) or st.get("hito_meta_maxima_8x", False):
+        return float(default_pct), "ESTANDAR", 1.0
+
+    r_ext = float(st.get("riesgo_extremo_pct", 9.0))
+    r_nor = float(st.get("riesgo_normal_pct", 2.0))
+
+    if df_4h is None or len(df_4h) < 65:
+        return r_nor, "NORMAL_SIN_HIST", 1.0
+
+    hi = df_4h["high"].astype(float)
+    lo = df_4h["low"].astype(float)
+    cl = df_4h["close"].astype(float)
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    atr14 = float(tr.rolling(14).mean().iloc[-1])
+    atr60 = float(tr.rolling(60).mean().iloc[-1])
+    ratio = atr14 / max(1e-9, atr60)
+
+    if ratio < 0.85 or ratio > 1.15:
+        etq = "COMPRESION_EXTREMA" if ratio < 0.85 else "EXPANSION_EXTREMA"
+        return r_ext, etq, round(ratio, 3)
+    return r_nor, "NORMAL_ACOTADO", round(ratio, 3)
+
+def _notificar_escritorio(msg: str):
+    try:
+        prev = DESKTOP_ALERT.read_text(encoding="utf-8") if DESKTOP_ALERT.exists() else ""
+        DESKTOP_ALERT.write_text(prev + msg + "\n" + ("=" * 80) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+def evaluar_hitos_pareto(balance_actual: float) -> dict:
+    st = cargar_boveda()
+    if not st.get("activo", True):
+        return st
+
+    cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
+    umbral_2_2x = cap_ini * 2.50
+    umbral_beca1 = 9000.00
+    umbral_8x = cap_ini * 8.00
+    ahora = datetime.now(timezone.utc).isoformat()
+    cambio = False
+
+    if not st["hito_2_2x_recuperado"] and balance_actual >= umbral_2_2x:
+        st["hito_2_2x_recuperado"] = True
+        st["total_extraido_banco_mxn"] += cap_ini
+        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg})
+        print(f"\n{'='*96}\n{msg}\n{'='*96}")
+        _notificar_escritorio(msg)
+        cambio = True
+
+    if not st["hito_8100_beca_asegurada"] and balance_actual >= umbral_beca1:
+        st["hito_8100_beca_asegurada"] = True
+        st["total_extraido_banco_mxn"] += 4500.00
+        msg = f"[{ahora}] RETIRO PARETO TRAMO 1 BECA: Balance ${balance_actual:,.2f} >= ${umbral_beca1:,.2f} MXN -> RETIRA $4,500.00 MXN LIMPIOS AL BANCO."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg})
+        print(f"\n{'='*96}\n{msg}\n{'='*96}")
+        _notificar_escritorio(msg)
+        cambio = True
+
+    if not st["hito_meta_maxima_8x"] and (balance_actual + st["total_extraido_banco_mxn"]) >= umbral_8x:
+        st["hito_meta_maxima_8x"] = True
+        msg = f"[{ahora}] META MAXIMA PARETO 8x CORONADA: Patrimonio acumulado >= ${umbral_8x:,.2f} MXN."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg})
+        print(f"\n{'='*96}\n{msg}\n{'='*96}")
+        _notificar_escritorio(msg)
+        cambio = True
+
+    if cambio:
+        guardar_boveda(st)
+    return st
+
+
+
+### ARCHIVO: xm_forex/oms_direct.py ###
+--------------------------------------------------------------------------------
+"""
+OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
+- Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
+- Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
+Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
+"""
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.indicators import hurst_exponent
+
+MAGIC_V16 = 16022026
+PYR_STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "piramidacion_pareto.json"
+
+def _cargar_pyr_tickets() -> dict:
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if PYR_STATE_FILE.exists():
+        try:
+            return json.loads(PYR_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"piramidados": []}
+
+def _guardar_pyr_tickets(data: dict):
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PYR_STATE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+def _filling_valido(simbolo: str) -> int:
+    tick = mt5.symbol_info_tick(simbolo)
+    inf = mt5.symbol_info(simbolo)
+    if tick and inf:
+        for fm in (1, 0, 2):
+            chk = mt5.order_check({
+                "action": mt5.TRADE_ACTION_DEAL,
+                "symbol": simbolo,
+                "volume": inf.volume_min,
+                "type": mt5.ORDER_TYPE_BUY,
+                "price": tick.ask,
+                "type_time": mt5.ORDER_TIME_GTC,
+                "type_filling": fm,
+            })
+            if chk and chk.retcode == 0:
+                return fm
+    return 1
+
+def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
+    rates = mt5.copy_rates_from_pos(simbolo, mt5.TIMEFRAME_H4, 0, 120)
+    if rates is None or len(rates) < 105:
+        return 0.0, 0.50
+    hi = np.array([r["high"] for r in rates[:-1]], dtype=float)
+    lo = np.array([r["low"] for r in rates[:-1]], dtype=float)
+    cl = np.array([r["close"] for r in rates[:-1]], dtype=float)
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    atr_val = float(np.mean(tr[-periodos_atr:]))
+    h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
+    return atr_val, h_val
+
+def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
+    if not mt5.initialize():
+        return False
+    mt5.symbol_select(simbolo, True)
+    info = mt5.symbol_info(simbolo)
+    tick = mt5.symbol_info_tick(simbolo)
+    if info is None or tick is None:
+        return False
+
+    dig = info.digits
+    vol = round(max(info.volume_min, min(info.volume_max, lote)), 2)
+    tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if direccion == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
+
+    res = mt5.order_send({
+        "action": mt5.TRADE_ACTION_DEAL,
+        "symbol": simbolo,
+        "volume": vol,
+        "type": tipo,
+        "price": px,
+        "sl": round(sl, dig),
+        "tp": round(tp, dig),
+        "deviation": 30,
+        "magic": MAGIC_V16,
+        "comment": comentario[:30],
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": _filling_valido(simbolo),
+    })
+    return bool(res and res.retcode == mt5.TRADE_RETCODE_DONE)
+
+def manage_breakeven_direct():
+    if not mt5.initialize():
+        return
+    posiciones = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_V16]
+    if not posiciones:
+        return
+
+    pyr_data = _cargar_pyr_tickets()
+    ya_piramidados = set(pyr_data.get("piramidados", []))
+
+    for p in posiciones:
+        sym = p.symbol
+        info = mt5.symbol_info(sym)
+        tick = mt5.symbol_info_tick(sym)
+        if info is None or tick is None or p.sl == 0.0:
+            continue
+
+        dig = info.digits
+        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
+        px_act = tick.bid if es_compra else tick.ask
+        riesgo_dist = abs(p.price_open - p.sl)
+        if riesgo_dist <= 0:
+            continue
+
+        atr4, h_val = _metricas_4h(sym)
+        tp_mult = 9.0 if h_val > 0.55 else 7.5
+        trail_mult = 2.8 if h_val > 0.55 else 2.2
+
+        avance = (px_act - p.price_open) if es_compra else (p.price_open - px_act)
+        r_actual = avance / riesgo_dist
+        tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
+        nuevo_sl = None
+
+        if r_actual >= 1.75:
+            be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
+            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
+                nuevo_sl = be_sl
+
+            if p.ticket not in ya_piramidados and "PYR_" not in (p.comment or ""):
+                lote_refuerzo = round(max(info.volume_min, p.volume * 0.75), 2)
+                sl_ref = round((p.price_open + 0.10 * riesgo_dist) if es_compra else (p.price_open - 0.10 * riesgo_dist), dig)
+                if enviar_orden_directa(sym, 1 if es_compra else -1, lote_refuerzo, sl_ref, tp_pareto, f"PYR_{p.ticket}"):
+                    ya_piramidados.add(p.ticket)
+                    pyr_data["piramidados"] = list(ya_piramidados)
+                    _guardar_pyr_tickets(pyr_data)
+                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
+
+        if r_actual >= 2.2 and atr4 > 0:
+            trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)
+            base_cmp = nuevo_sl if nuevo_sl is not None else p.sl
+            if (es_compra and trail_sl > base_cmp) or ((not es_compra) and trail_sl < base_cmp):
+                nuevo_sl = trail_sl
+
+        if nuevo_sl is not None or abs(p.tp - tp_pareto) > (2 * info.point):
+            sl_final = nuevo_sl if nuevo_sl is not None else p.sl
+            mt5.order_send({
+                "action": mt5.TRADE_ACTION_SLTP,
+                "symbol": sym,
+                "position": p.ticket,
+                "sl": sl_final,
+                "tp": tp_pareto,
+            })
+
+
+
 ### ARCHIVO: xm_forex/strategy.py ###
 --------------------------------------------------------------------------------
 import pandas as pd
@@ -810,283 +1663,6 @@ def perm_entropy(close, window=30):
         probs = np.array(list(counts.values()), dtype=float) / max(1, len(seg) - 2)
         ent[i] = -np.sum(probs * np.log(probs + 1e-12)) / max_e
     return pd.Series(ent, index=close.index)
-
-
-
-### ARCHIVO: xm_forex/oms_direct.py ###
---------------------------------------------------------------------------------
-"""
-OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
-- Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
-- Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
-Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
-"""
-import json
-from pathlib import Path
-import numpy as np
-import pandas as pd
-import MetaTrader5 as mt5
-from xm_forex.indicators import hurst_exponent
-
-MAGIC_V16 = 16022026
-PYR_STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "piramidacion_pareto.json"
-
-def _cargar_pyr_tickets() -> dict:
-    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    if PYR_STATE_FILE.exists():
-        try:
-            return json.loads(PYR_STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {"piramidados": []}
-
-def _guardar_pyr_tickets(data: dict):
-    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PYR_STATE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
-
-def _filling_valido(simbolo: str) -> int:
-    tick = mt5.symbol_info_tick(simbolo)
-    inf = mt5.symbol_info(simbolo)
-    if tick and inf:
-        for fm in (1, 0, 2):
-            chk = mt5.order_check({
-                "action": mt5.TRADE_ACTION_DEAL,
-                "symbol": simbolo,
-                "volume": inf.volume_min,
-                "type": mt5.ORDER_TYPE_BUY,
-                "price": tick.ask,
-                "type_time": mt5.ORDER_TIME_GTC,
-                "type_filling": fm,
-            })
-            if chk and chk.retcode == 0:
-                return fm
-    return 1
-
-def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
-    rates = mt5.copy_rates_from_pos(simbolo, mt5.TIMEFRAME_H4, 0, 120)
-    if rates is None or len(rates) < 105:
-        return 0.0, 0.50
-    hi = np.array([r["high"] for r in rates[:-1]], dtype=float)
-    lo = np.array([r["low"] for r in rates[:-1]], dtype=float)
-    cl = np.array([r["close"] for r in rates[:-1]], dtype=float)
-    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
-    atr_val = float(np.mean(tr[-periodos_atr:]))
-    h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
-    return atr_val, h_val
-
-def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
-    if not mt5.initialize():
-        return False
-    mt5.symbol_select(simbolo, True)
-    info = mt5.symbol_info(simbolo)
-    tick = mt5.symbol_info_tick(simbolo)
-    if info is None or tick is None:
-        return False
-
-    dig = info.digits
-    vol = round(max(info.volume_min, min(info.volume_max, lote)), 2)
-    tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if direccion == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
-
-    res = mt5.order_send({
-        "action": mt5.TRADE_ACTION_DEAL,
-        "symbol": simbolo,
-        "volume": vol,
-        "type": tipo,
-        "price": px,
-        "sl": round(sl, dig),
-        "tp": round(tp, dig),
-        "deviation": 30,
-        "magic": MAGIC_V16,
-        "comment": comentario[:30],
-        "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": _filling_valido(simbolo),
-    })
-    return bool(res and res.retcode == mt5.TRADE_RETCODE_DONE)
-
-def manage_breakeven_direct():
-    if not mt5.initialize():
-        return
-    posiciones = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_V16]
-    if not posiciones:
-        return
-
-    pyr_data = _cargar_pyr_tickets()
-    ya_piramidados = set(pyr_data.get("piramidados", []))
-
-    for p in posiciones:
-        sym = p.symbol
-        info = mt5.symbol_info(sym)
-        tick = mt5.symbol_info_tick(sym)
-        if info is None or tick is None or p.sl == 0.0:
-            continue
-
-        dig = info.digits
-        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
-        px_act = tick.bid if es_compra else tick.ask
-        riesgo_dist = abs(p.price_open - p.sl)
-        if riesgo_dist <= 0:
-            continue
-
-        atr4, h_val = _metricas_4h(sym)
-        tp_mult = 9.0 if h_val > 0.55 else 7.5
-        trail_mult = 2.8 if h_val > 0.55 else 2.2
-
-        avance = (px_act - p.price_open) if es_compra else (p.price_open - px_act)
-        r_actual = avance / riesgo_dist
-        tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
-        nuevo_sl = None
-
-        if r_actual >= 1.75:
-            be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
-            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
-                nuevo_sl = be_sl
-
-            if p.ticket not in ya_piramidados and "PYR_" not in (p.comment or ""):
-                lote_refuerzo = round(max(info.volume_min, p.volume * 0.75), 2)
-                sl_ref = round((p.price_open + 0.10 * riesgo_dist) if es_compra else (p.price_open - 0.10 * riesgo_dist), dig)
-                if enviar_orden_directa(sym, 1 if es_compra else -1, lote_refuerzo, sl_ref, tp_pareto, f"PYR_{p.ticket}"):
-                    ya_piramidados.add(p.ticket)
-                    pyr_data["piramidados"] = list(ya_piramidados)
-                    _guardar_pyr_tickets(pyr_data)
-                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
-
-        if r_actual >= 2.2 and atr4 > 0:
-            trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)
-            base_cmp = nuevo_sl if nuevo_sl is not None else p.sl
-            if (es_compra and trail_sl > base_cmp) or ((not es_compra) and trail_sl < base_cmp):
-                nuevo_sl = trail_sl
-
-        if nuevo_sl is not None or abs(p.tp - tp_pareto) > (2 * info.point):
-            sl_final = nuevo_sl if nuevo_sl is not None else p.sl
-            mt5.order_send({
-                "action": mt5.TRADE_ACTION_SLTP,
-                "symbol": sym,
-                "position": p.ticket,
-                "sl": sl_final,
-                "tp": tp_pareto,
-            })
-
-
-
-### ARCHIVO: xm_forex/pareto_vault.py ###
---------------------------------------------------------------------------------
-"""
-MODO BECA PARETO 80/20 v17.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
-- Regimen Extremo (ATR14/ATR60 < 0.85 o > 1.15): Riesgo 9.0% (20% vital donde nacen megatendencias)
-- Regimen Normal  (0.85 <= ATR14/ATR60 <= 1.15): Riesgo 2.0% (poda de ruido lateral)
-- Hitos de retiro: 2.5x ($6,600 MXN -> sacar $3,000) y $9,000 MXN (sacar $4,500 beca).
-"""
-import json
-from datetime import datetime, timezone
-from pathlib import Path
-import numpy as np
-
-STATE_PATH = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
-DESKTOP_ALERT = Path.home() / "Desktop" / "ALERTA_RETIRO_PARETO.txt"
-
-def cargar_boveda(capital_base: float = 3000.0) -> dict:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if STATE_PATH.exists():
-        try:
-            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    estado = {
-        "activo": True,
-        "version": "v17.6_pareto_volatilidad",
-        "inicio_utc": datetime.now(timezone.utc).isoformat(),
-        "capital_inicial_mxn": float(capital_base),
-        "riesgo_extremo_pct": 9.0,
-        "riesgo_normal_pct": 2.0,
-        "hito_2_2x_recuperado": False,
-        "hito_8100_beca_asegurada": False,
-        "hito_meta_maxima_8x": False,
-        "total_extraido_banco_mxn": 0.0,
-        "historial_alertas": [],
-    }
-    guardar_boveda(estado)
-    return estado
-
-def guardar_boveda(estado: dict):
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(estado, indent=2, ensure_ascii=False), encoding="utf-8")
-
-def obtener_riesgo_pareto_volatilidad(df_4h=None, default_pct: float = 1.0) -> tuple:
-    """
-    Devuelve (riesgo_pct, etiqueta_regimen, vol_ratio).
-    Validado OOS 2021-2026: PF 1.56 | Beca 1: 64.7% | EV: +$10,064.22 MXN.
-    """
-    st = cargar_boveda()
-    if not st.get("activo", False) or st.get("hito_meta_maxima_8x", False):
-        return float(default_pct), "ESTANDAR", 1.0
-
-    r_ext = float(st.get("riesgo_extremo_pct", 9.0))
-    r_nor = float(st.get("riesgo_normal_pct", 2.0))
-
-    if df_4h is None or len(df_4h) < 65:
-        return r_nor, "NORMAL_SIN_HIST", 1.0
-
-    hi = df_4h["high"].astype(float)
-    lo = df_4h["low"].astype(float)
-    cl = df_4h["close"].astype(float)
-    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
-    atr14 = float(tr.rolling(14).mean().iloc[-1])
-    atr60 = float(tr.rolling(60).mean().iloc[-1])
-    ratio = atr14 / max(1e-9, atr60)
-
-    if ratio < 0.85 or ratio > 1.15:
-        etq = "COMPRESION_EXTREMA" if ratio < 0.85 else "EXPANSION_EXTREMA"
-        return r_ext, etq, round(ratio, 3)
-    return r_nor, "NORMAL_ACOTADO", round(ratio, 3)
-
-def _notificar_escritorio(msg: str):
-    try:
-        prev = DESKTOP_ALERT.read_text(encoding="utf-8") if DESKTOP_ALERT.exists() else ""
-        DESKTOP_ALERT.write_text(prev + msg + "\n" + ("=" * 80) + "\n", encoding="utf-8")
-    except Exception:
-        pass
-
-def evaluar_hitos_pareto(balance_actual: float) -> dict:
-    st = cargar_boveda()
-    if not st.get("activo", True):
-        return st
-
-    cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
-    umbral_2_2x = cap_ini * 2.50
-    umbral_beca1 = 9000.00
-    umbral_8x = cap_ini * 8.00
-    ahora = datetime.now(timezone.utc).isoformat()
-    cambio = False
-
-    if not st["hito_2_2x_recuperado"] and balance_actual >= umbral_2_2x:
-        st["hito_2_2x_recuperado"] = True
-        st["total_extraido_banco_mxn"] += cap_ini
-        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg})
-        print(f"\n{'='*96}\n{msg}\n{'='*96}")
-        _notificar_escritorio(msg)
-        cambio = True
-
-    if not st["hito_8100_beca_asegurada"] and balance_actual >= umbral_beca1:
-        st["hito_8100_beca_asegurada"] = True
-        st["total_extraido_banco_mxn"] += 4500.00
-        msg = f"[{ahora}] RETIRO PARETO TRAMO 1 BECA: Balance ${balance_actual:,.2f} >= ${umbral_beca1:,.2f} MXN -> RETIRA $4,500.00 MXN LIMPIOS AL BANCO."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg})
-        print(f"\n{'='*96}\n{msg}\n{'='*96}")
-        _notificar_escritorio(msg)
-        cambio = True
-
-    if not st["hito_meta_maxima_8x"] and (balance_actual + st["total_extraido_banco_mxn"]) >= umbral_8x:
-        st["hito_meta_maxima_8x"] = True
-        msg = f"[{ahora}] META MAXIMA PARETO 8x CORONADA: Patrimonio acumulado >= ${umbral_8x:,.2f} MXN."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg})
-        print(f"\n{'='*96}\n{msg}\n{'='*96}")
-        _notificar_escritorio(msg)
-        cambio = True
-
-    if cambio:
-        guardar_boveda(st)
-    return st
 
 
 
@@ -1582,389 +2158,3 @@ def validate_integrity(pair, interval, max_gap_multiplier=3.0):
     stats["from"] = str(df["datetime"].min())[:16]
     stats["to"] = str(df["datetime"].max())[:16]
     return {"ok": len(issues) == 0, "issues": issues, "stats": stats}
-
-
-
-### ARCHIVO: experimento_tiro_unico_500/base_tiro_unico.py ###
---------------------------------------------------------------------------------
-"""
-MOTOR BASE INMUTABLE v2: DISTRIBUCIONES COMPLETAS DE PROBABILIDAD Y RIESGO
-Experimento Tiro Unico ($3,000.00 MXN -> $3,500.00 MXN y retiro definitivo | N = 10,000 Monte Carlo)
-"""
-import sys
-from pathlib import Path
-import numpy as np
-import pandas as pd
-
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from xm_forex import history
-
-CAPITAL_INICIAL = 3000.00
-META_FINAL = 3500.00
-ESCALONES_BASE = [(2.0, 250.00), (1.5, 150.00), (1.0, 100.00)]
-
-SPECS_PARES = {
-    "EUR/USD": {"pip": 0.0001, "spread_pips": 1.0, "pip_val_1micro": 1.85},
-    "USD/JPY": {"pip": 0.01,   "spread_pips": 1.1, "pip_val_1micro": 1.00},
-}
-
-def cargar_par(pair: str) -> pd.DataFrame:
-    df = history.load_history(pair, "4h").sort_values("datetime").reset_index(drop=True)
-    df["dt"] = pd.to_datetime(df["datetime"], utc=True)
-    return df
-
-def _ic95_binom(k: int, n: int) -> tuple:
-    p = k / max(1, n)
-    se = np.sqrt(max(0.0, p * (1.0 - p) / max(1, n)))
-    return (max(0.0, (p - 1.96 * se) * 100.0), min(100.0, (p + 1.96 * se) * 100.0))
-
-def evaluar_estrategia_tiro_unico(df: pd.DataFrame, pair: str, sig_arr: np.ndarray, nombre: str, n_runs: int = 10000, seed: int = 42) -> dict:
-    spec = SPECS_PARES[pair]
-    pip = spec["pip"]
-    sp_pips = spec["spread_pips"]
-    pv_1micro = spec["pip_val_1micro"]
-
-    op = df["open"].to_numpy(float)
-    hi = df["high"].to_numpy(float)
-    lo = df["low"].to_numpy(float)
-    n = len(df)
-
-    rng = np.random.default_rng(seed)
-    max_start = max(120, n - 1000)
-    starts = rng.integers(110, max_start, size=n_runs)
-
-    exitos = 0
-    liquidaciones = 0
-    atrapados = 0
-    fallos_escalon = {1: 0, 2: 0, 3: 0}
-
-    saldos_finales = np.empty(n_runs, dtype=float)
-    dolor_flotante = np.empty(n_runs, dtype=float)
-    dias_todos = np.empty(n_runs, dtype=float)
-    dias_exito = []
-
-    for k, st in enumerate(starts):
-        idx = int(st)
-        saldo = CAPITAL_INICIAL
-        paso = 0
-        velas = 0
-        peor_dd = 0.0
-        estado = "RUN"
-
-        while paso < 3 and idx < n - 5:
-            s = int(sig_arr[idx])
-            if s == 0:
-                idx += 1
-                continue
-
-            direccion = (1 if rng.random() < 0.5 else -1) if s == 99 else s
-            lote, meta_mxn = ESCALONES_BASE[paso]
-            ep = op[idx + 1]
-            v_pip = pv_1micro * lote
-            stop_out_xm = 40.0 * lote
-
-            for j in range(idx + 1, n):
-                fav_mxn = (((hi[j] - ep) if direccion == 1 else (ep - lo[j])) / pip - sp_pips) * v_pip
-                adv_mxn = (((ep - lo[j]) if direccion == 1 else (hi[j] - ep)) / pip + sp_pips) * v_pip
-
-                dd_inst = (CAPITAL_INICIAL - saldo) + adv_mxn
-                if dd_inst > peor_dd:
-                    peor_dd = dd_inst
-
-                if (saldo - adv_mxn) <= stop_out_xm:
-                    saldo = stop_out_xm
-                    estado = "LIQ"
-                    fallos_escalon[paso + 1] += 1
-                    velas += (j - idx)
-                    idx = j + 1
-                    break
-
-                if fav_mxn >= meta_mxn:
-                    saldo += meta_mxn
-                    paso += 1
-                    velas += (j - idx)
-                    idx = j + 1
-                    if saldo >= META_FINAL - 0.01:
-                        estado = "OK"
-                    break
-            else:
-                estado = "TRAP"
-                break
-
-            if estado in ("LIQ", "OK"):
-                break
-
-        d_tot = velas * 4.0 / 24.0
-        if estado == "OK":
-            exitos += 1
-            dias_exito.append(d_tot)
-        elif estado == "LIQ":
-            liquidaciones += 1
-        else:
-            atrapados += 1
-
-        saldos_finales[k] = saldo
-        dolor_flotante[k] = peor_dd
-        dias_todos[k] = d_tot
-
-    pnl_arr = saldos_finales - CAPITAL_INICIAL
-    d_ok_arr = np.array(dias_exito, dtype=float) if dias_exito else np.array([0.0])
-
-    return {
-        "nombre": nombre,
-        "pair": pair,
-        "n_runs": n_runs,
-        "exito_pct": exitos / n_runs * 100.0,
-        "exito_ic95": _ic95_binom(exitos, n_runs),
-        "liq_pct": liquidaciones / n_runs * 100.0,
-        "liq_ic95": _ic95_binom(liquidaciones, n_runs),
-        "trap_pct": atrapados / n_runs * 100.0,
-        "fallos_escalon": fallos_escalon,
-        "pnl_mean": float(np.mean(pnl_arr)),
-        "pnl_std": float(np.std(pnl_arr)),
-        "pnl_pcts": {p: float(np.percentile(pnl_arr, p)) for p in (5, 10, 25, 50, 75, 95)},
-        "dd_mean": float(np.mean(dolor_flotante)),
-        "dd_std": float(np.std(dolor_flotante)),
-        "dd_pcts": {p: float(np.percentile(dolor_flotante, p)) for p in (50, 75, 90, 95)},
-        "dias_mean": float(np.mean(d_ok_arr)),
-        "dias_std": float(np.std(d_ok_arr)),
-        "dias_pcts": {p: float(np.percentile(d_ok_arr, p)) for p in (25, 50, 75, 95)},
-    }
-
-def imprimir_distribucion_completa(r: dict, base_r: dict = None):
-    cada_x = (100.0 / r["liq_pct"]) if r["liq_pct"] > 0 else 999.0
-    delta_str = ""
-    if base_r is not None:
-        d_ok = r["exito_pct"] - base_r["exito_pct"]
-        d_liq = r["liq_pct"] - base_r["liq_pct"]
-        d_ev = r["pnl_mean"] - base_r["pnl_mean"]
-        delta_str = f"  [vs Base -> Exito: {d_ok:+5.1f}% | Liq: {d_liq:+5.1f}% | EV: ${d_ev:+6.2f}]"
-
-    print(f"\n  * {r['nombre']}{delta_str}")
-    print(f"    1. PROBABILIDADES (N={r['n_runs']}):")
-    print(f"       - Exito (+$500 MXN) : {r['exito_pct']:5.1f}% (IC95: [{r['exito_ic95'][0]:4.1f}%, {r['exito_ic95'][1]:4.1f}%])")
-    print(f"       - Liquidacion Total : {r['liq_pct']:5.1f}% (IC95: [{r['liq_ic95'][0]:4.1f}%, {r['liq_ic95'][1]:4.1f}%]) -> 1 cada {cada_x:4.1f} intentos | Fallos E1:{r['fallos_escalon'][1]} / E2:{r['fallos_escalon'][2]} / E3:{r['fallos_escalon'][3]}")
-    print(f"       - Atrapado fin datos: {r['trap_pct']:5.1f}%")
-    p = r["pnl_pcts"]
-    print(f"    2. DISTRIBUCION DE DINERO NETO (MXN): Promedio ${r['pnl_mean']:+7.2f} | Desv.Est ${r['pnl_std']:7.2f}")
-    print(f"       - Percentiles PnL   : P5=${p[5]:+8.2f} | P10=${p[10]:+8.2f} | P25=${p[25]:+7.2f} | P50=${p[50]:+7.2f} | P95=${p[95]:+7.2f}")
-    d = r["dd_pcts"]
-    print(f"    3. DISTRIBUCION DE DOLOR FLOTANTE (MAE MXN): Promedio -${r['dd_mean']:7.2f} | Desv.Est ${r['dd_std']:7.2f}")
-    print(f"       - Percentiles Dolor : P50=-${d[50]:7.2f} | P75=-${d[75]:7.2f} | P90=-${d[90]:7.2f} | P95=-${d[95]:7.2f}")
-    t = r["dias_pcts"]
-    print(f"    4. DISTRIBUCION DE TIEMPO EN EXITO (DIAS): Promedio {r['dias_mean']:5.1f}d | Desv.Est {r['dias_std']:5.1f}d")
-    print(f"       - Percentiles Dias  : P25={t[25]:4.1f}d | P50={t[50]:4.1f}d | P75={t[75]:4.1f}d | P95={t[95]:5.1f}d")
-
-if __name__ == "__main__":
-    print("=" * 114)
-    print(" LINEA BASE INMUTABLE v2: DISTRIBUCIONES COMPLETAS DE PROBABILIDAD ($3,000 -> $3,500 MXN | N = 10,000)")
-    print("=" * 114)
-    for pair in ("EUR/USD", "USD/JPY"):
-        df = cargar_par(pair)
-        dow = df["dt"].dt.dayofweek.to_numpy(int)
-        hr = df["dt"].dt.hour.to_numpy(int)
-        cl = df["close"].astype(float)
-        z = ((cl - cl.rolling(20).mean().bfill()) / cl.rolling(20).std().bfill().replace(0, 1e-6)).to_numpy(float)
-
-        sig_blind = np.where((dow == 4) & (hr >= 16), 0, 99)
-        sig_blind[:105] = 0
-        res_blind = evaluar_estrategia_tiro_unico(df, pair, sig_blind, "0. LINEA BASE: Blind Walk (Azar a ciegas)")
-
-        sig_z = np.zeros(len(df), dtype=int)
-        for i in range(105, len(df) - 2):
-            if not (dow[i] == 4 and hr[i] >= 16) and abs(z[i]) >= 1.5:
-                sig_z[i] = -1 if z[i] > 0 else 1
-        res_z = evaluar_estrategia_tiro_unico(df, pair, sig_z, "1. Estrategia Base: Reversion Z > 1.5")
-
-        print(f"\n>>> ACTIVO: {pair} ({len(df)} velas 4H | Capital: $3,000.00 MXN -> Meta: $3,500.00 MXN)")
-        imprimir_distribucion_completa(res_blind)
-        imprimir_distribucion_completa(res_z, base_r=res_blind)
-
-
-
-### ARCHIVO: experimento_tiro_unico_500/bot_regresion_alpha_beta_demo.py ###
---------------------------------------------------------------------------------
-"""
-BOT EXPERIMENTAL INTRADIA PARETO (3 CAPAS: EXPECTATIVA ASIMETRICA + KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x)
-Exclusivo para Cuenta Demo MT5 (magic = 202109). No interfiere con v16.7 (magic = 16022026).
-"""
-import time
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
-import numpy as np
-from scipy.stats import poisson
-import MetaTrader5 as mt5
-
-CANDIDATOS_SIMBOLO = ["USDJPY#", "USDJPYm#", "USDJPY", "EURUSD#", "EURUSDm#"]
-TIMEFRAME = mt5.TIMEFRAME_M5
-VENTANA_REG = 30
-MAX_SPREAD_PIPS = 1.5
-UMBRAL_SIGMA = 1.35
-CARTUCHO_INICIAL = 1000.0
-MAX_PERDIDAS_DIA = 2            # Regla "Dos golpes y fuera" (Circuit Breaker diario)
-APUESTA_BASE_PCT = 0.15
-MAGIC_REG = 202109
-
-def detectar_simbolo():
-    for s in CANDIDATOS_SIMBOLO:
-        if mt5.symbol_info(s) is not None:
-            mt5.symbol_select(s, True)
-            return s
-    raise RuntimeError(f"No se encontro simbolo liquido en MT5: {CANDIDATOS_SIMBOLO}")
-
-def en_killzone_pareto() -> bool:
-    # Solapamiento Londres - Nueva York (12:00 a 16:00 UTC = 06:00 a 10:00 AM hora Puebla)
-    now = datetime.now(timezone.utc)
-    if now.weekday() >= 5:
-        return False
-    return 12 <= now.hour < 16
-
-def calcular_canal_pareto(rates, pip_size, spread_pips):
-    cl = np.array([r["close"] for r in rates], dtype=float)
-    op = np.array([r["open"] for r in rates], dtype=float)
-    hi = np.array([r["high"] for r in rates], dtype=float)
-    lo = np.array([r["low"] for r in rates], dtype=float)
-
-    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
-    atr_pips = float(np.mean(tr[-14:]) / pip_size)
-
-    y = cl[-VENTANA_REG:]
-    x = np.arange(VENTANA_REG, dtype=float)
-    beta_raw, alpha = np.polyfit(x, y, 1)
-    residuos = y - (alpha + beta_raw * x)
-
-    sigma = max(float(np.std(residuos)), pip_size * 0.5)
-    z_canal = float(residuos[-1] / sigma)
-    beta_pips = float(beta_raw / pip_size)
-
-    # Pareto Expectativa: SL = 1.5x ATR, TP = 3.0x SL (outliers positivos)
-    sl_pips = round(max(8.0, atr_pips * 1.5), 1)
-    tp_pips = round(sl_pips * 3.0, 1)
-
-    # Filtro volatilidad: bloquear si spread > 15% del objetivo TP
-    vol_ok = (spread_pips <= tp_pips * 0.15) and (spread_pips <= MAX_SPREAD_PIPS)
-
-    cuerpos = np.abs(cl - op)
-    impulsos = (cuerpos > np.mean(cuerpos[:-1]) * 1.05).astype(int)
-    prob_poisson = float(poisson.cdf(int(np.sum(impulsos[-5:])), mu=max(float(np.mean(impulsos[:-5]) * 5.0), 0.4)))
-
-    sig = 0
-    if vol_ok and abs(z_canal) >= UMBRAL_SIGMA:
-        if abs(beta_pips) >= 0.25 and prob_poisson >= 0.65:
-            sig = 1 if (z_canal > 0 and beta_pips > 0) else (-1 if (z_canal < 0 and beta_pips < 0) else 0)
-        else:
-            sig = -1 if z_canal > 0 else 1
-
-    return sig, z_canal, beta_pips, prob_poisson, tp_pips, sl_pips, vol_ok
-
-def gestionar_be_intradia(simbolo):
-    for p in (mt5.positions_get(symbol=simbolo) or []):
-        if p.magic != MAGIC_REG or p.sl == 0.0:
-            continue
-        info = mt5.symbol_info(simbolo)
-        tick = mt5.symbol_info_tick(simbolo)
-        if not info or not tick:
-            continue
-        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
-        px = tick.bid if es_compra else tick.ask
-        riesgo = abs(p.price_open - p.sl)
-        avance = (px - p.price_open) if es_compra else (p.price_open - px)
-        if riesgo > 0 and (avance / riesgo) >= 1.2:
-            be_sl = round((p.price_open + 0.15 * riesgo) if es_compra else (p.price_open - 0.15 * riesgo), info.digits)
-            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
-                mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": simbolo, "position": p.ticket, "sl": be_sl, "tp": p.tp})
-
-def main():
-    if not mt5.initialize():
-        print("Error conectando a MT5:", mt5.last_error())
-        sys.exit(1)
-    cuenta = mt5.account_info()
-    if cuenta is None or cuenta.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
-        print("[SEGURIDAD] Bloqueado: solo cuenta DEMO.")
-        mt5.shutdown()
-        sys.exit(1)
-
-    simbolo = detectar_simbolo()
-    pip_size = 0.01 if "JPY" in simbolo else 0.0001
-    saldo_inicio = cuenta.balance
-    balance_previo = saldo_inicio
-    perdidas_hoy = 0
-    dia_actual = datetime.now(timezone.utc).date()
-    extraido_boveda = 0.0
-    hito_2_5x, hito_5x = False, False
-    ultimo_ts = 0
-
-    print("=" * 108)
-    print(f" BOT INTRADIA PARETO 3 CAPAS (KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x) | {simbolo}")
-    print("=" * 108)
-
-    try:
-        while True:
-            hoy = datetime.now(timezone.utc).date()
-            if hoy != dia_actual:
-                dia_actual = hoy
-                perdidas_hoy = 0
-
-            cuenta = mt5.account_info()
-            tick = mt5.symbol_info_tick(simbolo)
-            pos = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == MAGIC_REG]
-            flotante = sum(p.profit + p.swap for p in pos)
-
-            if len(pos) == 0 and round(cuenta.balance, 2) != round(balance_previo, 2):
-                if cuenta.balance < balance_previo:
-                    perdidas_hoy += 1
-                    print(f"\n[GOLPE #{perdidas_hoy}/{MAX_PERDIDAS_DIA}] Stop Loss alcanzado hoy.")
-                balance_previo = cuenta.balance
-
-            cartucho = CARTUCHO_INICIAL + ((cuenta.balance + flotante) - saldo_inicio) - extraido_boveda
-
-            # Pareto Capital: Extracciones escalonadas (2.5x principal, 5x beca, 10x cierre)
-            if not hito_2_5x and cartucho >= CARTUCHO_INICIAL * 2.5:
-                extraido_boveda += CARTUCHO_INICIAL
-                hito_2_5x = True
-                print(f"\n[BOVEDA PARETO 2.5x] Extraidos ${CARTUCHO_INICIAL:,.2f} MXN -> Riesgo de bolsillo = $0.00!")
-            if not hito_5x and cartucho >= CARTUCHO_INICIAL * 5.0:
-                extraido_boveda += CARTUCHO_INICIAL * 2.0
-                hito_5x = True
-                print(f"\n[BOVEDA PARETO 5.0x] Extraidos ${CARTUCHO_INICIAL*2:,.2f} MXN limpios a beca!")
-            if (cartucho + extraido_boveda) >= CARTUCHO_INICIAL * 10.0:
-                print(f"\n[CIERRE DE CICLO PARETO 10x] Meta completa alcanzada. Bot apagado.")
-                break
-
-            gestionar_be_intradia(simbolo)
-            ahora = datetime.now().strftime("%H:%M:%S")
-            kz = "KZ_ON" if en_killzone_pareto() else "KZ_OFF"
-            sp_p = ((tick.ask - tick.bid) / pip_size) if tick else 99.0
-            print(f"\r[{ahora}] {kz} | Golpes:{perdidas_hoy}/{MAX_PERDIDAS_DIA} | Spread:{sp_p:4.2f}p | Cartucho:${cartucho:7.2f} | Boveda:${extraido_boveda:7.2f} | Pos:{len(pos)}   ", end="", flush=True)
-
-            if perdidas_hoy < MAX_PERDIDAS_DIA and en_killzone_pareto() and len(pos) == 0:
-                rates = mt5.copy_rates_from_pos(simbolo, TIMEFRAME, 0, 50)
-                if rates is not None and len(rates) >= 40:
-                    sig, z_c, b_p, pois, tp_p, sl_p, vol_ok = calcular_canal_pareto(rates, pip_size, sp_p)
-                    t_bar = int(rates[-1]["time"])
-                    if sig != 0 and t_bar != ultimo_ts:
-                        inf_s = mt5.symbol_info(simbolo)
-                        escala = 1000.0 / max(1.0, float(inf_s.trade_contract_size))
-                        pip_v = 1.00 if "JPY" in simbolo else 1.85
-                        lote = round(max(0.01, min(1.0, ((cartucho * APUESTA_BASE_PCT) / (sl_p * pip_v)) * escala)), 2)
-                        dig = inf_s.digits
-                        tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if sig == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
-                        sl = round(px - sl_p * pip_size, dig) if sig == 1 else round(px + sl_p * pip_size, dig)
-                        tp = round(px + tp_p * pip_size, dig) if sig == 1 else round(px - tp_p * pip_size, dig)
-                        res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": simbolo, "volume": lote, "type": tipo, "price": px, "sl": sl, "tp": tp, "deviation": 25, "magic": MAGIC_REG, "comment": "Pareto3Capas_M5", "type_time": mt5.ORDER_TIME_GTC, "type_filling": 1})
-                        if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-                            ultimo_ts = t_bar
-                            print(f"\n[DISPARO PARETO] {'BUY' if sig==1 else 'SELL'} {lote} {simbolo} @ {px} | TP:+{tp_p}p (3R) | SL:-{sl_p}p")
-
-            time.sleep(2.0)
-    except KeyboardInterrupt:
-        print("\n[PAUSA MANUAL] Bot detenido.")
-    finally:
-        mt5.shutdown()
-
-if __name__ == "__main__":
-    main()
