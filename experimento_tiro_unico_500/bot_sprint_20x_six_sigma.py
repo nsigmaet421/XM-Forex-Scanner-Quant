@@ -1,10 +1,12 @@
 """
-BOT SPRINT 20x SIX SIGMA v25.0 (CELULA DUAL + REDUCCION DE RUIDO SNR >= 0.80 + WESTERN ELECTRIC)
+BOT SPRINT 20x SIX SIGMA v26.0 (UNIVERSAL STANDARD/MICRO | CELULA DUAL + SNR >= 0.80 + WESTERN ELECTRIC)
+Compatible 100% automaticamente con:
+  - Demo XM Ultra Low Standard (contrato 100,000 / 100 oz) -> Laboratorio previo
+  - Real XM Ultra Low Micro    (contrato 1,000 / 1 oz)     -> Produccion (tras auditoria Lean)
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80
   2) USDJPY# : 12:00-15:59 UTC (06:00-09:59 AM Puebla) | ATR14 >= 10.0 pips | SNR >= 0.80
-Auditado XM 1:1000 ($3,000 -> $60,000 MXN): PF 3.33 (OOS 3.01) | Meta 20x: 95.2% | Rec. Prin: 100.0% | EV: +$86,888.32 | CVaR95: +$7,730.98 | P25: 3.5m.
-REGLA LEAN: No modificar parametros durante 4 semanas (o primeros 20 trades) para auditar slippage real XM.
+Auditado XM 1:1000 ($3,000 -> $60,000 MXN): Meta 20x 95.2% | Rec. Prin 100.0% | EV +$86,888.32 | CVaR95 +$7,730.98.
 """
 import json, time
 from datetime import datetime, timezone
@@ -15,20 +17,23 @@ import pandas as pd
 from xm_forex.indicators import perm_entropy
 
 MAGIC_20X = 20262020
-CARTUCHO_INI = 3000.0  # Cambiar a 1000.0 si el cartucho inicial es de $1,000 MXN
+CARTUCHO_INI = 3000.0
+MODO_PERMITIDO = "DEMO"  # Cambiar a "REAL" solo despues de auditar 20 trades / 4 semanas en Demo
 STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "sprint_20x_state.json"
 
-def cargar_estado() -> dict:
+def cargar_estado(tipo_cuenta: str) -> dict:
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    clave_ver = f"UNIVERSAL_69_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            if st.get("version") == "SIX_SIGMA_WE_68":
+            if st.get("version") == clave_ver:
                 return st
         except Exception:
             pass
     st = {
-        "version": "SIX_SIGMA_WE_68",
+        "version": clave_ver,
+        "tipo_cuenta": tipo_cuenta,
         "cartucho_mxn": CARTUCHO_INI,
         "boveda_mxn": 0.0,
         "rec_prin": False,
@@ -47,6 +52,34 @@ def cargar_estado() -> dict:
 def guardar_estado(st: dict):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def calcular_lote_universal(sym: str, sig: int, riesgo_mxn: float, max_margen_mxn: float, sl_dist: float) -> float:
+    info = mt5.symbol_info(sym)
+    tick = mt5.symbol_info_tick(sym)
+    if not info or not tick or sl_dist <= 0:
+        return 0.0
+    pr = tick.ask if sig == 1 else tick.bid
+    order_type = mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL
+
+    # Perdida exacta en moneda de la cuenta (MXN) para 1.00 lote del contrato actual (Standard o Micro)
+    tick_val = info.trade_tick_value_loss if info.trade_tick_value_loss > 0 else info.trade_tick_value
+    if tick_val <= 0 or info.trade_tick_size <= 0:
+        return 0.0
+    perdida_por_lote = (sl_dist / info.trade_tick_size) * tick_val
+    lote_riesgo = riesgo_mxn / max(1e-9, perdida_por_lote)
+
+    # Margen exacto en moneda de la cuenta (MXN) para 1.00 lote (Standard o Micro)
+    mg_1_lote = mt5.order_calc_margin(order_type, sym, 1.0, pr)
+    if mg_1_lote is None or mg_1_lote <= 0:
+        return 0.0
+    lote_margen = max_margen_mxn / mg_1_lote
+
+    lote_bruto = min(lote_riesgo, lote_margen, info.volume_max)
+    paso = info.volume_step if info.volume_step > 0 else 0.01
+    lote_final = np.floor(lote_bruto / paso) * paso
+    decimales = max(0, len(str(paso).split(".")[1])) if "." in str(paso) else 0
+    lote_final = round(float(lote_final), decimales)
+    return lote_final if lote_final >= info.volume_min else 0.0
 
 def evaluar_celula_dual():
     ahora = datetime.now(timezone.utc)
@@ -129,6 +162,12 @@ def evaluar_celula_dual():
     etq = f"{sym}_{'COMPRA' if sig == 1 else 'VENTA'}_SS(SNR={snr:.2f},m={mult:.2f}x)"
     return sym, sig, etq, atr14, bar_ts, mult
 
+def normalizar_lote(info, vol: float) -> float:
+    paso = info.volume_step if info.volume_step > 0 else 0.01
+    v = min(info.volume_max, max(info.volume_min, np.floor(vol / paso) * paso))
+    decimales = max(0, len(str(paso).split(".")[1])) if "." in str(paso) else 0
+    return round(float(v), decimales)
+
 def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
     pos = [p for p in (mt5.positions_get(symbol=sym) or []) if p.magic == MAGIC_20X]
     if not pos or atr <= 0:
@@ -148,7 +187,7 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             if (es_c and p.sl < be_175) or ((not es_c) and p.sl > be_175):
                 sl_nuevo = be_175
             if not any((o.comment or "") == f"PYR1_{p.ticket}"[:30] for o in pos):
-                vol_r1 = round(max(info.volume_min, p.volume * 1.00), 2)
+                vol_r1 = normalizar_lote(info, p.volume * 1.00)
                 mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": vol_r1, "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_175, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR1_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
 
         if r_act >= 3.00 and "PYR" not in (p.comment or ""):
@@ -156,13 +195,13 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             if (es_c and p.sl < be_300) or ((not es_c) and p.sl > be_300):
                 sl_nuevo = be_300
             if not any((o.comment or "") == f"PYR2_{p.ticket}"[:30] for o in pos):
-                vol_r2 = round(max(info.volume_min, p.volume * 0.75), 2)
+                vol_r2 = normalizar_lote(info, p.volume * 0.75)
                 mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": vol_r2, "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_300, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR2_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
 
         if r_act >= 2.20:
             tr_mult = 1.0 if r_act >= 3.00 else 1.6
             cand = round((pr_act - tr_mult * atr) if es_c else (pr_act + tr_mult * atr), info.digits)
-            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)):
+            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or 1e9)):
                 sl_nuevo = cand
 
         if sl_nuevo is not None:
@@ -173,19 +212,29 @@ def ejecutar_sprint_20x():
         print("[ERROR] No se pudo conectar a MT5.")
         return
     acc = mt5.account_info()
-    if acc is None or acc.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
-        print("[BLOQUEO POKA-YOKE] Solo se permite ejecucion en Cuenta DEMO.")
+    if acc is None:
+        print("[ERROR] No hay cuenta activa en MT5.")
         mt5.shutdown()
         return
 
-    lev = max(100, int(acc.leverage or 1000))
+    tipo_cuenta = "DEMO" if acc.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO else "REAL"
+    if tipo_cuenta != MODO_PERMITIDO:
+        print(f"[BLOQUEO POKA-YOKE] Cuenta conectada es {tipo_cuenta} (#{acc.login}), pero MODO_PERMITIDO='{MODO_PERMITIDO}'.")
+        mt5.shutdown()
+        return
+
+    lev = max(1, int(acc.leverage or 100))
+    info_test = mt5.symbol_info("USDJPY#") or mt5.symbol_info("USDJPY")
+    es_micro = (info_test.trade_contract_size <= 5000) if info_test else False
+    clase_contrato = "MICRO (1,000 u.)" if es_micro else "STANDARD (100,000 u.)"
+
     print("=" * 95)
-    print(f" SPRINT 20x SIX SIGMA WE v25.0 | Demo #{acc.login} | 1:{lev} | GOLD# + USDJPY# (SNR>=0.80)")
+    print(f" SPRINT 20x v26.0 UNIVERSAL | {tipo_cuenta} #{acc.login} | {clase_contrato} | 1:{lev} | {acc.currency}")
     print("=" * 95)
 
     while True:
         try:
-            st = cargar_estado()
+            st = cargar_estado(tipo_cuenta)
             hoy = datetime.now(timezone.utc).strftime("%Y-%m-%d")
             if st["dia_actual"] != hoy:
                 st["dia_actual"], st["golpes_hoy"] = hoy, 0
@@ -239,19 +288,18 @@ def ejecutar_sprint_20x():
                         rk_base = 0.45 if st.get("rec_prin", False) else (0.15 if cartucho < CARTUCHO_INI * 1.20 else 0.25)
                         we_mult = 0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00
                         rk_pct = min(0.68, rk_base * mult * we_mult)
-                        margen_1m = (56000.0 if "GOLD" in sym else 20050.0) / lev
-                        pval_1m = 2.00 if "GOLD" in sym else 1.00
-                        lote = round(max(info.volume_min, min((cartucho * 0.90) / margen_1m, (cartucho * rk_pct) / max(1.0, (sl_d / pip_sz) * pval_1m))), 2)
-                        pr = tick.ask if sig == 1 else tick.bid
-                        sl = round(pr - sl_d if sig == 1 else pr + sl_d, info.digits)
-                        tp = round(pr + tp_d if sig == 1 else pr - tp_d, info.digits)
-                        res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": pr, "sl": sl, "tp": tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"SSWE_{sym}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-                        if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-                            ult_map[sym] = bar_ts
-                            st["ultima_vela_operada"] = ult_map
-                            st["trades_auditados_lean"] = int(st.get("trades_auditados_lean", 0)) + 1
-                            guardar_estado(st)
-                            print(f"[DISPARO #{st['trades_auditados_lean']} SS-WE] {motivo} | Lote: {lote} | Cartucho: ${cartucho:,.2f}")
+                        lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
+                        if lote >= info.volume_min:
+                            pr = tick.ask if sig == 1 else tick.bid
+                            sl = round(pr - sl_d if sig == 1 else pr + sl_d, info.digits)
+                            tp = round(pr + tp_d if sig == 1 else pr - tp_d, info.digits)
+                            res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": pr, "sl": sl, "tp": tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"SSWE_{sym}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
+                            if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+                                ult_map[sym] = bar_ts
+                                st["ultima_vela_operada"] = ult_map
+                                st["trades_auditados_lean"] = int(st.get("trades_auditados_lean", 0)) + 1
+                                guardar_estado(st)
+                                print(f"[DISPARO #{st['trades_auditados_lean']} {tipo_cuenta}] {motivo} | Lote: {lote} | Cartucho: ${cartucho:,.2f}")
             time.sleep(10.0)
         except KeyboardInterrupt:
             break
