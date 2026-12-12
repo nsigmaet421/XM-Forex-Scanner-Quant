@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.0 Pareto + TOC + Lean + Jidoka + OEE)
-# Generado UTC: 2026-12-12T16:34:53.444711+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.1 Pareto Industrial Edition)
+# Generado UTC: 2026-12-12T16:39:23.736615+00:00
 ====================================================================================================
 
 
@@ -11,13 +11,13 @@
 - **Objetivo del Sistema:** Escalar una cuenta minorista peque?a (**$3,000.00 MXN** en XM Global MT5) enfoc?ndose exclusivamente en el **20% vital** que genera el **80% de los retornos** y eliminando el 80% de ruido/desperdicio.
 - **Regla de Oro para la IA:** Toda propuesta, experimento o mejora futura debe evaluarse bajo **Pareto 80/20 + Falsaci?n Emp?rica**:
   1. No a?adir indicadores complejos ni pares secundarios sin que venzan al **Placebo (`Blind Walk`)** en **Out-of-Sample puro (`30%` final)** con muestra `>= 40` trades.
-  2. Proteger la asimetr?a positiva (**cortar p?rdidas en `1R`**, **piramidar `0.75x` en `+1.5R` con riesgo `$0`**, **dejar correr hasta `7.5R` con Trailing `2.2 ? ATR`**).
+  2. Proteger la asimetr?a positiva (**cortar p?rdidas en `1R`**, **piramidar `0.75x` en `+1.75R` con riesgo `$0`**, **dejar correr hasta `7.5R` con Trailing `2.2 ? ATR`**).
   3. Priorizar **Extracciones Tempranas a B?veda (`pareto_vault.py`)**: sacar el principal (`$3,000 MXN`) al tocar **`2.2x` (`$6,600 MXN`)** y asegurar **`$4,500 MXN`** al tocar **`$8,100 MXN`**.
 
 ## 2. Arquitectura Vigente (`v16.5 Pareto Edition`)
 - **Activo ?nico Aprobado (`TOC` Out-of-Sample):** `USD/JPY` en horizonte `4H / 1D` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` azar). Todos los dem?s pares (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) fueron descartados por rendimiento inferior fuera de muestra.
 - **M?dulos Clave:**
-  - `xm_forex/oms_direct.py` (`v16.5`, `magic = 16022026`): Ejecuci?n directa MT5, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.5R` y Trailing Stop `2.2 ? ATR`.
+  - `xm_forex/oms_direct.py` (`v16.5`, `magic = 16022026`): Ejecuci?n directa MT5, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
   - `xm_forex/pareto_vault.py`: Control de hitos de retiro (`$6,600` y `$8,100 MXN`), riesgo Pareto (`6.0%` acotado / `9.0%` agresivo) y alerta en Escritorio (`ALERTA_RETIRO_PARETO.txt`).
   - `xm_forex/material_constraints.py`: L?mites f?sicos reales de spread, margen `1:100` y contrato (`1,000` Micro vs `100,000` Standard).
   - `experimento_tiro_unico_500/`: Laboratorio aislado de corto plazo (solo Demo).
@@ -37,7 +37,7 @@
 Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el **Principio de Pareto (80/20)** combinado con **Ingenier?a Industrial (Lean / Poka-Yoke / Teor?a de Restricciones)**:
 
 1. **Concentraci?n en el 20% Vital de Activos (`USD/JPY 4H/1D`):** Tras someter 7 pares mayores a torneo *Out-of-Sample* (`2021?2026`), descartamos el 80% de pares laterales o con expectativa negativa (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) y concentramos el **100% del margen** en **`USD/JPY` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` del azar)**.
-2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.5R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.5R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
+2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.75R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.75R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
 3. **Extracciones Tempranas a B?veda (`xm_forex/pareto_vault.py` ? `MODO_BECA_PARETO`):** Para blindar el capital de una cuenta minorista frente a colas extremas, no se deja el 100% expuesto en el br?ker:
    * **Hito 1 (`2.2x` = `$6,600.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
    * **Hito 2 (`$8,100.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
@@ -49,7 +49,7 @@ Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el 
 ## 1. Estructura del Ecosistema (Dos Entornos Separados)
 
 1. **M?dulo de Producci?n Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):**
-   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.5R` y Trailing Stop `2.2 ? ATR`.
+   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
    * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.2x` / `$8,100 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
    * **`xm_forex/material_constraints.py`:** *Poka-Yoke* f?sico contra *spread* excesivo, l?mites de margen real (`1:100`), escala de contrato (`1,000` Micro vs `100,000` Standard) y freno escalonado por *drawdown*.
 2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):**
@@ -785,7 +785,7 @@ def perm_entropy(close, window=30):
 ### ARCHIVO: xm_forex/oms_direct.py ###
 --------------------------------------------------------------------------------
 """
-OMS DIRECTO v16.7 (MODO PARETO 80/20: BREAK-EVEN +1.5R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
+OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
 - Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
 - Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
 Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
@@ -843,7 +843,7 @@ def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
     h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
     return atr_val, h_val
 
-def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v16.7_Pareto") -> bool:
+def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
     if not mt5.initialize():
         return False
     mt5.symbol_select(simbolo, True)
@@ -905,7 +905,7 @@ def manage_breakeven_direct():
         tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
         nuevo_sl = None
 
-        if r_actual >= 1.5:
+        if r_actual >= 1.75:
             be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
             if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
                 nuevo_sl = be_sl
@@ -917,7 +917,7 @@ def manage_breakeven_direct():
                     ya_piramidados.add(p.ticket)
                     pyr_data["piramidados"] = list(ya_piramidados)
                     _guardar_pyr_tickets(pyr_data)
-                    print(f"[PARETO PIRAMIDACION +1.5R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
+                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
 
         if r_actual >= 2.2 and atr4 > 0:
             trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)

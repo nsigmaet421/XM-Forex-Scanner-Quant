@@ -9,7 +9,7 @@
 Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el **Principio de Pareto (80/20)** combinado con **Ingenier?a Industrial (Lean / Poka-Yoke / Teor?a de Restricciones)**:
 
 1. **Concentraci?n en el 20% Vital de Activos (`USD/JPY 4H/1D`):** Tras someter 7 pares mayores a torneo *Out-of-Sample* (`2021?2026`), descartamos el 80% de pares laterales o con expectativa negativa (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) y concentramos el **100% del margen** en **`USD/JPY` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` del azar)**.
-2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.5R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.5R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
+2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.75R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.75R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
 3. **Extracciones Tempranas a B?veda (`xm_forex/pareto_vault.py` ? `MODO_BECA_PARETO`):** Para blindar el capital de una cuenta minorista frente a colas extremas, no se deja el 100% expuesto en el br?ker:
    * **Hito 1 (`2.2x` = `$6,600.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
    * **Hito 2 (`$8,100.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
@@ -21,7 +21,7 @@ Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el 
 ## 1. Estructura del Ecosistema (Dos Entornos Separados)
 
 1. **M?dulo de Producci?n Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):**
-   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.5R` y Trailing Stop `2.2 ? ATR`.
+   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
    * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.2x` / `$8,100 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
    * **`xm_forex/material_constraints.py`:** *Poka-Yoke* f?sico contra *spread* excesivo, l?mites de margen real (`1:100`), escala de contrato (`1,000` Micro vs `100,000` Standard) y freno escalonado por *drawdown*.
 2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):**

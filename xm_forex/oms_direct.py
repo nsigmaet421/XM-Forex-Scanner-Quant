@@ -1,5 +1,5 @@
 """
-OMS DIRECTO v16.7 (MODO PARETO 80/20: BREAK-EVEN +1.5R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
+OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
 - Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
 - Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
 Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
@@ -57,7 +57,7 @@ def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
     h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
     return atr_val, h_val
 
-def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v16.7_Pareto") -> bool:
+def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
     if not mt5.initialize():
         return False
     mt5.symbol_select(simbolo, True)
@@ -119,7 +119,7 @@ def manage_breakeven_direct():
         tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
         nuevo_sl = None
 
-        if r_actual >= 1.5:
+        if r_actual >= 1.75:
             be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
             if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
                 nuevo_sl = be_sl
@@ -131,7 +131,7 @@ def manage_breakeven_direct():
                     ya_piramidados.add(p.ticket)
                     pyr_data["piramidados"] = list(ya_piramidados)
                     _guardar_pyr_tickets(pyr_data)
-                    print(f"[PARETO PIRAMIDACION +1.5R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
+                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
 
         if r_actual >= 2.2 and atr4 > 0:
             trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)
