@@ -78,6 +78,8 @@ def evaluar_senal_20x(sym: str):
 
     tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
     atr14 = float(tr.rolling(14).mean().iloc[-1])
+    if atr14 > 0 and (abs(c_act - o_act) / atr14) > 0.85:
+        return 0, "VELA_AGOTADA(>0.85ATR)", 0.0, 0.50, bar_ts
     hurst = float(hurst_exponent(d4["close"].astype(float), 100).fillna(0.50).iloc[-1])
     return sig, f"OK(KER={ker:.2f},H={hurst:.2f})", atr14, hurst, bar_ts
 def gestionar_20x(sym: str, atr: float, hurst: float, st: dict):
@@ -146,7 +148,8 @@ def main():
             gestionar_20x(sym, atr, hurst, st)
             print(f"\r[{datetime.now().strftime('%H:%M:%S')}] {sym} | {mot:26s} | Cart:${cartucho:7.2f} | Bov:${st['boveda_mxn']:6.2f} | Pos:{len(pos)}  ", end="", flush=True)
 
-            en_vent = True if ("BTC" in sym or "ETH" in sym) else (12 <= datetime.now(timezone.utc).hour < 16)
+            ahora_u = datetime.now(timezone.utc)
+            en_vent = (ahora_u.weekday() < 4) and (13 <= ahora_u.hour < 16)
             hoy_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
             if st.get("dia_id") != hoy_str:
                 st["dia_id"] = hoy_str
