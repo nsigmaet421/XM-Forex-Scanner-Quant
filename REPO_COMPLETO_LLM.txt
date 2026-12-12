@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x $1,000 -> $20,000 MXN | Kaizen A + Pareto)
-# Generado UTC: 2026-12-12T18:21:48.342075+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x Pareto + Six Sigma Completo)
+# Generado UTC: 2026-12-12T18:24:40.386655+00:00
 ====================================================================================================
 
 
@@ -516,7 +516,7 @@ def cargar_estado() -> dict:
             return json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
-    return {"boveda_mxn": 0.0, "rec_1k": False, "meta_20x": False, "ultima_vela": 0, "pyr": []}
+    return {"boveda_mxn": 0.0, "rec_1k": False, "beca_5x": False, "meta_20x": False, "ultima_vela": 0, "dia_id": "", "golpes_hoy": 0, "pyr": []}
 
 def guardar_estado(st: dict):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -643,7 +643,14 @@ def main():
             print(f"\r[{datetime.now().strftime('%H:%M:%S')}] {sym} | {mot:26s} | Cart:${cartucho:7.2f} | Bov:${st['boveda_mxn']:6.2f} | Pos:{len(pos)}  ", end="", flush=True)
 
             en_vent = True if ("BTC" in sym or "ETH" in sym) else (12 <= datetime.now(timezone.utc).hour < 16)
-            if sig != 0 and en_vent and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= 150.0:
+            hoy_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            if st.get("dia_id") != hoy_str:
+                st["dia_id"] = hoy_str
+                st["golpes_hoy"] = sum(1 for d in deals if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT and datetime.fromtimestamp(d.time, tz=timezone.utc).strftime("%Y-%m-%d") == hoy_str and (d.profit + d.swap + d.commission) < 0)
+                guardar_estado(st)
+            tk_chk = mt5.symbol_info_tick(sym)
+            sp_ok = ((tk_chk.ask - tk_chk.bid) / max(1e-9, atr) <= 0.18) if (tk_chk and atr > 0) else False
+            if sig != 0 and en_vent and sp_ok and int(st.get("golpes_hoy", 0)) < 2 and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= 150.0:
                 info, tk = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
                 sl_d = max((tk.ask - tk.bid) * 3.0, 2.5 * atr)
                 tp_d = sl_d * (7.5 if hurst > 0.55 else 5.0)
