@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.4 Pareto + Six Sigma KER + Vela Direccional)
-# Generado UTC: 2026-12-12T16:45:23.225370+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.5 Pareto Industrial Edition)
+# Generado UTC: 2026-12-12T17:33:36.773282+00:00
 ====================================================================================================
 
 
