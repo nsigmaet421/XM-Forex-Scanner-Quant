@@ -7,7 +7,9 @@ import requests
 from .settings import ROOT
 
 CACHE_FILE = ROOT / "data" / "news_calendar_cache.json"
-FEED_URL = "https://faireconomy.media"
+# FEED_URL real debe ser un JSON endpoint verificado (ej. nfs.faireconomy.media/ff_calendar_thisweek.json).
+# Hasta verificar, news_shield retorna siempre False,None (desactivado).
+FEED_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 
 def _fetch_calendar():
     now = datetime.now(timezone.utc)
@@ -25,13 +27,14 @@ def _fetch_calendar():
             CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
             CACHE_FILE.write_text(json.dumps(data), encoding="utf-8")
             return data
-    except Exception:
-        pass
+    except Exception as e:
+        print("[news_shield] feed no disponible: " + str(e))
     if CACHE_FILE.exists():
         try:
             return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
+    print("[news_shield] sin cache, escudo desactivado")
     return []
 
 def check_news_block(pair, minutes_before=60, minutes_after=30):

@@ -1,0 +1,38 @@
+{
+  "trials": [
+    {
+      "name": "baseline_sigma15m",
+      "config": {
+        "feats": [
+          "sigma_15m"
+        ]
+      },
+      "n": 1466,
+      "mean": -0.31976520152777693,
+      "std": 0.07032865347637915,
+      "sharpe": -4.546727197545088,
+      "ts": "2026-12-10T23:18:53.418510",
+      "notes": "Sprint2 baseline"
+    },
+    {
+      "name": "baseline_plus_jump",
+      "config": {
+        "feats": [
+          "sigma_15m",
+          "jump_flag",
+          "bars_since_jump",
+          "spread_spike",
+          "spread_ratio",
+          "post_jump_vol_ratio"
+        ]
+      },
+      "n": 1466,
+      "mean": -0.31142758553846467,
+      "std": 0.07532391478750047,
+      "sharpe": -4.134511415359204,
+      "ts": "2026-12-10T23:18:53.419136",
+      "notes": "Sprint2 +jump"
+    }
+  ],
+  "version": 1
+}

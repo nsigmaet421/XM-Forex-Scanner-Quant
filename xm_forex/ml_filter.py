@@ -60,8 +60,13 @@ def _get_model():
     if MODEL_PATH.exists():
         mt = MODEL_PATH.stat().st_mtime
         if _CACHED_CLF is None or mt != _CACHED_MTIME:
-            _CACHED_CLF = joblib.load(MODEL_PATH)
-            _CACHED_MTIME = mt
+            try:
+                _CACHED_CLF = joblib.load(MODEL_PATH)
+                _CACHED_MTIME = mt
+            except Exception as e:
+                print("[ml_filter] modelo corrupto o ilegible: " + str(e))
+                _CACHED_CLF = None
+                _CACHED_MTIME = 0.0
     return _CACHED_CLF
 
 def predict_win_prob(clf, feat_dict):

@@ -10,6 +10,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import roc_auc_score
 from .indicators import kalman_filter, hurst_exponent, perm_entropy
+from .mc_robust import mc_first_passage, block_bootstrap_ci
 
 HORIZONS_MINS = (1, 10, 60, 120)
 
@@ -130,22 +131,33 @@ def train_and_score_horizons(feat_df, spread_price, horizons=HORIZONS_MINS):
         valid = np.arange(len(sub)) < (len(sub) - h - 1)
         X, yv = X_all[valid], y.to_numpy(int)[valid]
         cut = int(len(X) * 0.70)
-        if len(np.unique(yv[:cut])) < 2 or len(np.unique(yv[cut:])) < 2:
+        train_end = cut - h          # PURGA
+        test_start = cut + h         # EMBARGO
+        if train_end < 200 or test_start >= len(X):
+            continue
+        if len(np.unique(yv[:train_end])) < 2 or len(np.unique(yv[test_start:])) < 2:
             continue
 
-        clf = make_pipeline(StandardScaler(), LogisticRegression(C=0.25, max_iter=300)).fit(X[:cut], yv[:cut])
-        probs_oos = clf.predict_proba(X[cut:])[:, 1]
-        auc_oos = float(roc_auc_score(yv[cut:], probs_oos))
+        clf = make_pipeline(StandardScaler(), LogisticRegression(C=0.25, max_iter=300)).fit(X[:train_end], yv[:train_end])
+        probs_oos = clf.predict_proba(X[test_start:])[:, 1]
+        auc_oos = float(roc_auc_score(yv[test_start:], probs_oos))
         prob_now = float(clf.predict_proba(x_live)[0, 1])
 
-        mc = monte_carlo_first_passage(
+        ret_series = np.log(sub["close"].astype(float) / sub["close"].astype(float).shift(1)).fillna(0.0).to_numpy(float)
+        # FIX: convertir log-returns a price-returns (misma unidad que spread_price)
+        ret_price = ret_series * float(last["close"])
+        mc = mc_first_passage(
+            returns=ret_price,
             price=float(last["close"]),
-            drift_per_min=float(last["kalman_vel"]),
-            sigma_per_min=float(last["sigma_15m"]),
             spread_price=spread_price,
             horizon_mins=h,
-            n_paths=1000
+            tp_mult=1.5, sl_mult=1.0,
+            n_paths=2000, block=10,
+            seed=42, mode="block",
+            drift_override=None
         )
+        if mc is None:
+            continue
         out[h] = {
             "direction": direction,
             "ml_prob_pct": prob_now * 100.0,

@@ -1,0 +1,193 @@
+﻿########## xm_forex\mc_robust.py ##########
+"""Monte Carlo robusto: Block Bootstrap + Student-t calibrada."""
+import numpy as np
+from scipy import stats
+
+
+def estimate_t_nu(returns):
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    if len(r) < 50:
+        return 3.0
+    try:
+        nu, loc, scale = stats.t.fit(r, floc=0.0)
+        if not np.isfinite(nu) or nu <= 2.0:
+            return 3.0
+        return float(np.clip(nu, 2.5, 8.0))
+    except Exception:
+        return 3.0
+
+
+def block_bootstrap_indices(n, block, rng, n_source=None):
+    if n_source is None:
+        n_source = n
+    if block < 1:
+        block = 1
+    n_blocks = int(np.ceil(n / block))
+    starts = rng.integers(0, max(1, n_source - block), size=n_blocks)
+    idx = np.concatenate([np.arange(s, s + block) for s in starts])[:n]
+    return idx
+
+
+def block_bootstrap_ci(pnls, block=10, n_boot=2000, seed=42):
+    rng = np.random.default_rng(seed)
+    arr = np.asarray(pnls, dtype=float)
+    arr = arr[np.isfinite(arr)]
+    n = len(arr)
+    if n < block * 2:
+        return None
+    n_blocks = max(1, n // block)
+    pfs, exps = [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n - block, size=n_blocks)
+        sample = np.concatenate([arr[i:i + block] for i in idx])
+        gp = sample[sample > 0].sum()
+        gl = -sample[sample < 0].sum()
+        if gl > 0:
+            pfs.append(gp / gl)
+        exps.append(sample.mean())
+    if not pfs:
+        return None
+    return {
+        "pf_lo": float(np.percentile(pfs, 2.5)),
+        "pf_hi": float(np.percentile(pfs, 97.5)),
+        "exp_lo": float(np.percentile(exps, 2.5)),
+        "exp_hi": float(np.percentile(exps, 97.5)),
+    }
+
+
+def mc_first_passage(returns, price, spread_price, horizon_mins=10,
+                     tp_mult=1.35, sl_mult=1.15, n_paths=2000, block=10,
+                     seed=42, mode="block", drift_override=None):
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    if len(r) < block * 2:
+        return None
+    rng = np.random.default_rng(seed)
+    sd = float(np.std(r, ddof=1))
+    if sd <= 0:
+        return None
+    # FIX: drift futuro esperado = 0 en random walk.
+    # El drift pasado NO se extrapola; solo se permite un drift minimo
+    # si viene de un modelo predictivo externo (via kwarg drift_override).
+    step_mu = float(drift_override) if drift_override is not None else 0.0
+    diff_scale = sd * np.sqrt(float(horizon_mins))
+    # TP/SL son NETOS. El movimiento de mercado necesario para tocar TP
+    # es tp_dist + spread (el spread se paga al entrar). Para SL es
+    # sl_dist - spread (el spread ya esta cubierto por la perdida).
+    tp_net = tp_mult * diff_scale
+    sl_net = sl_mult * diff_scale
+    tp_dist_market = tp_net + spread_price   # movimiento de mercado para TP
+    sl_dist_market = max(0.0001, sl_net - spread_price)  # movimiento para SL
+
+    if mode == "gaussian":
+        shocks = rng.normal(loc=step_mu, scale=sd, size=(n_paths, horizon_mins))
+    elif mode == "student_t":
+        nu = estimate_t_nu(r)
+        raw = rng.standard_t(nu, size=(n_paths, horizon_mins))
+        shocks = raw * (sd / np.sqrt(nu / (nu - 2.0))) + step_mu
+    else:
+        block_eff = min(block, horizon_mins) if horizon_mins < block else block
+        block_eff = max(1, block_eff)
+        paths = np.zeros((n_paths, horizon_mins))
+        for i in range(n_paths):
+            idx = block_bootstrap_indices(horizon_mins, block_eff, rng, n_source=len(r))
+            paths[i] = r[idx]
+        shocks = paths.copy()
+        if step_mu != 0.0:
+            shocks = shocks + step_mu
+
+    cum = np.cumsum(shocks, axis=1)  # retorno de mercado puro, sin restar spread
+    wins, losses, net_pts = 0, 0, []
+    for p in cum:
+        hit_tp = np.where(p >= tp_dist_market)[0]
+        hit_sl = np.where(p <= -sl_dist_market)[0]
+        t_tp = hit_tp[0] if len(hit_tp) else 10**9
+        t_sl = hit_sl[0] if len(hit_sl) else 10**9
+        if t_tp < t_sl:
+            wins += 1
+            net_pts.append(tp_net)
+        elif t_sl < t_tp:
+            losses += 1
+            net_pts.append(-sl_net)
+        else:
+            net_pts.append(float(p[-1]) - spread_price)
+    arr = np.array(net_pts, dtype=float)
+    gp = arr[arr > 0].sum()
+    gl = -arr[arr < 0].sum()
+    pf = float(gp / gl) if gl > 0 else 0.0
+    n_green = int(np.sum(arr > 0))
+    n_red = int(np.sum(arr < 0))
+    return {
+        "horizon_mins": int(horizon_mins),
+        "prob_tp_pct": float(wins / n_paths * 100.0),
+        "prob_sl_pct": float(losses / n_paths * 100.0),
+        "prob_green_pct": float(n_green / n_paths * 100.0),
+        "prob_red_pct": float(n_red / n_paths * 100.0),
+        "prob_win_pct": float(wins / n_paths * 100.0),
+        "prob_loss_pct": float(losses / n_paths * 100.0),
+        "expected_pts": float(arr.mean()),
+        "mc_pf": pf,
+        "spread_to_tp_pct": float(spread_price / max(1e-9, tp_net + spread_price) * 100.0),
+        "mode": mode,
+    }
+
+
+
+########## xm_forex\hft_stochastic.py (seccion Ridge) ##########
+# ===== PATCH: Ridge sigma_h =====
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+
+def build_rv_features(df_m1, target_h=10):
+    df = df_m1.copy().reset_index(drop=True)
+    r = df["close"].astype(float).diff()
+    for w in (5, 15, 60, 240):
+        df["rv_" + str(w)] = r.rolling(w).std()
+    df["abs_r_1"] = r.abs()
+    df["abs_r_5"] = r.abs().rolling(5).mean()
+    df["hl_range"] = (df["high"] - df["low"]) / df["close"]
+    df["hl_ratio_5"] = df["hl_range"].rolling(5).mean() / (df["hl_range"].rolling(60).mean() + 1e-9)
+    fwd = r.shift(-1).rolling(target_h).std().shift(-(target_h - 1))
+    df["target_sigma_h"] = fwd
+    feat_cols = [c for c in df.columns if c.startswith(("rv_", "abs_r_", "hl_"))]
+    return df, feat_cols
+
+
+def fit_rv_ridge(df_m1, target_h=10, train_frac=0.65, purge=None):
+    if purge is None:
+        purge = target_h
+    df, feat_cols = build_rv_features(df_m1, target_h=target_h)
+    df = df.dropna(subset=feat_cols + ["target_sigma_h"]).reset_index(drop=True)
+    n = len(df)
+    cut = int(n * train_frac)
+    train_end = cut - purge
+    if train_end < 200:
+        return None
+    X = df[feat_cols].to_numpy(float)
+    y = df["target_sigma_h"].to_numpy(float)
+    model = make_pipeline(StandardScaler(), Ridge(alpha=1.0, random_state=42))
+    model.fit(X[:train_end], y[:train_end])
+    oos_start = cut + purge
+    if n <= oos_start:
+        return None
+    y_pred = model.predict(X[oos_start:n])
+    y_true = y[oos_start:n]
+    ss_res = float(np.sum((y_true - y_pred) ** 2))
+    ss_tot = float(np.sum((y_true - y_true.mean()) ** 2))
+    r2 = 1.0 - ss_res / max(1e-12, ss_tot)
+    mae = float(np.mean(np.abs(y_true - y_pred)))
+    return {"model": model, "feat_cols": feat_cols, "r2_oos": float(r2),
+            "mae_oos": mae, "target_h": int(target_h)}
+
+
+def predict_sigma_h(df_recent, rv_model):
+    df_feat, _ = build_rv_features(df_recent, target_h=rv_model["target_h"])
+    last = df_feat.dropna(subset=rv_model["feat_cols"]).tail(1)
+    if last.empty:
+        return None
+    X = last[rv_model["feat_cols"]].to_numpy(float)
+    return float(rv_model["model"].predict(X)[0])
+

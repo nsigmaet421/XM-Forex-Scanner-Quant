@@ -1,0 +1,11 @@
+{
+  "activo": true,
+  "inicio_utc": "2026-12-12T08:28:54.699067+00:00",
+  "capital_inicial_mxn": 3000.0,
+  "riesgo_pareto_pct": 6.0,
+  "hito_2_2x_recuperado": false,
+  "hito_8100_beca_asegurada": false,
+  "hito_meta_maxima_8x": false,
+  "total_extraido_banco_mxn": 0.0,
+  "historial_alertas": []
+}
