@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x M15 CONGELADO | Regla Lean Activa)
-# Generado UTC: 2026-12-12T19:13:12.028533+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x M15 $3,000 -> $60,000 MXN CONGELADO | Regla Lean)
+# Generado UTC: 2026-12-12T19:15:30.194569+00:00
 ====================================================================================================
 
 
@@ -148,7 +148,7 @@ from xm_forex.indicators import perm_entropy, hurst_exponent
 
 SIMBOLOS = ["USDJPY#", "USDJPYm#", "USDJPY"]
 MAGIC_20X = 20262020
-CARTUCHO_INI = 1000.0
+CARTUCHO_INI = 3000.0
 STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "sprint_20x_state.json"
 
 def cargar_estado() -> dict:
@@ -287,12 +287,12 @@ def main():
             pos = [p for p in (mt5.positions_get(symbol=sym) or []) if p.magic == MAGIC_20X]
             cartucho = CARTUCHO_INI + pnl_c + sum(float(p.profit + p.swap) for p in pos) - float(st.get("boveda_mxn", 0.0))
 
-            if not st.get("rec_1k", False) and cartucho >= 3000.0:
-                st["rec_1k"] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + 1000.0; guardar_estado(st)
-                print("\n[BOVEDA 3.0x] $1,000 MXN extraidos -> Riesgo bolsillo = $0!")
+            if not st.get("rec_1k", False) and cartucho >= CARTUCHO_INI * 3.0:
+                st["rec_1k"] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + CARTUCHO_INI; guardar_estado(st)
+                print("\n[BOVEDA 3.0x] ${CARTUCHO_INI:,.0f} MXN extraidos -> Riesgo bolsillo = $0!")
 
-            if not st.get("meta_20x", False) and (cartucho + float(st.get("boveda_mxn", 0.0))) >= 20000.0:
-                st["meta_20x"] = True; guardar_estado(st); print("\n[META 20x CORONADA] >= $20,000 MXN!"); break
+            if not st.get("meta_20x", False) and (cartucho + float(st.get("boveda_mxn", 0.0))) >= CARTUCHO_INI * 20.0:
+                st["meta_20x"] = True; guardar_estado(st); print("\n[META 20x CORONADA] >= ${CARTUCHO_INI*20:,.0f} MXN!"); break
 
             sig, mot, atr, hurst, bar_ts = evaluar_senal_20x(sym)
             gestionar_20x(sym, atr, hurst, st)
@@ -307,7 +307,7 @@ def main():
                 guardar_estado(st)
             tk_chk = mt5.symbol_info_tick(sym)
             sp_ok = ((tk_chk.ask - tk_chk.bid) / max(1e-9, atr) <= 0.18) if (tk_chk and atr > 0) else False
-            if sig != 0 and en_vent and sp_ok and int(st.get("golpes_hoy", 0)) < 2 and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= 150.0:
+            if sig != 0 and en_vent and sp_ok and int(st.get("golpes_hoy", 0)) < 2 and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= CARTUCHO_INI * 0.15:
                 info, tk = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
                 sl_d = max((tk.ask - tk.bid) * 3.0, 2.5 * atr)
                 tp_d = sl_d * 7.0
