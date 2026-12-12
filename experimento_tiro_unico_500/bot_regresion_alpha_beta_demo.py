@@ -1,23 +1,23 @@
+"""
+BOT EXPERIMENTAL INTRADIA PARETO (3 CAPAS: EXPECTATIVA ASIMETRICA + KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x)
+Exclusivo para Cuenta Demo MT5 (magic = 202109). No interfiere con v16.7 (magic = 16022026).
+"""
 import time
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
 import numpy as np
 from scipy.stats import poisson
 import MetaTrader5 as mt5
 
-# ==============================================================================
-# BOT ESTADISTICO DE CANAL DE REGRESION LINEAL (ALFA, BETA, SIGMA, SPREAD, POISSON)
-# Exclusivo para Cuenta Demo MT5 (magic = 202109) con Kill Switch automatico
-# ==============================================================================
 CANDIDATOS_SIMBOLO = ["USDJPY#", "USDJPYm#", "USDJPY", "EURUSD#", "EURUSDm#"]
-TIMEFRAME = mt5.TIMEFRAME_M1      # Ventana rapida M1 para ver disparos inmediatos en Demo
-VENTANA_REG = 30                  # 30 velas para el Canal de Regresion Lineal
-MAX_SPREAD_PIPS = 1.6             # Seguro contra comision inicial (bloquea si spread > 1.6p)
-UMBRAL_SIGMA = 1.35               # Dispara al tocar +/- 1.35 desviaciones estandar (sigma)
-CARTUCHO_INICIAL = 1000.0         # Cartucho virtual en MXN
-META_KILL_SWITCH = 20000.0        # Apagado automatico al llegar a $20,000 MXN
-PISO_KILL_SWITCH = 200.0          # Apagado automatico si cae a $200 MXN
-APUESTA_BASE_PCT = 0.25           # Riesgo base por tiro (25% del cartucho)
+TIMEFRAME = mt5.TIMEFRAME_M5
+VENTANA_REG = 30
+MAX_SPREAD_PIPS = 1.5
+UMBRAL_SIGMA = 1.35
+CARTUCHO_INICIAL = 1000.0
+MAX_PERDIDAS_DIA = 2            # Regla "Dos golpes y fuera" (Circuit Breaker diario)
+APUESTA_BASE_PCT = 0.15
 MAGIC_REG = 202109
 
 def detectar_simbolo():
@@ -27,133 +27,75 @@ def detectar_simbolo():
             return s
     raise RuntimeError(f"No se encontro simbolo liquido en MT5: {CANDIDATOS_SIMBOLO}")
 
-def calcular_canal_estadistico(rates, pip_size):
+def en_killzone_pareto() -> bool:
+    # Solapamiento Londres - Nueva York (12:00 a 16:00 UTC = 06:00 a 10:00 AM hora Puebla)
+    now = datetime.now(timezone.utc)
+    if now.weekday() >= 5:
+        return False
+    return 12 <= now.hour < 16
+
+def calcular_canal_pareto(rates, pip_size, spread_pips):
     cl = np.array([r["close"] for r in rates], dtype=float)
     op = np.array([r["open"] for r in rates], dtype=float)
+    hi = np.array([r["high"] for r in rates], dtype=float)
+    lo = np.array([r["low"] for r in rates], dtype=float)
+
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    atr_pips = float(np.mean(tr[-14:]) / pip_size)
 
     y = cl[-VENTANA_REG:]
     x = np.arange(VENTANA_REG, dtype=float)
-
-    # Regresion Lineal Ordinaria: y = alpha + beta * x
     beta_raw, alpha = np.polyfit(x, y, 1)
-    linea_reg = alpha + beta_raw * x
-    residuos = y - linea_reg
+    residuos = y - (alpha + beta_raw * x)
 
     sigma = max(float(np.std(residuos)), pip_size * 0.5)
-    z_canal = float(residuos[-1] / sigma)          # Posicion actual en unidades sigma
-    beta_pips = float(beta_raw / pip_size)         # Pendiente en pips por vela
-    sigma_pips = float(sigma / pip_size)           # Ancho 1-sigma en pips
-    alfa_exceso_pips = float(residuos[-1] / pip_size)
+    z_canal = float(residuos[-1] / sigma)
+    beta_pips = float(beta_raw / pip_size)
 
-    # Intensidad de Poisson: tasa de toques/impulsos extremos en la ventana
+    # Pareto Expectativa: SL = 1.5x ATR, TP = 3.0x SL (outliers positivos)
+    sl_pips = round(max(8.0, atr_pips * 1.5), 1)
+    tp_pips = round(sl_pips * 3.0, 1)
+
+    # Filtro volatilidad: bloquear si spread > 15% del objetivo TP
+    vol_ok = (spread_pips <= tp_pips * 0.15) and (spread_pips <= MAX_SPREAD_PIPS)
+
     cuerpos = np.abs(cl - op)
-    cuerpo_med = max(float(np.mean(cuerpos[:-1])), pip_size * 0.1)
-    impulsos = (cuerpos > cuerpo_med * 1.05).astype(int)
-    lam = max(float(np.mean(impulsos[:-5]) * 5.0), 0.4)
-    k_obs = int(np.sum(impulsos[-5:]))
-    prob_poisson = float(poisson.cdf(k_obs, mu=lam))
+    impulsos = (cuerpos > np.mean(cuerpos[:-1]) * 1.05).astype(int)
+    prob_poisson = float(poisson.cdf(int(np.sum(impulsos[-5:])), mu=max(float(np.mean(impulsos[:-5]) * 5.0), 0.4)))
 
-    # Decision estadistica:
-    # 1) Ruptura con pendiente fuerte (|beta| >= 0.25 pips/vela y Poisson >= 0.65) -> A favor de momentum
-    # 2) Reversion de canal (pendiente plana |beta| < 0.25 pips/vela y |Z| >= 1.35 sigma) -> Hacia linea media
     sig = 0
-    modo_senal = "ESPERA"
-    if abs(z_canal) >= UMBRAL_SIGMA:
+    if vol_ok and abs(z_canal) >= UMBRAL_SIGMA:
         if abs(beta_pips) >= 0.25 and prob_poisson >= 0.65:
             sig = 1 if (z_canal > 0 and beta_pips > 0) else (-1 if (z_canal < 0 and beta_pips < 0) else 0)
-            if sig != 0:
-                modo_senal = "RUPTURA_BETA"
         else:
             sig = -1 if z_canal > 0 else 1
-            modo_senal = "REVERSION_CANAL"
 
-    # Objetivo dinamico >= 6x el spread (minimo 9 pips) y Stop Loss estructural (1.6x TP)
-    tp_pips = round(max(9.0, sigma_pips * 1.8), 1)
-    sl_pips = round(max(14.0, tp_pips * 1.6), 1)
+    return sig, z_canal, beta_pips, prob_poisson, tp_pips, sl_pips, vol_ok
 
-    return {
-        "sig": sig,
-        "modo": modo_senal,
-        "alfa_pips": alfa_exceso_pips,
-        "beta_pips": beta_pips,
-        "sigma_pips": sigma_pips,
-        "z_sigma": z_canal,
-        "poisson": prob_poisson,
-        "tp_pips": tp_pips,
-        "sl_pips": sl_pips,
-    }
-
-def enviar_orden(simbolo, direccion, lote, tp_pips, sl_pips, comentario):
-    info = mt5.symbol_info(simbolo)
-    tick = mt5.symbol_info_tick(simbolo)
-    if info is None or tick is None:
-        return False
-
-    pip_size = 0.01 if "JPY" in simbolo else 0.0001
-    digitos = info.digits
-    min_stop = info.trade_stops_level * info.point
-
-    tp_dist = max(tp_pips * pip_size, min_stop * 1.5)
-    sl_dist = max(sl_pips * pip_size, min_stop * 1.5)
-
-    if direccion == 1:
-        tipo, px = mt5.ORDER_TYPE_BUY, tick.ask
-        sl, tp = round(px - sl_dist, digitos), round(px + tp_dist, digitos)
-    else:
-        tipo, px = mt5.ORDER_TYPE_SELL, tick.bid
-        sl, tp = round(px + sl_dist, digitos), round(px - tp_dist, digitos)
-
-    res = mt5.order_send({
-        "action": mt5.TRADE_ACTION_DEAL,
-        "symbol": simbolo,
-        "volume": lote,
-        "type": tipo,
-        "price": px,
-        "sl": sl,
-        "tp": tp,
-        "deviation": 30,
-        "magic": MAGIC_REG,
-        "comment": comentario[:30],
-        "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": 1,
-    })
-    if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-        lado = "BUY" if direccion == 1 else "SELL"
-        print(f"\n[DISPARO {comentario}] {lado} {lote:.2f} {simbolo} @ {px} | TP:{tp} (+{tp_pips}p) | SL:{sl} (-{sl_pips}p)")
-        return True
-    if res:
-        print(f"\n[AVISO XM MT5] retcode={res.retcode} | comment={res.comment}")
-    return False
-
-def cerrar_posiciones_reg(simbolo):
+def gestionar_be_intradia(simbolo):
     for p in (mt5.positions_get(symbol=simbolo) or []):
-        if p.magic != MAGIC_REG:
+        if p.magic != MAGIC_REG or p.sl == 0.0:
             continue
+        info = mt5.symbol_info(simbolo)
         tick = mt5.symbol_info_tick(simbolo)
-        tipo = mt5.ORDER_TYPE_SELL if p.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY
-        px = tick.bid if p.type == mt5.POSITION_TYPE_BUY else tick.ask
-        mt5.order_send({
-            "action": mt5.TRADE_ACTION_DEAL,
-            "symbol": simbolo,
-            "volume": p.volume,
-            "type": tipo,
-            "position": p.ticket,
-            "price": px,
-            "deviation": 25,
-            "magic": MAGIC_REG,
-            "comment": "KillSwitch_Reg",
-            "type_time": mt5.ORDER_TIME_GTC,
-            "type_filling": mt5.ORDER_FILLING_IOC,
-        })
+        if not info or not tick:
+            continue
+        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
+        px = tick.bid if es_compra else tick.ask
+        riesgo = abs(p.price_open - p.sl)
+        avance = (px - p.price_open) if es_compra else (p.price_open - px)
+        if riesgo > 0 and (avance / riesgo) >= 1.2:
+            be_sl = round((p.price_open + 0.15 * riesgo) if es_compra else (p.price_open - 0.15 * riesgo), info.digits)
+            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
+                mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": simbolo, "position": p.ticket, "sl": be_sl, "tp": p.tp})
 
 def main():
     if not mt5.initialize():
         print("Error conectando a MT5:", mt5.last_error())
         sys.exit(1)
-
     cuenta = mt5.account_info()
     if cuenta is None or cuenta.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
-        print("[SEGURIDAD] Bloqueado: este bot estadistico solo corre en cuenta DEMO.")
+        print("[SEGURIDAD] Bloqueado: solo cuenta DEMO.")
         mt5.shutdown()
         sys.exit(1)
 
@@ -161,72 +103,77 @@ def main():
     pip_size = 0.01 if "JPY" in simbolo else 0.0001
     saldo_inicio = cuenta.balance
     balance_previo = saldo_inicio
-    racha = 0
-    ultimo_disparo_ts = 0
+    perdidas_hoy = 0
+    dia_actual = datetime.now(timezone.utc).date()
+    extraido_boveda = 0.0
+    hito_2_5x, hito_5x = False, False
+    ultimo_ts = 0
 
     print("=" * 108)
-    print(f" BOT ESTADISTICO EN VIVO (ALFA, BETA, SIGMA, SPREAD, POISSON + KILL SWITCH)")
-    print(f" Cuenta Demo: {cuenta.login} | Simbolo: {simbolo} | Spread Max: {MAX_SPREAD_PIPS}p | Cartucho: ${CARTUCHO_INICIAL:,.2f}")
+    print(f" BOT INTRADIA PARETO 3 CAPAS (KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x) | {simbolo}")
     print("=" * 108)
 
     try:
         while True:
+            hoy = datetime.now(timezone.utc).date()
+            if hoy != dia_actual:
+                dia_actual = hoy
+                perdidas_hoy = 0
+
             cuenta = mt5.account_info()
             tick = mt5.symbol_info_tick(simbolo)
-            posiciones = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == MAGIC_REG]
-            flotante = sum(p.profit + p.swap for p in posiciones)
+            pos = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == MAGIC_REG]
+            flotante = sum(p.profit + p.swap for p in pos)
 
-            if len(posiciones) == 0 and round(cuenta.balance, 2) != round(balance_previo, 2):
-                if cuenta.balance > balance_previo:
-                    racha += 1
-                    print(f"\n[ACIERTO #{racha}] Saldo subio -> Escalando compuesto en siguiente tiro.")
-                else:
-                    racha = 0
-                    print(f"\n[STOP LOSS] Racha reiniciada al bloque base.")
+            if len(pos) == 0 and round(cuenta.balance, 2) != round(balance_previo, 2):
+                if cuenta.balance < balance_previo:
+                    perdidas_hoy += 1
+                    print(f"\n[GOLPE #{perdidas_hoy}/{MAX_PERDIDAS_DIA}] Stop Loss alcanzado hoy.")
                 balance_previo = cuenta.balance
 
-            cartucho = CARTUCHO_INICIAL + ((cuenta.balance + flotante) - saldo_inicio)
-            spread_pips = ((tick.ask - tick.bid) / pip_size) if tick else 99.0
+            cartucho = CARTUCHO_INICIAL + ((cuenta.balance + flotante) - saldo_inicio) - extraido_boveda
 
-            if cartucho >= META_KILL_SWITCH:
-                print(f"\n\n[KILL SWITCH META] Cartucho alcanzo ${cartucho:,.2f}. Bot apagado.")
-                cerrar_posiciones_reg(simbolo)
+            # Pareto Capital: Extracciones escalonadas (2.5x principal, 5x beca, 10x cierre)
+            if not hito_2_5x and cartucho >= CARTUCHO_INICIAL * 2.5:
+                extraido_boveda += CARTUCHO_INICIAL
+                hito_2_5x = True
+                print(f"\n[BOVEDA PARETO 2.5x] Extraidos ${CARTUCHO_INICIAL:,.2f} MXN -> Riesgo de bolsillo = $0.00!")
+            if not hito_5x and cartucho >= CARTUCHO_INICIAL * 5.0:
+                extraido_boveda += CARTUCHO_INICIAL * 2.0
+                hito_5x = True
+                print(f"\n[BOVEDA PARETO 5.0x] Extraidos ${CARTUCHO_INICIAL*2:,.2f} MXN limpios a beca!")
+            if (cartucho + extraido_boveda) >= CARTUCHO_INICIAL * 10.0:
+                print(f"\n[CIERRE DE CICLO PARETO 10x] Meta completa alcanzada. Bot apagado.")
                 break
-            if cartucho <= PISO_KILL_SWITCH:
-                print(f"\n\n[KILL SWITCH PISO] Cartucho llego al piso (${cartucho:,.2f}). Bot apagado.")
-                cerrar_posiciones_reg(simbolo)
-                break
 
-            rates = mt5.copy_rates_from_pos(simbolo, TIMEFRAME, 0, 60)
-            if rates is not None and len(rates) >= 50:
-                est = calcular_canal_estadistico(rates, pip_size)
-                ahora = datetime.now().strftime("%H:%M:%S")
-                sp_ok = "OK" if spread_pips <= MAX_SPREAD_PIPS else "ALTO"
-                print(
-                    f"\r[{ahora}] Spread:{spread_pips:4.2f}p({sp_ok}) | a:{est['alfa_pips']:+5.1f}p | b:{est['beta_pips']:+5.2f} | "
-                    f"Z:{est['z_sigma']:+5.2f}s | Pois:{est['poisson']:.2f} | Cartucho:${cartucho:7.2f} | Pos:{len(posiciones)}   ",
-                    end="",
-                    flush=True,
-                )
+            gestionar_be_intradia(simbolo)
+            ahora = datetime.now().strftime("%H:%M:%S")
+            kz = "KZ_ON" if en_killzone_pareto() else "KZ_OFF"
+            sp_p = ((tick.ask - tick.bid) / pip_size) if tick else 99.0
+            print(f"\r[{ahora}] {kz} | Golpes:{perdidas_hoy}/{MAX_PERDIDAS_DIA} | Spread:{sp_p:4.2f}p | Cartucho:${cartucho:7.2f} | Boveda:${extraido_boveda:7.2f} | Pos:{len(pos)}   ", end="", flush=True)
 
-                # Disparo inmediato si no hay abierta, spread dentro de limite y canal en +/- 1.35 sigma
-                t_actual = int(rates[-1]["time"])
-                if len(posiciones) == 0 and spread_pips <= MAX_SPREAD_PIPS and est["sig"] != 0 and t_actual != ultimo_disparo_ts:
-                    factor = min(2.2, 1.0 + racha * 0.30)
-                    riesgo_mxn = cartucho * APUESTA_BASE_PCT * factor
-                    pip_val = 1.00 if "JPY" in simbolo else 1.85
-                    inf_s = mt5.symbol_info(simbolo)
-                    c_size = float(inf_s.trade_contract_size) if inf_s else 100000.0
-                    escala_contrato = 1000.0 / max(1.0, c_size)
-                    lote_r = (riesgo_mxn / (est["sl_pips"] * pip_val)) * escala_contrato
-                    lote_m = ((cartucho * 0.90) / 200.5) * escala_contrato
-                    lote = round(max(0.01, min(1.00, lote_r, lote_m)), 2)
-                    if enviar_orden(simbolo, est["sig"], lote, est["tp_pips"], est["sl_pips"], est["modo"]):
-                        ultimo_disparo_ts = t_actual
+            if perdidas_hoy < MAX_PERDIDAS_DIA and en_killzone_pareto() and len(pos) == 0:
+                rates = mt5.copy_rates_from_pos(simbolo, TIMEFRAME, 0, 50)
+                if rates is not None and len(rates) >= 40:
+                    sig, z_c, b_p, pois, tp_p, sl_p, vol_ok = calcular_canal_pareto(rates, pip_size, sp_p)
+                    t_bar = int(rates[-1]["time"])
+                    if sig != 0 and t_bar != ultimo_ts:
+                        inf_s = mt5.symbol_info(simbolo)
+                        escala = 1000.0 / max(1.0, float(inf_s.trade_contract_size))
+                        pip_v = 1.00 if "JPY" in simbolo else 1.85
+                        lote = round(max(0.01, min(1.0, ((cartucho * APUESTA_BASE_PCT) / (sl_p * pip_v)) * escala)), 2)
+                        dig = inf_s.digits
+                        tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if sig == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
+                        sl = round(px - sl_p * pip_size, dig) if sig == 1 else round(px + sl_p * pip_size, dig)
+                        tp = round(px + tp_p * pip_size, dig) if sig == 1 else round(px - tp_p * pip_size, dig)
+                        res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": simbolo, "volume": lote, "type": tipo, "price": px, "sl": sl, "tp": tp, "deviation": 25, "magic": MAGIC_REG, "comment": "Pareto3Capas_M5", "type_time": mt5.ORDER_TIME_GTC, "type_filling": 1})
+                        if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+                            ultimo_ts = t_bar
+                            print(f"\n[DISPARO PARETO] {'BUY' if sig==1 else 'SELL'} {lote} {simbolo} @ {px} | TP:+{tp_p}p (3R) | SL:-{sl_p}p")
 
-            time.sleep(1.0)
+            time.sleep(2.0)
     except KeyboardInterrupt:
-        print("\n[DETENIDO] Bot estadistico detenido por el usuario.")
+        print("\n[PAUSA MANUAL] Bot detenido.")
     finally:
         mt5.shutdown()
 
