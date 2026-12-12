@@ -1,3 +1,4 @@
+from xm_forex import material_constraints
 """
 OMS Directo Idempotente v16.3 (Order Management System Python <-> XM Global MT5).
 Elimina archivos JSON intermediarios y usa MetaTrader 5 como unica fuente de verdad:
