@@ -87,8 +87,8 @@ def gestionar_20x(sym: str, atr: float, hurst: float, st: dict):
     info, tk = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
     if not pos or not info or not tk:
         return
-    tp_m = 7.5 if hurst > 0.55 else 5.0
-    tr_m = 2.5 if hurst > 0.55 else 2.0
+    tp_m = 7.0
+    tr_m = 1.6
     ya_pyr = set(st.get("pyr", []))
 
     for p in pos:
@@ -106,7 +106,7 @@ def gestionar_20x(sym: str, atr: float, hurst: float, st: dict):
             if (es_c and p.sl < be) or ((not es_c) and p.sl > be):
                 sl_new = be
             if p.ticket not in ya_pyr and "PYR_" not in (p.comment or ""):
-                vol_r = round(max(info.volume_min, p.volume * 0.75), 2)
+                vol_r = round(max(info.volume_min, p.volume * 1.00), 2)
                 sl_r = round((p.price_open + 0.10 * r_dist) if es_c else (p.price_open - 0.10 * r_dist), info.digits)
                 res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": vol_r, "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tk.ask if es_c else tk.bid, "sl": sl_r, "tp": tp_new, "deviation": 30, "magic": MAGIC_20X, "comment": f"PYR_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(sym)})
                 if res and res.retcode == mt5.TRADE_RETCODE_DONE:
@@ -160,7 +160,7 @@ def main():
             if sig != 0 and en_vent and sp_ok and int(st.get("golpes_hoy", 0)) < 2 and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= 150.0:
                 info, tk = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
                 sl_d = max((tk.ask - tk.bid) * 3.0, 2.5 * atr)
-                tp_d = sl_d * (7.5 if hurst > 0.55 else 5.0)
+                tp_d = sl_d * 7.0
                 px = tk.ask if sig == 1 else tk.bid
                 sl = round(px - sl_d, info.digits) if sig == 1 else round(px + sl_d, info.digits)
                 tp = round(px + tp_d, info.digits) if sig == 1 else round(px - tp_d, info.digits)
