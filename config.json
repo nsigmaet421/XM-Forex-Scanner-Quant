@@ -161,5 +161,36 @@
   },
   "pairs": [
     "USD/JPY"
-  ]
+  ],
+  "version": "v17.7_APICS_SCOR_Pareto",
+  "mediano_plazo": {
+    "enabled": true,
+    "pairs": [
+      "USD/JPY"
+    ],
+    "tf_fast": "4h",
+    "tf_slow": "1day",
+    "ema_fast": 20,
+    "ema_slow": 50,
+    "ema_macro": 200,
+    "ker_min": 0.25,
+    "entropy_max": 0.96,
+    "atr_sl_mult": 2.5,
+    "breakeven_trigger_rr": 1.75,
+    "breakeven_lock_rr": 0.2,
+    "pyramid_mult": 0.75,
+    "hurst_threshold": 0.55,
+    "trailing_atr_normal": 2.2,
+    "trailing_atr_hurst": 2.8,
+    "tp_rr_normal": 7.5,
+    "tp_rr_hurst": 9.0
+  },
+  "pareto_vault": {
+    "capital_inicial_mxn": 3000.0,
+    "riesgo_extremo_pct": 9.0,
+    "riesgo_normal_pct": 2.0,
+    "hito_1_principal_mxn": 7500.0,
+    "hito_2_beca1_mxn": 9000.0,
+    "hito_3_meta_mxn": 20000.0
+  }
 }

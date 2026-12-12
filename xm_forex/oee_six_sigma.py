@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 """
 TABLERO DE EFICIENCIA GENERAL DEL EQUIPO (OEE - TPM) & CAPACIDAD SIX SIGMA (Cpk)
 Mide en tiempo real la calidad operativa de v17.0 Pareto sobre MetaTrader 5:
@@ -63,6 +64,8 @@ def generar_reporte_oee(magic: int = 16022026) -> dict:
         "cpk_vivo": round(cpk_vivo, 3),
     }
 
+from xm_forex import scor_supply
+
 def imprimir_tablero_industrial(magic: int = 16022026):
     r = generar_reporte_oee(magic)
     bov_info = ""
@@ -72,4 +75,4 @@ def imprimir_tablero_industrial(magic: int = 16022026):
             bov_info = f" | Boveda Retirada: ${b.get('total_extraido_banco_mxn', 0.0):,.2f} MXN"
         except Exception:
             pass
-    print(f"[OEE INDUSTRIAL v17.0] OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")
+    print(f"[SCOR/OEE v17.7] POF:{scor_supply.calcular_perfect_order_fulfillment():.0f}% | OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")

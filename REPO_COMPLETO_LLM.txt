@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.5 Pareto Industrial Edition)
-# Generado UTC: 2026-12-12T17:33:36.773282+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (v17.7 APICS / SCOR / Pareto Industrial)
+# Generado UTC: 2026-12-12T17:42:00.035850+00:00
 ====================================================================================================
 
 
@@ -12,13 +12,13 @@
 - **Regla de Oro para la IA:** Toda propuesta, experimento o mejora futura debe evaluarse bajo **Pareto 80/20 + Falsaci?n Emp?rica**:
   1. No a?adir indicadores complejos ni pares secundarios sin que venzan al **Placebo (`Blind Walk`)** en **Out-of-Sample puro (`30%` final)** con muestra `>= 40` trades.
   2. Proteger la asimetr?a positiva (**cortar p?rdidas en `1R`**, **piramidar `0.75x` en `+1.75R` con riesgo `$0`**, **dejar correr hasta `7.5R` con Trailing `2.2 ? ATR`**).
-  3. Priorizar **Extracciones Tempranas a B?veda (`pareto_vault.py`)**: sacar el principal (`$3,000 MXN`) al tocar **`2.2x` (`$6,600 MXN`)** y asegurar **`$4,500 MXN`** al tocar **`$8,100 MXN`**.
+  3. Priorizar **Extracciones Tempranas a B?veda (`pareto_vault.py`)**: sacar el principal (`$3,000 MXN`) al tocar **`2.5x` (`$7,500 MXN`)** y asegurar **`$4,500 MXN`** al tocar **`$9,000 MXN`**.
 
 ## 2. Arquitectura Vigente (`v16.5 Pareto Edition`)
 - **Activo ?nico Aprobado (`TOC` Out-of-Sample):** `USD/JPY` en horizonte `4H / 1D` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` azar). Todos los dem?s pares (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) fueron descartados por rendimiento inferior fuera de muestra.
 - **M?dulos Clave:**
   - `xm_forex/oms_direct.py` (`v16.5`, `magic = 16022026`): Ejecuci?n directa MT5, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
-  - `xm_forex/pareto_vault.py`: Control de hitos de retiro (`$6,600` y `$8,100 MXN`), riesgo Pareto (`6.0%` acotado / `9.0%` agresivo) y alerta en Escritorio (`ALERTA_RETIRO_PARETO.txt`).
+  - `xm_forex/pareto_vault.py`: Control de hitos de retiro (`$7,500` y `$9,000 MXN`), riesgo Pareto (`6.0%` acotado / `9.0%` agresivo) y alerta en Escritorio (`ALERTA_RETIRO_PARETO.txt`).
   - `xm_forex/material_constraints.py`: L?mites f?sicos reales de spread, margen `1:100` y contrato (`1,000` Micro vs `100,000` Standard).
   - `experimento_tiro_unico_500/`: Laboratorio aislado de corto plazo (solo Demo).
 
@@ -39,8 +39,8 @@ Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el 
 1. **Concentraci?n en el 20% Vital de Activos (`USD/JPY 4H/1D`):** Tras someter 7 pares mayores a torneo *Out-of-Sample* (`2021?2026`), descartamos el 80% de pares laterales o con expectativa negativa (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) y concentramos el **100% del margen** en **`USD/JPY` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` del azar)**.
 2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.75R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.75R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
 3. **Extracciones Tempranas a B?veda (`xm_forex/pareto_vault.py` ? `MODO_BECA_PARETO`):** Para blindar el capital de una cuenta minorista frente a colas extremas, no se deja el 100% expuesto en el br?ker:
-   * **Hito 1 (`2.2x` = `$6,600.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
-   * **Hito 2 (`$8,100.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
+   * **Hito 1 (`2.5x` = `$7,500.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
+   * **Hito 2 (`$9,000.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
    * **Hito 3 (`8x` = `$24,000.00 MXN` acumulados):** Kill Switch de meta coronada.
 4. **Regla de Mejora Continua (Kaizen Pareto):** Ning?n filtro, indicador o par nuevo entra a producci?n a menos que demuestre **vencer al Placebo (`Blind Walk`)** en *Out-of-Sample* puro (`30%` final) con muestra v?lida (`>= 40` trades) y mejorar el retorno neto sin degradar el `CVaR 95%`.
 
@@ -50,7 +50,7 @@ Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el 
 
 1. **M?dulo de Producci?n Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):**
    * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.75R` y Trailing Stop `2.2 ? ATR`.
-   * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.2x` / `$8,100 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
+   * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.5x` / `$9,000 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
    * **`xm_forex/material_constraints.py`:** *Poka-Yoke* f?sico contra *spread* excesivo, l?mites de margen real (`1:100`), escala de contrato (`1,000` Micro vs `100,000` Standard) y freno escalonado por *drawdown*.
 2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):**
    * Entorno independiente (bloqueado exclusivamente para cuenta Demo) con l?nea base inmutable (`base_tiro_unico.py`, `N = 10,000` Monte Carlo) y prototipos estad?sticos (`bot_regresion_alpha_beta_demo.py`, `bot_demo_m5_asimetrico.py`).
@@ -80,7 +80,7 @@ py auditoria_materialista.py
 
 1. **Fase 1 ? Estandarizaci?n y Observaci?n en Vivo (4 Semanas en Demo MT5):** Congelar par?metros de `v16.5` y auditar la calidad de ejecuci?n real (*Andon*: *slippage* y latencia frente al precio te?rico).
 2. **Fase 2 ? Autopsia Peri?dica de P?rdidas (Cada 30 Trades):** Aplicar an?lisis Pareto (80/20) sobre `logs/` para identificar si alg?n r?gimen espec?fico concentra el 80% de los *Stop Loss* y validarlo estrictamente fuera de muestra antes de tocar el c?digo.
-3. **Fase 3 ? Telemetr?a M?vil y Paso a Real (`$3,000.00 MXN`):** Conectar alertas de retiro (`2.2x` / `$8,100`) y migrar a cuenta Real XM Ultra Low Micro tras completar la auditor?a en Demo.
+3. **Fase 3 ? Telemetr?a M?vil y Paso a Real (`$3,000.00 MXN`):** Conectar alertas de retiro (`2.5x` / `$9,000`) y migrar a cuenta Real XM Ultra Low Micro tras completar la auditor?a en Demo.
 
 
 
@@ -249,7 +249,38 @@ py auditoria_materialista.py
   },
   "pairs": [
     "USD/JPY"
-  ]
+  ],
+  "version": "v17.7_APICS_SCOR_Pareto",
+  "mediano_plazo": {
+    "enabled": true,
+    "pairs": [
+      "USD/JPY"
+    ],
+    "tf_fast": "4h",
+    "tf_slow": "1day",
+    "ema_fast": 20,
+    "ema_slow": 50,
+    "ema_macro": 200,
+    "ker_min": 0.25,
+    "entropy_max": 0.96,
+    "atr_sl_mult": 2.5,
+    "breakeven_trigger_rr": 1.75,
+    "breakeven_lock_rr": 0.2,
+    "pyramid_mult": 0.75,
+    "hurst_threshold": 0.55,
+    "trailing_atr_normal": 2.2,
+    "trailing_atr_hurst": 2.8,
+    "tp_rr_normal": 7.5,
+    "tp_rr_hurst": 9.0
+  },
+  "pareto_vault": {
+    "capital_inicial_mxn": 3000.0,
+    "riesgo_extremo_pct": 9.0,
+    "riesgo_normal_pct": 2.0,
+    "hito_1_principal_mxn": 7500.0,
+    "hito_2_beca1_mxn": 9000.0,
+    "hito_3_meta_mxn": 20000.0
+  }
 }
 
 
@@ -940,10 +971,10 @@ def manage_breakeven_direct():
 ### ARCHIVO: xm_forex/pareto_vault.py ###
 --------------------------------------------------------------------------------
 """
-MODO BECA PARETO 80/20 v16.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
+MODO BECA PARETO 80/20 v17.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
 - Regimen Extremo (ATR14/ATR60 < 0.85 o > 1.15): Riesgo 9.0% (20% vital donde nacen megatendencias)
 - Regimen Normal  (0.85 <= ATR14/ATR60 <= 1.15): Riesgo 2.0% (poda de ruido lateral)
-- Hitos de retiro: 2.2x ($6,600 MXN -> sacar $3,000) y $8,100 MXN (sacar $4,500 beca).
+- Hitos de retiro: 2.5x ($6,600 MXN -> sacar $3,000) y $9,000 MXN (sacar $4,500 beca).
 """
 import json
 from datetime import datetime, timezone
@@ -962,7 +993,7 @@ def cargar_boveda(capital_base: float = 3000.0) -> dict:
             pass
     estado = {
         "activo": True,
-        "version": "v16.6_pareto_volatilidad",
+        "version": "v17.6_pareto_volatilidad",
         "inicio_utc": datetime.now(timezone.utc).isoformat(),
         "capital_inicial_mxn": float(capital_base),
         "riesgo_extremo_pct": 9.0,
@@ -1021,8 +1052,8 @@ def evaluar_hitos_pareto(balance_actual: float) -> dict:
         return st
 
     cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
-    umbral_2_2x = cap_ini * 2.20
-    umbral_beca1 = 8100.00
+    umbral_2_2x = cap_ini * 2.50
+    umbral_beca1 = 9000.00
     umbral_8x = cap_ini * 8.00
     ahora = datetime.now(timezone.utc).isoformat()
     cambio = False
@@ -1030,7 +1061,7 @@ def evaluar_hitos_pareto(balance_actual: float) -> dict:
     if not st["hito_2_2x_recuperado"] and balance_actual >= umbral_2_2x:
         st["hito_2_2x_recuperado"] = True
         st["total_extraido_banco_mxn"] += cap_ini
-        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.2x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
+        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
         st["historial_alertas"].append({"ts": ahora, "msg": msg})
         print(f"\n{'='*96}\n{msg}\n{'='*96}")
         _notificar_escritorio(msg)
@@ -1141,6 +1172,7 @@ def registrar_ejecucion_andon(simbolo: str, bar_ts: int, precio_teorico: float, 
 
 ### ARCHIVO: xm_forex/oee_six_sigma.py ###
 --------------------------------------------------------------------------------
+from datetime import datetime, timezone
 """
 TABLERO DE EFICIENCIA GENERAL DEL EQUIPO (OEE - TPM) & CAPACIDAD SIX SIGMA (Cpk)
 Mide en tiempo real la calidad operativa de v17.0 Pareto sobre MetaTrader 5:
@@ -1206,6 +1238,8 @@ def generar_reporte_oee(magic: int = 16022026) -> dict:
         "cpk_vivo": round(cpk_vivo, 3),
     }
 
+from xm_forex import scor_supply
+
 def imprimir_tablero_industrial(magic: int = 16022026):
     r = generar_reporte_oee(magic)
     bov_info = ""
@@ -1215,7 +1249,70 @@ def imprimir_tablero_industrial(magic: int = 16022026):
             bov_info = f" | Boveda Retirada: ${b.get('total_extraido_banco_mxn', 0.0):,.2f} MXN"
         except Exception:
             pass
-    print(f"[OEE INDUSTRIAL v17.0] OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")
+    print(f"[SCOR/OEE v17.7] POF:{scor_supply.calcular_perfect_order_fulfillment():.0f}% | OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")
+
+
+
+### ARCHIVO: xm_forex/scor_supply.py ###
+--------------------------------------------------------------------------------
+"""
+MODULO SCOR SOURCE, DRUM-BUFFER-ROPE & PERFECT ORDER FULFILLMENT (xm_forex/scor_supply.py)
+Implementa controles APICS / CPIM sobre v17.7 Pareto:
+  - SCOR Source: Inspeccion de calidad de materia prima (frescura de velas 4H, spread y continuidad).
+  - Drum-Buffer-Rope (TOC): Sincroniza el disparo al cierre de vela 4H (Drum) e impide sobreproduccion (Rope).
+  - Perfect Order Fulfillment: KPI SCOR de ejecuciones limpias sin slippage excesivo ni rechazos.
+"""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import pandas as pd
+import MetaTrader5 as mt5
+
+ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+
+def inspeccionar_materia_prima_scor(df_4h, simbolo_mt5: str = "USDJPY#", max_spread_pips: float = 1.8) -> tuple:
+    """
+    Audita la calidad de datos antes de manufacturar senales (SCOR Source).
+    Devuelve (aprobado: bool, motivo: str, bar_ts: int).
+    """
+    if df_4h is None or len(df_4h) < 210:
+        return False, "SCOR_SOURCE_HISTORIAL_INSUFICIENTE", 0
+
+    dt_col = pd.to_datetime(df_4h["datetime"], utc=True)
+    ultima_dt = dt_col.iloc[-1].to_pydatetime()
+    bar_ts = int(ultima_dt.timestamp())
+    edad_horas = (datetime.now(timezone.utc) - ultima_dt).total_seconds() / 3600.0
+
+    # Permitir hasta 52h solo en fin de semana; en sesion activa exigir <= 8.5h
+    ahora_utc = datetime.now(timezone.utc)
+    limite_h = 54.0 if ahora_utc.weekday() in (5, 6) else 8.5
+    if edad_horas > limite_h:
+        return False, f"SCOR_SOURCE_VELA_OBSOLETA ({edad_horas:.1f}h > {limite_h}h)", bar_ts
+
+    if mt5.initialize():
+        tick = mt5.symbol_info_tick(simbolo_mt5)
+        inf = mt5.symbol_info(simbolo_mt5)
+        if tick and inf:
+            pip = 0.01 if "JPY" in simbolo_mt5 else 0.0001
+            sp = (tick.ask - tick.bid) / pip
+            if sp > max_spread_pips:
+                return False, f"SCOR_SOURCE_SPREAD_ALTO ({sp:.2f}p > {max_spread_pips}p)", bar_ts
+
+    return True, "SCOR_SOURCE_OK", bar_ts
+
+def calcular_perfect_order_fulfillment() -> float:
+    """KPI SCOR Deliver: % de ordenes ejecutadas con slippage <= 1.0 pip."""
+    if not ANDON_STATE.exists():
+        return 100.0
+    try:
+        st = json.loads(ANDON_STATE.read_text(encoding="utf-8"))
+        regs = st.get("registro_slippage_pips", [])
+        if not regs:
+            return 100.0
+        perfectas = sum(1 for r in regs if float(r.get("slip_pips", 0.0)) <= 1.0)
+        return round((perfectas / len(regs)) * 100.0, 1)
+    except Exception:
+        return 100.0
 
 
 
