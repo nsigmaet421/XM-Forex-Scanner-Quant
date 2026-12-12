@@ -1,5 +1,5 @@
 """
-BOT EXPERIMENTAL INTRADIA PARETO (3 CAPAS: EXPECTATIVA ASIMETRICA + KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x)
+BOT EXPERIMENTAL INTRADIA PARETO (3 CAPAS: EXPECTATIVA ASIMETRICA + KILLZONE + DOS GOLPES Y FUERA + BOVEDA 3.0x/5x)
 Exclusivo para Cuenta Demo MT5 (magic = 202109). No interfiere con v16.7 (magic = 16022026).
 """
 import time
@@ -110,7 +110,7 @@ def main():
     ultimo_ts = 0
 
     print("=" * 108)
-    print(f" BOT INTRADIA PARETO 3 CAPAS (KILLZONE + DOS GOLPES Y FUERA + BOVEDA 2.5x/5x) | {simbolo}")
+    print(f" BOT INTRADIA PARETO 3 CAPAS (KILLZONE + DOS GOLPES Y FUERA + BOVEDA 3.0x/5x) | {simbolo}")
     print("=" * 108)
 
     try:
@@ -133,11 +133,11 @@ def main():
 
             cartucho = CARTUCHO_INICIAL + ((cuenta.balance + flotante) - saldo_inicio) - extraido_boveda
 
-            # Pareto Capital: Extracciones escalonadas (2.5x principal, 5x beca, 10x cierre)
-            if not hito_2_5x and cartucho >= CARTUCHO_INICIAL * 2.5:
+            # Pareto Capital: Extracciones escalonadas (3.0x principal, 5x beca, 10x cierre)
+            if not hito_2_5x and cartucho >= CARTUCHO_INICIAL * 3.0:
                 extraido_boveda += CARTUCHO_INICIAL
                 hito_2_5x = True
-                print(f"\n[BOVEDA PARETO 2.5x] Extraidos ${CARTUCHO_INICIAL:,.2f} MXN -> Riesgo de bolsillo = $0.00!")
+                print(f"\n[BOVEDA PARETO 3.0x] Extraidos ${CARTUCHO_INICIAL:,.2f} MXN -> Riesgo de bolsillo = $0.00!")
             if not hito_5x and cartucho >= CARTUCHO_INICIAL * 5.0:
                 extraido_boveda += CARTUCHO_INICIAL * 2.0
                 hito_5x = True
