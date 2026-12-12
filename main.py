@@ -22,6 +22,10 @@ def _hist(pair, interval, full_size):
 
 def scan_once():
     try:
+        oee_six_sigma.imprimir_tablero_industrial()
+    except Exception:
+        pass
+    try:
         import MetaTrader5 as _mt5
         if _mt5.initialize():
             _acc = _mt5.account_info()
