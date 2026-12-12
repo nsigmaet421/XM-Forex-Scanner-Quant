@@ -1,4 +1,4 @@
-from xm_forex import oms_direct
+from xm_forex import oms_direct, pareto_vault
 # CLI: python main.py --once | --monitor. Solo analisis y simulacion.
 # v6.0.0: historial incremental (30 velas) sobre cache local/MT5.
 # Lee tf_fast y tf_slow dinamicamente desde config.json.
@@ -21,6 +21,14 @@ def _hist(pair, interval, full_size):
 
 
 def scan_once():
+    try:
+        import MetaTrader5 as _mt5
+        if _mt5.initialize():
+            _acc = _mt5.account_info()
+            if _acc is not None:
+                pareto_vault.evaluar_hitos_pareto(float(_acc.balance))
+    except Exception:
+        pass
     try:
         oms_direct.manage_breakeven_direct()
     except Exception:
