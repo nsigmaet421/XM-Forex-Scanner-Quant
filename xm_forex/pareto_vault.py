@@ -1,8 +1,8 @@
 """
-MODO BECA PARETO 80/20 v16.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
+MODO BECA PARETO 80/20 v17.6 (EXTRACCIONES TEMPRANAS + TAMANO DINAMICO POR VOLATILIDAD ATR14/ATR60)
 - Regimen Extremo (ATR14/ATR60 < 0.85 o > 1.15): Riesgo 9.0% (20% vital donde nacen megatendencias)
 - Regimen Normal  (0.85 <= ATR14/ATR60 <= 1.15): Riesgo 2.0% (poda de ruido lateral)
-- Hitos de retiro: 2.2x ($6,600 MXN -> sacar $3,000) y $8,100 MXN (sacar $4,500 beca).
+- Hitos de retiro: 2.5x ($6,600 MXN -> sacar $3,000) y $9,000 MXN (sacar $4,500 beca).
 """
 import json
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ def cargar_boveda(capital_base: float = 3000.0) -> dict:
             pass
     estado = {
         "activo": True,
-        "version": "v16.6_pareto_volatilidad",
+        "version": "v17.6_pareto_volatilidad",
         "inicio_utc": datetime.now(timezone.utc).isoformat(),
         "capital_inicial_mxn": float(capital_base),
         "riesgo_extremo_pct": 9.0,
@@ -80,8 +80,8 @@ def evaluar_hitos_pareto(balance_actual: float) -> dict:
         return st
 
     cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
-    umbral_2_2x = cap_ini * 2.20
-    umbral_beca1 = 8100.00
+    umbral_2_2x = cap_ini * 2.50
+    umbral_beca1 = 9000.00
     umbral_8x = cap_ini * 8.00
     ahora = datetime.now(timezone.utc).isoformat()
     cambio = False
@@ -89,7 +89,7 @@ def evaluar_hitos_pareto(balance_actual: float) -> dict:
     if not st["hito_2_2x_recuperado"] and balance_actual >= umbral_2_2x:
         st["hito_2_2x_recuperado"] = True
         st["total_extraido_banco_mxn"] += cap_ini
-        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.2x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
+        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${umbral_2_2x:,.2f} MXN -> RETIRA ${cap_ini:,.2f} MXN AL BANCO."
         st["historial_alertas"].append({"ts": ahora, "msg": msg})
         print(f"\n{'='*96}\n{msg}\n{'='*96}")
         _notificar_escritorio(msg)
