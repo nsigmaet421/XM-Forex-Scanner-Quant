@@ -1,9 +1,9 @@
 """
-BOT SPRINT 20x SIX SIGMA v23.0 (CELULA DUAL PARETO: GOLD# LONDRES + USDJPY# NY - REGLA LEAN ACTIVA)
+BOT SPRINT 20x SIX SIGMA v24.0 (CELULA DUAL AMPLIADA: GOLD# LONDRES + USDJPY# NY - REGLA LEAN ACTIVA)
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
-  1) GOLD#   : 07:00-09:59 UTC (01:00-03:59 AM Puebla) | ATR14 >= 15.0 pips | PF 3.62 (OOS 3.43)
-  2) USDJPY# : 13:00-14:59 UTC (07:00-08:59 AM Puebla) | ATR14 >= 10.0 pips | PF 4.68 (OOS 4.35)
-Auditado XM 1:1000 ($3,000 -> $60,000 MXN): Meta 20x 88.6% | Rec. Principal 99.9% | EV +$84,099.70 | P25 4.5m.
+  1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | PF 3.33 (OOS 2.99)
+  2) USDJPY# : 12:00-15:59 UTC (06:00-09:59 AM Puebla) | ATR14 >= 10.0 pips | PF 2.75 (OOS 2.37)
+Auditado XM 1:1000 ($3,000 -> $60,000 MXN): Meta 20x 89.4% | Rec. Principal 99.9% (1.0m) | EV +$82,303.30 | P25 2.8m.
 REGLA LEAN: No modificar parametros durante 4 semanas (o primeros 20 trades) para auditar slippage real XM.
 """
 import json, time
@@ -23,12 +23,12 @@ def cargar_estado() -> dict:
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            if st.get("version") == "DUAL_55":
+            if st.get("version") == "DUAL_AMP_62":
                 return st
         except Exception:
             pass
     st = {
-        "version": "DUAL_55",
+        "version": "DUAL_AMP_62",
         "cartucho_mxn": CARTUCHO_INI,
         "boveda_mxn": 0.0,
         "rec_prin": False,
@@ -51,12 +51,12 @@ def evaluar_celula_dual():
     if not (1 <= ahora.weekday() <= 3):
         return None, 0, "FUERA_DIAS_PARETO(Mar-Jue)", 0.0, 0, 1.0
 
-    if 7 <= ahora.hour < 10:
+    if 6 <= ahora.hour < 11:
         sym, min_atr_p, pip_sz = "GOLD#", 15.0, 0.10
-    elif 13 <= ahora.hour < 15:
+    elif 12 <= ahora.hour < 16:
         sym, min_atr_p, pip_sz = "USDJPY#", 10.0, 0.01
     else:
-        return None, 0, "FUERA_VENTANA_DUAL(07-10_y_13-15UTC)", 0.0, 0, 1.0
+        return None, 0, "FUERA_VENTANA_DUAL(06-11_y_12-16UTC)", 0.0, 0, 1.0
 
     if mt5.symbol_info(sym) is None:
         sym = sym.replace("#", "")
@@ -173,7 +173,7 @@ def ejecutar_sprint_20x():
 
     lev = max(100, int(acc.leverage or 1000))
     print("=" * 95)
-    print(f" SPRINT 20x CELULA DUAL v23.0 | Demo #{acc.login} | Apalancamiento 1:{lev} | GOLD# + USDJPY#")
+    print(f" SPRINT 20x CELULA DUAL AMPLIADA v24.0 | Demo #{acc.login} | Apalancamiento 1:{lev} | GOLD# + USDJPY#")
     print("=" * 95)
 
     while True:
