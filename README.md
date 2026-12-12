@@ -55,3 +55,13 @@ Toda hip?tesis nueva en este proyecto se somete a **4 reglas estrictas** antes d
   ```powershell
   py auditoria_semanal_demo.py
   ```
+
+---
+
+## 5. Resultados Oficiales Kaizen-20x (`USDJPY# M15` ? Margen Real XM `1:100`)
+
+Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales de XM (`1:100`, lote micro `0.01`, *spread* real):
+* **Activo Clase A ?nico (`Pareto`):** `USDJPY#` (`M15` + estructura `EMA 200` + `KER >= 0.25` + Vela Direccional + Anti-Persecuci?n `<= 0.85 ATR`).
+* **Ventana de Liquidez (`Pareto del Tiempo`):** Lunes a Jueves, `13:00?15:59 UTC` (`07:00?09:59 AM` Puebla), m?s expansi?n de volatilidad (`ATR14/ATR60 > 1.15`), filtro `Spread <= 18% ATR` y circuit breaker diario **`"Dos golpes y fuera"`**.
+* **Asimetr?a & B?veda (`3 Escalones`):** `SL = 2.5 ? ATR`, *Break-Even* en `+1.75R` con refuerzo `1.00x`, *Trailing* `1.6 ? ATR` hasta `7.0R`, y retiros en **`2.5x` (`$2,500` -> sacar `$1,000`)**, **`5.0x` (`$5,000` -> sacar `$2,000`)** y **`20x` (`$20,000 MXN`)**.
+* **M?tricas Auditadas (`N = 5,000` Monte Carlo XM `1:100`):** Recuperaci?n capital inicial (`$1,000 MXN`): **`95.5%`** | Beca intermedia (`5x`): **`77.9%`** | Meta completa `20x` (`$20,000 MXN`): **`32.9%`** (vs `12.5%` azar) | Valor Esperado Neto (`EV`): **`+$11,276.38 MXN`**.

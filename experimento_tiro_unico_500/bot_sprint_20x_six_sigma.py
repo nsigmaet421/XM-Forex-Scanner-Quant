@@ -170,7 +170,7 @@ def main():
                     time.sleep(5.0)
                     continue
                 rk_pct = 0.28
-                lote_calc = round(max(info.volume_min, min(0.50, (cartucho * rk_pct) / max(1.0, (sl_d / 0.01)))), 2)
+                lote_calc = round(max(info.volume_min, min((cartucho * 0.75) / 200.5, (cartucho * rk_pct) / max(1.0, (sl_d / 0.01)))), 2)
                 res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote_calc, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": px, "sl": sl, "tp": tp, "deviation": 30, "magic": MAGIC_20X, "comment": "Sprint20x_SS"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(sym)})
                 if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                     st["ultima_vela"] = bar_ts; guardar_estado(st)
