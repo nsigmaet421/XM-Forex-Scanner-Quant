@@ -1,59 +1,55 @@
-# XM Forex Scanner & Quantitative Execution Engine (v16.4 ? Enfoque Materialista & Laboratorio Experimental)
+# XM Forex Scanner & Quantitative Execution Engine (v16.5 ? Filosof?a de Producci?n Pareto 80/20)
 
-**Bit?cora t?cnica, cient?fica y operativa** del ecosistema cuantitativo dise?ado para operar sobre **MetaTrader 5 (XM Global Limited)** con capital base real de **$3,000.00 MXN**.
-
-Este repositorio est? dividido en **dos m?dulos completamente aislados** para evitar mezclar estrategias institucionales de crecimiento sostenible con experimentos t?cticos de corto plazo:
-
-1. **M?dulo Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):** Motor principal en horizonte **4H / 1D (`USD/JPY`)** bajo el **Enfoque Materialista** (l?mites f?sicos reales de margen, peaje de spread, placebos condicionados por r?gimen y colas emp?ricas `CVaR 95%`).
-2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):** Entorno experimental independiente (bloqueado exclusivamente para cuenta Demo) donde se investigan estrategias de **Tiro ?nico (`$3,000 -> $3,500 MXN` y retiro definitivo)** y **R?fagas Intrad?a `M1/M5` (`$1,000 -> $20,000 MXN` con Kill Switch)**.
+**Arquitectura cuantitativa, bit?cora experimental y sistema de producci?n** dise?ado para escalar una **cuenta minorista peque?a ($3,000.00 MXN)** sobre **MetaTrader 5 (XM Global Limited)** bajo la **Filosof?a Central de Calidad Pareto (80/20)**.
 
 ---
 
-## 1. M?dulo Principal: Enfoque Materialista (`v16.4 Quant Material Edition`)
+## 0. Pilar Principal: Filosof?a de Producci?n Pareto (80/20) para Cuenta Peque?a
 
-A partir de la versi?n **v16.4**, el motor abandona los supuestos idealistas de mercados en equilibrio o shocks gaussianos independientes, incorporando **restricciones materiales reales**:
+Todo el dise?o, mantenimiento y evoluci?n futura de este sistema se rige por el **Principio de Pareto (80/20)** combinado con **Ingenier?a Industrial (Lean / Poka-Yoke / Teor?a de Restricciones)**:
 
-* **Peaje de Spread en Tiempo Real (`xm_forex/material_constraints.py`):** Eval?a `(ask - bid) / pip` antes de cada disparo y bloquea cualquier ejecuci?n si el spread supera el umbral m?ximo permitido.
-* **Sizing Acotado por L?mites Materiales (`calcular_lote_material`):** Dimensiona cada orden como el m?nimo estricto entre el riesgo objetivo (`0.85%`), el l?mite f?sico de margen libre (`35%` m?ximo), la escala exacta del contrato XM (`1,000` Micro vs `100,000` Standard) y un freno escalonado por *drawdown* acumulado.
-* **Ejecuci?n Directa OMS (`xm_forex/oms_direct.py`):** Detecci?n nativa de `filling_mode` (`FOK`/`IOC`) mediante `mt5.order_send()`, reconciliaci?n cada `5s` por `magic` y gesti?n autom?tica de **Break-Even en `+1.5R`**.
-* **Auditor?a Materialista (`auditoria_materialista.py`):**
-  * **Placebo por R?gimen (`Out-of-Sample` puro `2021?2026`):** `v16.4` vence al azar condicionado en los 3 reg?menes materiales (`1_CARRY_TENDENCIA`: `PF 1.15` vs `0.83`; `2_RANGO_LATERAL`: `PF 2.05` vs `0.41`; `3_CRISIS_UNWIND`: `PF 1.92` vs `1.35` incluso pagando spread `2.5x`).
-  * **Monte Carlo Materialista (`N = 5,000` | Block Bootstrap + Saltos de Poisson + `CVaR 95%`):** `EV = +$354.22 MXN` por ciclo de 100 trades, `CVaR 95% = -$364.67 MXN`, `MaxDD P95 = 15.74%`, **Probabilidad de Ruina = `0.00%`**.
-
----
-
-## 2. Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`)
-
-Carpeta dedicada exclusivamente a estudiar estrategias t?cticas de objetivo puntual y compararlas contra su **L?nea Base Inmutable (`Blind Walk` Placebo con `N = 10,000` trayectorias Monte Carlo)**:
-
-| Archivo en `experimento_tiro_unico_500/` | Objetivo del Experimento | Hallazgo Emp?rico Comprobado (`N = 10,000`) |
-|---|---|---|
-| `base_tiro_unico.py` | **Tiro ?nico (`$3,000 -> $3,500 MXN` y retiro definitivo)** en `EUR/USD 4H` (3 escalones Dubins & Savage: `+$250` -> `+$150` -> `+$100`). | **?xito: `86.6%`** (`IC95: 86.0%?87.3%`) en `27.3` d?as medianos \| **Liquidaci?n: `9.5%`** (`1` cada `10.5` intentos) \| **EV: `+$169.10 MXN`**. V?lido ?nicamente como apuesta puntual con apagado inmediato al llegar a `$3,500 MXN`. |
-| `bot_regresion_alpha_beta_demo.py` | **Canal de Regresi?n Lineal (`?, ?, ?`) + Spread en Vivo + Poisson (`M1`)** buscando escalar `$1,000 -> $20,000 MXN` con Kill Switch (`magic = 202109`). | Reproduce alta tasa de aciertos r?pidos (`~77%` WR por geometr?a asim?trica `TP 1 : SL 3`), con bloqueo exclusivo para cuenta Demo y Kill Switch en `$20,000` / `$200 MXN`. |
-| `bot_demo_m5_asimetrico.py` | **Geometr?a Asim?trica `M5` (`TP 30%` / `SL 90%`)** con modo `TIRO_500` (`+$500 MXN`) y `RACHA_20K` (`magic = 202105`). | Prototipo aislado en Demo con disyuntor autom?tico de ganancia y p?rdida m?xima (`-$1,500 MXN`). |
-| `prototipo_m1_poisson.py` | **R?fagas de Alta Velocidad `M1` (`Poisson + EMA 8`)** con inter?s compuesto (`magic = 202101`). | Prototipo experimental bloqueado exclusivamente para Demo MT5. |
+1. **Concentraci?n en el 20% Vital de Activos (`USD/JPY 4H/1D`):** Tras someter 7 pares mayores a torneo *Out-of-Sample* (`2021?2026`), descartamos el 80% de pares laterales o con expectativa negativa (`EUR/USD`, `AUD/USD`, `USD/CAD`, `USD/CHF`) y concentramos el **100% del margen** en **`USD/JPY` (`PF OOS = 1.42`, `+42.10R` vs `-19.56R` del azar)**.
+2. **Exprimir el 20% de Grandes Tendencias (`Piramidaci?n Antifr?gil en +1.5R`):** En lugar de cortar ganancias temprano en `2.5R`, `xm_forex/oms_direct.py` protege el bloque inicial en **`+0.20R`** al tocar **`+1.5R`**, abre un **segundo bloque de refuerzo (`0.75x`) con riesgo neto `$0 MXN`** y activa **Trailing Stop din?mico (`2.2 ? ATR`) hasta `7.5R`**, elevando la mejor racha *Out-of-Sample* a **`+6.85R`**.
+3. **Extracciones Tempranas a B?veda (`xm_forex/pareto_vault.py` ? `MODO_BECA_PARETO`):** Para blindar el capital de una cuenta minorista frente a colas extremas, no se deja el 100% expuesto en el br?ker:
+   * **Hito 1 (`2.2x` = `$6,600.00 MXN`):** Retira **`$3,000.00 MXN`** al banco (**Principal recuperado, riesgo de bolsillo = `$0`**; probabilidad comprobada en Bootstrap OOS: **`84.4%`**).
+   * **Hito 2 (`$8,100.00 MXN`):** Retira **`$4,500.00 MXN`** limpios al banco (**Tramo 1 asegurado**; probabilidad comprobada: **`57.9%`**).
+   * **Hito 3 (`8x` = `$24,000.00 MXN` acumulados):** Kill Switch de meta coronada.
+4. **Regla de Mejora Continua (Kaizen Pareto):** Ning?n filtro, indicador o par nuevo entra a producci?n a menos que demuestre **vencer al Placebo (`Blind Walk`)** en *Out-of-Sample* puro (`30%` final) con muestra v?lida (`>= 40` trades) y mejorar el retorno neto sin degradar el `CVaR 95%`.
 
 ---
 
-## 3. Gu?a R?pida de Ejecuci?n
+## 1. Estructura del Ecosistema (Dos Entornos Separados)
 
-### A) Validar Auditor?a Materialista (`Out-of-Sample` + `CVaR 95%`)
+1. **M?dulo de Producci?n Institucional (`xm_forex/` + `main.py` + `auditoria_materialista.py`):**
+   * **`xm_forex/oms_direct.py` (`v16.5`):** Ejecuci?n directa en MT5 (`magic = 16022026`), detecci?n nativa de `filling_mode`, Break-Even `+0.20R`, Piramidaci?n `0.75x` en `+1.5R` y Trailing Stop `2.2 ? ATR`.
+   * **`xm_forex/pareto_vault.py`:** Gesti?n de extracciones tempranas (`2.2x` / `$8,100 MXN`), riesgo din?mico (`6.0%` acotado / `9.0%` agresivo) y alertas autom?ticas en consola y Escritorio (`ALERTA_RETIRO_PARETO.txt`).
+   * **`xm_forex/material_constraints.py`:** *Poka-Yoke* f?sico contra *spread* excesivo, l?mites de margen real (`1:100`), escala de contrato (`1,000` Micro vs `100,000` Standard) y freno escalonado por *drawdown*.
+2. **Laboratorio Aislado de Corto Plazo (`experimento_tiro_unico_500/`):**
+   * Entorno independiente (bloqueado exclusivamente para cuenta Demo) con l?nea base inmutable (`base_tiro_unico.py`, `N = 10,000` Monte Carlo) y prototipos estad?sticos (`bot_regresion_alpha_beta_demo.py`, `bot_demo_m5_asimetrico.py`).
+
+---
+
+## 2. Gu?a R?pida de Ejecuci?n
+
+### A) Escaneo y Reconciliaci?n Directa (`v16.5 Pareto`)
+```powershell
+py main.py --once
+```
+
+### B) Auditor?a Materialista (`Out-of-Sample` + `CVaR 95%`)
 ```powershell
 py auditoria_materialista.py
 ```
 
-### B) Correr L?nea Base Inmutable del Experimento Tiro ?nico (`N = 10,000`)
+### C) Monitoreo Continuo en Vivo (Demo MT5)
 ```powershell
-py experimento_tiro_unico_500/base_tiro_unico.py
-```
-
-### C) Ejecutar Bot Estad?stico (`?, ?, ?, Spread, Poisson`) en Cuenta Demo MT5
-```powershell
-py experimento_tiro_unico_500/bot_regresion_alpha_beta_demo.py
+3_AMBOS_PLAZOS.bat
 ```
 
 ---
 
-## 4. Roadmap Siguiente (Enfoque Materialista)
-1. **Capa de Base Material (`macro_base.py` + `contradictions.py`):** Incorporar diferenciales de tasas reales (`US10Y - JP10Y`), `DXY`, `VIX` y `HY_OAS` como vector de estado macroecon?mico validado estrictamente fuera de muestra.
-2. **Evaluaci?n en Vivo Demo (`4?8 semanas`):** Reconciliaci?n continua entre `v16.4` y MetaTrader 5 antes de escalar capital real.
+## 3. Ciclo de Mejora Continua (Roadmap Pareto 80/20)
+
+1. **Fase 1 ? Estandarizaci?n y Observaci?n en Vivo (4 Semanas en Demo MT5):** Congelar par?metros de `v16.5` y auditar la calidad de ejecuci?n real (*Andon*: *slippage* y latencia frente al precio te?rico).
+2. **Fase 2 ? Autopsia Peri?dica de P?rdidas (Cada 30 Trades):** Aplicar an?lisis Pareto (80/20) sobre `logs/` para identificar si alg?n r?gimen espec?fico concentra el 80% de los *Stop Loss* y validarlo estrictamente fuera de muestra antes de tocar el c?digo.
+3. **Fase 3 ? Telemetr?a M?vil y Paso a Real (`$3,000.00 MXN`):** Conectar alertas de retiro (`2.2x` / `$8,100`) y migrar a cuenta Real XM Ultra Low Micro tras completar la auditor?a en Demo.
