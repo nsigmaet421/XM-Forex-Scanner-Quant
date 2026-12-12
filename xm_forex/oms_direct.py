@@ -1,176 +1,157 @@
-from xm_forex import material_constraints
 """
-OMS Directo Idempotente v16.3 (Order Management System Python <-> XM Global MT5).
-Elimina archivos JSON intermediarios y usa MetaTrader 5 como unica fuente de verdad:
-  - Reconciliacion continua de posiciones activas por MAGIC_NUMBER (16022026)
-  - Idempotencia estricta (anti-duplicados tras cortes de luz o reinicios)
-  - Envio nativo mt5.order_send() con deteccion automatica de filling mode (IOC/FOK)
-  - Gestion nativa de Break-Even (+1.5R) via TRADE_ACTION_SLTP
-  - Bitacora estructurada en logs/oms_audit.jsonl
+OMS DIRECTO v16.5 (MODO PARETO 80/20: BREAK-EVEN +1.5R + PIRAMIDACION 0.75x + TRAILING 2.2x ATR)
+Ejecuta y reconcilia ordenes directamente en MetaTrader 5 sin intermediarios JSON.
 """
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+import numpy as np
 import MetaTrader5 as mt5
 
-MAGIC_QUANT = 16022026
-AUDIT_LOG = Path("logs/oms_audit.jsonl")
+MAGIC_V16 = 16022026
+PYR_STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "piramidacion_pareto.json"
 
-def _log_event(event_type: str, payload: dict):
-    AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
-    rec = {
-        "ts_utc": datetime.now(timezone.utc).isoformat(),
-        "event": event_type,
-        **payload,
-    }
-    with AUDIT_LOG.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+def _cargar_pyr_tickets() -> dict:
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if PYR_STATE_FILE.exists():
+        try:
+            return json.loads(PYR_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"piramidados": []}
 
-def _resolve_symbol(pair: str) -> str:
-    clean = pair.replace("/", "")
-    for cand in (clean + "#", clean, clean + "m", clean + ".a"):
-        if mt5.symbol_select(cand, True):
-            return cand
-    return clean + "#"
+def _guardar_pyr_tickets(data: dict):
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PYR_STATE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
-def _filling_mode(symbol: str) -> int:
-    info = mt5.symbol_info(symbol)
-    if info is None:
-        return mt5.ORDER_FILLING_IOC
-    fm = int(getattr(info, "filling_mode", 0))
-    if fm & 2:
-        return mt5.ORDER_FILLING_IOC
-    if fm & 1:
-        return mt5.ORDER_FILLING_FOK
-    return mt5.ORDER_FILLING_RETURN
-
-def reconcile_positions() -> list:
-    """Consulta directamente al broker XM las posiciones activas con nuestro MAGIC_QUANT."""
-    if not mt5.initialize():
-        return []
-    positions = mt5.positions_get()
-    if positions is None:
-        return []
-    active = []
-    for p in positions:
-        if int(p.magic) == MAGIC_QUANT:
-            active.append({
-                "ticket": int(p.ticket),
-                "symbol": str(p.symbol),
-                "direction": "BUY" if int(p.type) == mt5.POSITION_TYPE_BUY else "SELL",
-                "volume": float(p.volume),
-                "price_open": float(p.price_open),
-                "sl": float(p.sl),
-                "tp": float(p.tp),
-                "profit_mxn": float(p.profit),
+def _filling_valido(simbolo: str) -> int:
+    tick = mt5.symbol_info_tick(simbolo)
+    inf = mt5.symbol_info(simbolo)
+    if tick and inf:
+        for fm in (1, 0, 2):
+            chk = mt5.order_check({
+                "action": mt5.TRADE_ACTION_DEAL,
+                "symbol": simbolo,
+                "volume": inf.volume_min,
+                "type": mt5.ORDER_TYPE_BUY,
+                "price": tick.ask,
+                "type_time": mt5.ORDER_TIME_GTC,
+                "type_filling": fm,
             })
-    _log_event("RECONCILE", {"active_count": len(active), "positions": active})
-    return active
+            if chk and chk.retcode == 0:
+                return fm
+    return 1
 
-def execute_signal_direct(pair: str, direction: str, lot: float, sl: float, tp: float, dry_run: bool = False) -> dict:
-    """Envia orden directa a XM MT5 verificando idempotencia y estado real del broker."""
-    if direction not in ("BUY", "SELL") or lot <= 0:
-        return {"status": "SKIPPED", "reason": "Senal WAIT o lote <= 0"}
+def _atr_actual_4h(simbolo: str, periodos: int = 14) -> float:
+    rates = mt5.copy_rates_from_pos(simbolo, mt5.TIMEFRAME_H4, 0, periodos + 5)
+    if rates is None or len(rates) < periodos + 2:
+        return 0.0
+    hi = np.array([r["high"] for r in rates[:-1]], dtype=float)
+    lo = np.array([r["low"] for r in rates[:-1]], dtype=float)
+    cl = np.array([r["close"] for r in rates[:-1]], dtype=float)
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    return float(np.mean(tr[-periodos:]))
 
+def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v16.5_Pareto") -> bool:
     if not mt5.initialize():
-        return {"status": "ERROR", "reason": "MT5 no inicializado"}
+        return False
+    mt5.symbol_select(simbolo, True)
+    info = mt5.symbol_info(simbolo)
+    tick = mt5.symbol_info_tick(simbolo)
+    if info is None or tick is None:
+        return False
 
-    term = mt5.terminal_info()
-    if term is None or not getattr(term, "trade_allowed", False):
-        return {"status": "BLOCKED", "reason": "Boton Algo Trading desactivado en MT5"}
+    dig = info.digits
+    vol = round(max(info.volume_min, min(info.volume_max, lote)), 2)
+    if direccion == 1:
+        tipo, px = mt5.ORDER_TYPE_BUY, tick.ask
+    else:
+        tipo, px = mt5.ORDER_TYPE_SELL, tick.bid
 
-    symbol = _resolve_symbol(pair)
-    active = reconcile_positions()
-    for pos in active:
-        if pos["symbol"] == symbol:
-            _log_event("BLOCKED_DUPLICATE", {"symbol": symbol, "existing_ticket": pos["ticket"]})
-            return {"status": "BLOCKED_DUPLICATE", "reason": f"Ya existe posicion abierta #{pos['ticket']} en {symbol}"}
-
-    tick = mt5.symbol_info_tick(symbol)
-    if tick is None:
-        return {"status": "ERROR", "reason": f"Sin cotizacion en vivo para {symbol}"}
-
-    order_type = mt5.ORDER_TYPE_BUY if direction == "BUY" else mt5.ORDER_TYPE_SELL
-    price = float(tick.ask) if direction == "BUY" else float(tick.bid)
-
-    req = {
+    res = mt5.order_send({
         "action": mt5.TRADE_ACTION_DEAL,
-        "symbol": symbol,
-        "volume": round(float(lot), 2),
-        "type": order_type,
-        "price": price,
-        "sl": float(sl),
-        "tp": float(tp),
-        "deviation": 20,
-        "magic": MAGIC_QUANT,
-        "comment": "QuantCore_v16_OMS",
+        "symbol": simbolo,
+        "volume": vol,
+        "type": tipo,
+        "price": px,
+        "sl": round(sl, dig),
+        "tp": round(tp, dig),
+        "deviation": 30,
+        "magic": MAGIC_V16,
+        "comment": comentario[:30],
         "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": _filling_mode(symbol),
-    }
+        "type_filling": _filling_valido(simbolo),
+    })
+    return bool(res and res.retcode == mt5.TRADE_RETCODE_DONE)
 
-    if dry_run:
-        _log_event("DRY_RUN_READY", req)
-        return {"status": "DRY_RUN_OK", "request": req}
-
-    res = mt5.order_send(req)
-    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:
-        code = getattr(res, "retcode", -1)
-        msg = getattr(res, "comment", "Sin respuesta")
-        _log_event("ORDER_REJECTED", {"symbol": symbol, "retcode": code, "comment": msg})
-        return {"status": "REJECTED", "retcode": code, "reason": msg}
-
-    out = {
-        "status": "FILLED",
-        "ticket": int(res.order),
-        "symbol": symbol,
-        "direction": direction,
-        "volume": float(res.volume),
-        "fill_price": float(res.price),
-        "sl": float(sl),
-        "tp": float(tp),
-    }
-    _log_event("ORDER_FILLED", out)
-    return out
-
-def manage_breakeven_direct(rr_trigger: float = 1.5, lock_r: float = 0.15) -> list:
-    """Mueve SL a Break-Even (+lock_r) directamente en XM MT5 cuando la posicion alcanza +rr_trigger."""
+def manage_breakeven_direct():
+    """
+    Gestiona las 3 fases Pareto 80/20 sobre posiciones v16 (magic=16022026):
+      1) En +1.5R: Sube SL a +0.20R (riesgo $0) y abre 2do bloque de refuerzo (0.75x) protegido.
+      2) En +2.2R+: Activa Trailing Stop dinamico de 2.2x ATR(4H).
+    """
     if not mt5.initialize():
-        return []
-    actions = []
-    for p in (mt5.positions_get() or []):
-        if int(p.magic) != MAGIC_QUANT or float(p.tp) <= 0 or float(p.sl) <= 0:
-            continue
-        is_buy = int(p.type) == mt5.POSITION_TYPE_BUY
-        entry = float(p.price_open)
-        cur_sl = float(p.sl)
-        tp = float(p.tp)
-        # Estimar riesgo inicial desde distancia TP (RR = 2.50)
-        init_risk = abs(tp - entry) / 2.50
-        if init_risk <= 0:
+        return
+    posiciones = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_V16]
+    if not posiciones:
+        return
+
+    pyr_data = _cargar_pyr_tickets()
+    ya_piramidados = set(pyr_data.get("piramidados", []))
+
+    for p in posiciones:
+        sym = p.symbol
+        info = mt5.symbol_info(sym)
+        tick = mt5.symbol_info_tick(sym)
+        if info is None or tick is None or p.sl == 0.0:
             continue
 
-        tick = mt5.symbol_info_tick(p.symbol)
-        if tick is None:
+        dig = info.digits
+        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
+        px_act = tick.bid if es_compra else tick.ask
+        riesgo_dist = abs(p.price_open - p.sl)
+        if riesgo_dist <= 0:
             continue
-        cur_px = float(tick.bid) if is_buy else float(tick.ask)
-        gain = (cur_px - entry) if is_buy else (entry - cur_px)
 
-        if gain >= rr_trigger * init_risk:
-            info = mt5.symbol_info(p.symbol)
-            digits = int(info.digits) if info else 3
-            new_sl = round(entry + lock_r * init_risk, digits) if is_buy else round(entry - lock_r * init_risk, digits)
-            need_move = (new_sl > cur_sl) if is_buy else (new_sl < cur_sl)
-            if need_move:
-                mod_req = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": p.symbol,
-                    "position": int(p.ticket),
-                    "sl": new_sl,
-                    "tp": tp,
-                }
-                res = mt5.order_send(mod_req)
-                if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-                    ev = {"ticket": int(p.ticket), "symbol": p.symbol, "new_sl": new_sl}
-                    _log_event("BE_MOVED", ev)
-                    actions.append(ev)
-    return actions
+        avance = (px_act - p.price_open) if es_compra else (p.price_open - px_act)
+        r_actual = avance / riesgo_dist
+
+        # Extiende techo TP a 7.5R para dejar correr el 20% ganador
+        tp_pareto = round((p.price_open + 7.5 * riesgo_dist) if es_compra else (p.price_open - 7.5 * riesgo_dist), dig)
+        nuevo_sl = None
+
+        # Fase 1: Break-Even +0.20R al tocar +1.5R
+        if r_actual >= 1.5:
+            be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
+            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
+                nuevo_sl = be_sl
+
+            # Piramidacion antifragil (0.75x lote) una sola vez por ticket principal
+            if p.ticket not in ya_piramidados and "PYR_" not in (p.comment or ""):
+                lote_refuerzo = round(max(info.volume_min, p.volume * 0.75), 2)
+                sl_ref = round((p.price_open + 0.10 * riesgo_dist) if es_compra else (p.price_open - 0.10 * riesgo_dist), dig)
+                ok_pyr = enviar_orden_directa(sym, 1 if es_compra else -1, lote_refuerzo, sl_ref, tp_pareto, f"PYR_{p.ticket}")
+                if ok_pyr:
+                    ya_piramidados.add(p.ticket)
+                    pyr_data["piramidados"] = list(ya_piramidados)
+                    _guardar_pyr_tickets(pyr_data)
+                    print(f"[PARETO PIRAMIDACION +1.5R] Refuerzo {lote_refuerzo} en {sym} (Ticket base {p.ticket})")
+
+        # Fase 2: Trailing Stop 2.2x ATR a partir de +2.2R
+        if r_actual >= 2.2:
+            atr4 = _atr_actual_4h(sym)
+            if atr4 > 0:
+                trail_sl = round((px_act - 2.2 * atr4) if es_compra else (px_act + 2.2 * atr4), dig)
+                base_cmp = nuevo_sl if nuevo_sl is not None else p.sl
+                if (es_compra and trail_sl > base_cmp) or ((not es_compra) and trail_sl < base_cmp):
+                    nuevo_sl = trail_sl
+
+        if nuevo_sl is not None or abs(p.tp - tp_pareto) > (2 * info.point):
+            sl_final = nuevo_sl if nuevo_sl is not None else p.sl
+            mt5.order_send({
+                "action": mt5.TRADE_ACTION_SLTP,
+                "symbol": sym,
+                "position": p.ticket,
+                "sl": sl_final,
+                "tp": tp_pareto,
+            })
