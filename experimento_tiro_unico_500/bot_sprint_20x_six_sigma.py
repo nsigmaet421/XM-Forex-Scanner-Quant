@@ -8,7 +8,7 @@ import MetaTrader5 as mt5
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from xm_forex.indicators import perm_entropy, hurst_exponent
 
-SIMBOLOS = ["USDJPY#", "USDJPYm#", "USDJPY", "ETHUSD#"]
+SIMBOLOS = ["USDJPY#", "USDJPYm#", "USDJPY"]
 MAGIC_20X = 20262020
 CARTUCHO_INI = 1000.0
 STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "sprint_20x_state.json"
@@ -149,12 +149,16 @@ def main():
             en_vent = True if ("BTC" in sym or "ETH" in sym) else (12 <= datetime.now(timezone.utc).hour < 16)
             if sig != 0 and en_vent and len(pos) == 0 and bar_ts != int(st.get("ultima_vela", 0)) and atr > 0 and cartucho >= 150.0:
                 info, tk = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
-                sl_d = max((tk.ask - tk.bid) * 3.0, 2.2 * atr)
+                sl_d = max((tk.ask - tk.bid) * 3.0, 2.5 * atr)
                 tp_d = sl_d * (7.5 if hurst > 0.55 else 5.0)
                 px = tk.ask if sig == 1 else tk.bid
                 sl = round(px - sl_d, info.digits) if sig == 1 else round(px + sl_d, info.digits)
                 tp = round(px + tp_d, info.digits) if sig == 1 else round(px - tp_d, info.digits)
-                res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": info.volume_min, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": px, "sl": sl, "tp": tp, "deviation": 30, "magic": MAGIC_20X, "comment": "Sprint20x_SS"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(sym)})
+                r_m15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 70)
+                atr60 = float((pd.Series(r_m15["high"]) - pd.Series(r_m15["low"])).mean()) if r_m15 is not None else atr
+                rk_pct = 0.28 if (atr / max(1e-9, atr60)) > 1.15 else 0.08
+                lote_calc = round(max(info.volume_min, min(0.50, (cartucho * rk_pct) / max(1.0, (sl_d / 0.01)))), 2)
+                res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote_calc, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": px, "sl": sl, "tp": tp, "deviation": 30, "magic": MAGIC_20X, "comment": "Sprint20x_SS"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": filling_valido(sym)})
                 if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                     st["ultima_vela"] = bar_ts; guardar_estado(st)
                     print(f"\n[DISPARO 20x] {'BUY' if sig==1 else 'SELL'} {sym} @ {px}")
