@@ -1,5 +1,5 @@
-# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x Final | Rec.$1k 95.5%, $20k 32.9%, EV +$11,276)
-# Generado UTC: 2026-12-12T18:31:36.831853+00:00
+# SNAPSHOT COMPLETO DEL REPOSITORIO: XM-Forex-Scanner-Quant (Sprint 20x Six Sigma 11A | Rec.$1k 98.2%, $20k 44.3%, EV +$13,680)
+# Generado UTC: 2026-12-12T18:33:36.898744+00:00
 ====================================================================================================
 
 
@@ -86,7 +86,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 * **Activo Clase A ?nico (`Pareto`):** `USDJPY#` (`M15` + estructura `EMA 200` + `KER >= 0.25` + Vela Direccional + Anti-Persecuci?n `<= 0.85 ATR`).
 * **Ventana de Liquidez (`Pareto del Tiempo`):** Lunes a Jueves, `13:00?15:59 UTC` (`07:00?09:59 AM` Puebla), m?s expansi?n de volatilidad (`ATR14/ATR60 > 1.15`), filtro `Spread <= 18% ATR` y circuit breaker diario **`"Dos golpes y fuera"`**.
 * **Asimetr?a & B?veda (`3 Escalones`):** `SL = 2.5 ? ATR`, *Break-Even* en `+1.75R` con refuerzo `1.00x`, *Trailing* `1.6 ? ATR` hasta `7.0R`, y retiros en **`2.5x` (`$2,500` -> sacar `$1,000`)**, **`5.0x` (`$5,000` -> sacar `$2,000`)** y **`20x` (`$20,000 MXN`)**.
-* **M?tricas Auditadas (`N = 5,000` Monte Carlo XM `1:100`):** Recuperaci?n capital inicial (`$1,000 MXN`): **`95.5%`** | Beca intermedia (`5x`): **`77.9%`** | Meta completa `20x` (`$20,000 MXN`): **`32.9%`** (vs `12.5%` azar) | Valor Esperado Neto (`EV`): **`+$11,276.38 MXN`**.
+* **M?tricas Auditadas (`N = 5,000` Monte Carlo XM `1:100`):** Recuperaci?n capital inicial (`$1,000 MXN`): **`98.2%`** | Beca intermedia (`5x`): **`85.9%`** | Meta completa `20x` (`$20,000 MXN`): **`44.3%`** (vs `12.5%` azar) | Valor Esperado Neto (`EV`): **`+$13,680.08 MXN`**.
 
 
 
@@ -570,6 +570,10 @@ def evaluar_senal_20x(sym: str):
 
     ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
     c_act, o_act = float(cl.iloc[-1]), float(op.iloc[-1])
+    tr_tmp = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    atr_chk = float(tr_tmp.rolling(14).mean().iloc[-1])
+    if abs(ef - es) < 0.15 * atr_chk:
+        return 0, "BANDA_MUERTA_SIX_SIGMA(<0.15ATR)", 0.0, 0.50, bar_ts
     sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
     if sig == 0:
         return 0, "SIN_ALINEACION", 0.0, 0.50, bar_ts

@@ -64,6 +64,10 @@ def evaluar_senal_20x(sym: str):
 
     ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
     c_act, o_act = float(cl.iloc[-1]), float(op.iloc[-1])
+    tr_tmp = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    atr_chk = float(tr_tmp.rolling(14).mean().iloc[-1])
+    if abs(ef - es) < 0.15 * atr_chk:
+        return 0, "BANDA_MUERTA_SIX_SIGMA(<0.15ATR)", 0.0, 0.50, bar_ts
     sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
     if sig == 0:
         return 0, "SIN_ALINEACION", 0.0, 0.50, bar_ts
