@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v28.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v29.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -32,7 +32,7 @@ def obtener_cartucho_inicial(moneda: str) -> float:
 
 def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    clave_ver = f"UNIVERSAL_83_{tipo_cuenta}"
+    clave_ver = f"UNIVERSAL_85_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -159,7 +159,7 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             cerrar_posicion_mercado(p, fm, "TS_MAX_8H"); continue
         es_c = (p.type == mt5.POSITION_TYPE_BUY)
         pr_act = tick.bid if es_c else tick.ask
-        r_dist = abs(p.price_open - p.sl) if p.sl > 0 else (2.5 * atr)
+        r_dist = abs(p.price_open - p.sl) if p.sl > 0 else (2.75 * atr)
         if r_dist <= 0:
             continue
         r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
@@ -190,7 +190,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v28.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v29.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
@@ -230,7 +230,7 @@ def ejecutar_sprint_20x():
                     tick = mt5.symbol_info_tick(sym)
                     pip_sz = info.point * 10.0
                     if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.18:
-                        sl_d = max(10.0 * pip_sz, 2.5 * atr)
+                        sl_d = max(10.0 * pip_sz, 2.75 * atr)
                         rk_base = 0.45 if st.get("rec_prin", False) else (0.15 if cartucho < c_ini * 1.20 else 0.25)
                         rk_pct = min(0.68, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
                         lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
