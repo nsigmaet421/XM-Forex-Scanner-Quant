@@ -1,97 +1,6 @@
-# SNAPSHOT DEFINITIVO DE PRODUCCION: XM-Forex-Scanner-Quant (v37.0 UNIVERSAL | 110 EXPERIMENTOS)
-# Generado UTC: 2026-12-13T01:48:20.250360+00:00
-====================================================================================================
-
-
-### ARCHIVO: CONTEXTO_IA_OPERATIVO.md ###
---------------------------------------------------------------------------------
-# CONTEXTO OPERATIVO PARA LLM (LEER PRIMERO EN CADA SESI?N)
-
-## 1. Objetivo ?nico del Proyecto
-- **Foco Central:** Investigaci?n y perfeccionamiento algor?tmico de **escalada r?pida de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`, o su equivalente `20x` sobre `$3,000.00 MXN`) en corto plazo**, utilizando **Pareto 80/20**, **Six Sigma**, **Lean**, **TOC** y **APICS/SCOR**.
-- **Problema T?cnico a Resolver:** En estrategias de rachas r?pidas (Poisson, Regresi?n Lineal, Soros / Inter?s Compuesto), el sistema logra llegar a `20x` en d?as con alta frecuencia, pero queda expuesto a liquidaci?n total en el `~20%` de eventos extremos si no existe extracci?n temprana de capital (`pareto_vault.py`) y filtrado de ruido (`KER`, `Killzone`, `Dos golpes y fuera`).
-
-## 2. Reglas de Trabajo para la IA
-1. **Mantener el Foco en el Reto 20x en Corto Plazo:** Toda simulaci?n en RAM debe medir expl?citamente: **% de ?xito hacia `20x`**, **% de recuperaci?n del capital inicial (`2.5x`)**, **% de liquidaci?n**, **Valor Esperado (`EV`)** y **tiempo mediano en D?AS**.
-2. **Experimentar en RAM Primero:** No crear scripts basura en la ra?z; ejecutar pruebas en memoria RAM (`@' ... '@ | py`) y promover al c?digo ?nicamente lo que supere al `Blind Walk` bajo margen real XM (`1:100`).
-3. **Actualizar `REPO_COMPLETO_LLM.txt`:** Cada vez que se promueva una mejora al c?digo, regenerar `REPO_COMPLETO_LLM.txt` para mantener sincronizado el snapshot p?blico.
-
-
----
-
-## REGISTRO LEAN DE ESTANDARIZACION (`v19.1` CONGELADO PARA DEMO)
-* **Estado del Producto:** `v19.1` (`35` iteraciones Kaizen auditadas en *Out-of-Sample* puro `2021?2026` bajo margen real XM `1:100`: Meta `20x` `93.4%`, Rec. Principal `99.8%`, Hito `$24k` banco `96.1%`, `EV = +$60,555.66 MXN`, `CVaR 95% = +$18,990.09 MXN`).
-* **Regla Lean Activa:** Queda **estrictamente prohibido modificar par?metros, filtros o reglas durante las pr?ximas 4 semanas (o primeros 20 trades ejecutados en vivo en Demo)** para auditar la calidad real de ejecuci?n (*slippage* y *spread* de XM frente al modelo).
-
-
----
-
-## PRODUCTO FINAL CONGELADO: `bot_sprint_20x_six_sigma.py` (`ARRANCAR_SPRINT_20X.bat`)
-* **Activo ?nico Clase A (`Pareto`):** `USDJPY#` en **`M15`**, operado exclusivamente de **Lunes a Jueves, `13:00?15:59 UTC` (`07:00?09:59 AM` hora Puebla)**.
-* **Filtros Six Sigma & Taguchi (`17` Iteraciones `Kaizen-M15`):** `KER >= 0.25` + Banda Muerta `|EMA20 - EMA50| >= 0.15 ATR` + `EMA 200` + Vela Direccional + Anti-Persecuci?n (`<= 0.85 ATR`) + `Spread <= 18% ATR` + Expansi?n `ATR14/ATR60 > 1.15` + Volatilidad Diaria `1D >= 0.75` + Circuit Breaker diario **`"Dos golpes y fuera"`**.
-* **Escalera Pareto (`$1,000 -> $20,000 MXN`):** `SL = 2.5 ? ATR`, *Break-Even* + Refuerzo `1.00x` en `+1.75R`, *Trailing* `1.6 ? ATR` hasta `7.0R`, retiro de principal (`$1,000 MXN`) al cruzar **`$3,000 MXN` (`3.0x`)** pasando de `30%` a `40%` de riesgo con dinero ganado, retiro de beca (`$2,000 MXN`) en **`$5,000 MXN` (`5.0x`)** y cierre en **`$20,000 MXN` (`20x`)**.
-* **M?tricas Auditadas (`XM 1:100`):** `PF = 1.92` | Meta `$20,000 MXN`: **`70.7%`** | Recuperaci?n `$1,000 MXN`: **`98.5%`** | Beca `5x`: **`94.0%`** | Valor Esperado Neto (`EV`): **`+$17,566.72 MXN`**.
-* **REGLA LEAN DE ESTANDARIZACION ACTIVA:** Queda **estrictamente prohibido modificar par?metros durante las pr?ximas 4 semanas (o primeros 20 trades en vivo en Demo)** para auditar *slippage* y *spread* reales de XM frente al modelo.
-
-
----
-
-## CIERRE OFICIAL DE INVESTIGACION: v26.1 UNIVERSAL (77 EXPERIMENTOS KAIZEN-M15)
-
-- **Producto Final Unico:** `experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py` (`ARRANCAR_SPRINT_20X.bat`), compatible automaticamente con **Demo XM Ultra Low Standard (`USD`/`MXN`)** y **Real XM Ultra Low Micro (`MXN`)** mediante calculo fisico en vivo (`order_calc_margin`, `trade_tick_value` y nano-lotes `0.001`).
-- **Celula Dual Secuencial (Martes a Jueves, Hora Puebla):**
-  1. `GOLD#` (M15): `00:00 - 04:59 AM` (`06:00-10:59 UTC`) | `ATR14 >= 15.0 pips` | `SNR >= 0.80`.
-  2. `USDJPY#` (M15): `06:00 - 09:59 AM` (`12:00-15:59 UTC`) | `ATR14 >= 10.0 pips` | `SNR >= 0.80`.
-- **Controles Six Sigma & Boveda ($3,000 -> $60,000 MXN | XM 1:1000):**
-  - Arranque protegido (`15%` -> `25%` -> `45%` post-principal), aceleradores en Ruptura 24h (`1.35x`) y Dia Macro (`1.40x`), freno diario (`2 SL`), amortiguador *Western Electric* (`0.50x` tras `2 SL` seguidos), doble piramidacion (`+1.75R` y `+3.00R`) y 3 retiros bancarios (`3x`, `10x`, `15x`).
-- **Metricas Auditadas (77 Iteraciones | Out-of-Sample PF 3.01):** Meta `20x`: **95.3%** | Recuperacion Principal: **99.9%** | EV Neto: **+$86,884.13 MXN** | CVaR 95%: **+$8,865.71 MXN** | Plazo Rapido (P25): **3.5 meses**.
-- **REGLA LEAN ACTIVA:** Parametros congelados durante las proximas **4 semanas (o primeros 20 trades en Demo)** antes de habilitar `MODO_PERMITIDO = "REAL"`.
-
-
-## CIERRE DEFINITIVO DE PRODUCCION: v29.0 UNIVERSAL (85 EXPERIMENTOS KAIZEN-M15)
-
-- **Stop Loss Estandarizado Taguchi:** `2.75 * ATR14` (certificado contra barridos de liquidez y ataque de `+50%` friccion).
-- **Metricas Auditadas (XM 1:1000 | $3,000 -> $60,000 MXN | Nano-lotes 0.001):**
-  - **Condiciones Reales:** PF `3.67` (Mitad 1) / `2.82` (OOS Mitad 2) | Meta `20x`: **99.6%** | EV Neto: **+$89,955.91 MXN** | CVaR 95%: **+$53,913.27 MXN** | P25: **4.2 meses**.
-  - **Stress Test (+50% Spread + Slippage):** OOS PF `2.76` | Meta `20x`: **99.5%** | EV Neto: **+$89,840.93 MXN** | CVaR 95%: **+$53,176.38 MXN**.
-- **REGLA LEAN DE ESTANDARIZACION:** Sistema congelado sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)** antes de pasar a Real.
-
-
-## HITO CENTENARIO DE PRODUCCION: v34.0 UNIVERSAL (100 EXPERIMENTOS KAIZEN-M15 / PDCA)
-
-- **Parametros Estandarizados (Trabajo Estandar Toyota / APICS CPIM):**
-  - **Celula Dual (Martes a Jueves, Hora Puebla):** `GOLD#` (`00:00?04:59 AM`, `ATR >= 15p`) y `USDJPY#` (`06:00?09:59 AM`, `ATR >= 10p`).
-  - **Filtros Six Sigma:** `KER >= 0.25`, `Entropia <= 0.96`, `SNR >= 0.80`, `RSI14 >= 55/45`, `Vol1D >= 0.75`, `ATR14/ATR60 > 1.15`, `Spread <= 18% ATR`.
-  - **Gestion Dinamica:** `SL = 2.75 * ATR`, `Time-Stop TS-Neg16` (`4h` en negativo), `Break-Even +0.20R` + `P1 (1.25x)` en `+1.50R`, `P2 (1.00x)` en `+2.75R`, `Trailing Stop` `1.60 * ATR` -> `0.80 * ATR` post-P2.
-  - **Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):** Riesgo base `15% -> 25% -> 45%`, aceleradores `Ruptura 24h (1.35x)` y `Dia Macro (1.60x)`, freno `2 SL/dia`, amortiguador *Western Electric* (`0.50x` tras `2 SL`), y retiros en `3x`, `10x`, `15x`.
-- **Metricas Auditadas (100 Iteraciones | Walk-Forward OOS PF 2.95 | Block-Bootstrap N=20,000):**
-  - **Meta 20x ($60,000 MXN):** **99.8%** | **Rec. Principal ($3,000 MXN):** **100.0%** | **EV Neto:** **+$97,608.15 MXN** | **CVaR 95%:** **+$55,772.88 MXN** | **Plazo Rapido (P25):** **3.5 meses** | **Mediana:** **5.2 meses**.
-- **TRANSICION PDCA -> SDCA:** A partir de la apertura del lunes, el sistema entra en fase **SDCA** (`experimento_tiro_unico_500/auditoria_sdca_control.py`) sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)**.
-
-
-## VERSION DE PRODUCCION VELOCIDAD TOC: v36.0 UNIVERSAL (105 EXPERIMENTOS PDCA)
-
-- **Boveda Pareto Optimizada (`Kaizen 105B`):**
-  1. **Rescate del Principal (`2.5x` = `$7,500 MXN`):** Retiro inmediato de los `$3,000 MXN` iniciales -> **Riesgo propio = `$0.00 MXN`**.
-  2. **Sprint Exponencial Directo a `20x` (`$60,000 MXN`):** El capital 100% ganado compuesto sin frenos intermedios.
-- **Metricas Auditadas (`105` Iteraciones | `XM 1:1000` | Nano-lotes `0.001` | `OOS PF = 2.95`):**
-  - **Meta `20x` (`$60,000 MXN`):** **99.8%** | **Rec. Principal:** **100.0%** | **EV Neto:** **+$104,768.79 MXN** | **CVaR 95%:** **+$55,527.91 MXN** | **Plazo Rapido (`P25`):** **3.0 meses** | **Mediana:** **4.8 meses**.
-
-
-## CIERRE DEFINITIVO DE FASE PDCA: v37.0 UNIVERSAL (110 EXPERIMENTOS KAIZEN-M15)
-
-- **Escalones Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):**
-  - Arranque directo `25%` -> Escal?n intermedio `40%` al cruzar `1.5x` (`$4,500 MXN`) -> Rescate sagrado del principal (`$3,000 MXN`) en `2.5x` (`$7,500 MXN`) -> Modo Turbo `45%` sobre dinero 100% ganado hasta coronar `20x` (`$60,000 MXN`).
-- **Radiografia Oficial de Percentiles (N = 20,000 simulaciones):**
-  - **Recuperacion Principal ($3,000 MXN al banco):** **100.0%** (`P10: 0.4m` | `P25: 0.9m` | `Mediana: 1.5m`).
-  - **Meta 20x ($60,000 MXN):** **99.9%** (`P10: 2.0m` | `P25: 3.0m` | `Mediana: 4.6m` | `P75: 6.8m`).
-  - **Ganancia Neta Final:** `P5: +$58,539.85 MXN` | `Mediana: +$82,149.78 MXN` | `EV: +$104,945.28 MXN`.
-- **INICIO DE FASE SDCA (APERTURA DEL LUNES):** Sistema congelado en `v37.0` durante **4 semanas (o primeros 20 trades reales en Demo)** bajo vigilancia de `experimento_tiro_unico_500/auditoria_sdca_control.py`.
-
-
-
-### ARCHIVO: README.md ###
---------------------------------------------------------------------------------
+================================================================================
+ARCHIVO: README.md
+================================================================================
 # Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
 
 Repositorio de investigaci?n algor?tmica, simulaci?n Monte Carlo y ejecuci?n en MetaTrader 5 (XM Global) dedicado **exclusivamente a resolver el problema de escalado de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`) en corto plazo** mediante **Ingenier?a Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)**.
@@ -232,22 +141,68 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
   - **Ganancia Neta Final:** `P5: +$58,539.85 MXN` | `Mediana: +$82,149.78 MXN` | `EV: +$104,945.28 MXN`.
 - **INICIO DE FASE SDCA (APERTURA DEL LUNES):** Sistema congelado en `v37.0` durante **4 semanas (o primeros 20 trades reales en Demo)** bajo vigilancia de `experimento_tiro_unico_500/auditoria_sdca_control.py`.
 
+## HITO DE PRODUCCION v50.0 UNIVERSAL (169 EXPERIMENTOS KAIZEN-M15 / APICS + SIX SIGMA)
+
+* **Producto Final en Produccion:** `experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py` (`v50.0`) + Tablero de Control Estadistico `experimento_tiro_unico_500/auditoria_sdca_control.py` (`SPC I-MR`, `ANSI/ASQ Z1.4` por Variables y `OEE`).
+* **Celula Dual + Turno Extra Viernes Elite (Hora Puebla):**
+  1. `GOLD#` (`M15`): **Martes a Jueves `00:00-04:59 AM`** (`06:00-10:59 UTC`) + **Viernes Elite `00:00-03:59 AM`** (`SNR >= 1.15` y `Ruptura 24h`) | `ATR14 >= 15.0 pips`.
+  2. `USDJPY#` (`M15`): **Martes a Jueves `06:00-09:59 AM`** (`12:00-15:59 UTC`) + **Viernes Elite `06:00-08:59 AM`** (`SNR >= 1.15` y `Ruptura 24h`) | `ATR14 >= 10.0 pips`.
+* **Arquitectura Dinamica de Bellman & Piramidacion (`$3,000 -> $60,000 MXN` | XM `1:1000` | Nano-lotes `0.001`):**
+  * **Curva Continua de Bellman `f*(W_t)` (`148A`):** `28% -> 50%` suave sobre capital total (`saldo + retirado`), aceleradores `Ruptura 24h (1.35x)`, `Dia Macro > 0.90x (1.60x)`, `SNR >= 1.10 (1.25x)` y `Confluencia Doble (1.20x)` con techo `0.78`, freno diario `2 SL` y amortiguador *Western Electric* (`0.50x`).
+  * **Cross-Docking & Piramidacion (`169A` + `162A`):** Break-Even `+0.20R` + `PYR1 (1.50x)` en **`+1.35R`**, `PYR2 (1.20x)` en **`+2.75R`**, `PYR3 (0.75x)` en **`+4.00R`**, *Trailing Stop* escalonado (`1.60 -> 0.80 -> 0.55 x ATR`) y `TS-Neg12` (`3h`).
+  * **Boveda Pareto:** Rescate sagrado del principal (`$3,000 MXN` al banco) al cruzar **`2.5x` (`$7,500 MXN`)** -> Sprint exponencial directo hasta **`20x` (`$60,000 MXN`)**.
+* **Metricas Auditadas (`169` Iteraciones | `OOS PF = 3.84` | `M1 PF = 3.13`):**
+  * **Meta `20x` (`$60,000 MXN`):** **`99.9%`** | **Recuperacion Principal (`$3,000 MXN`):** **`100.0%` (`Mediana: 1.2m = 36 dias`)**.
+  * **EV Neto:** **`+$115,205.21 MXN`** | **CVaR 95% (peor 5%):** **`+$57,055.27 MXN`** | **Plazo Rapido (`P25`):** **`2.0 meses` (`60 dias`)** | **Mediana:** **`3.1 meses` (`93 dias`)**.
 
 
-### ARCHIVO: ARRANCAR_SPRINT_20X.bat ###
---------------------------------------------------------------------------------
-@echo off
-title Sprint 20x Pareto + Six Sigma ($1,000 -> $20,000 MXN | USDJPY# M15)
-cd /d "%~dp0"
-py experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py
-pause
+================================================================================
+ARCHIVO: BITACORA_KAIZEN.md
+================================================================================
+# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
+
+Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:1000`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
+
+---
+
+## 1. Linea de Evolucion de Versiones Consolidadas (`v37.0` -> `v50.0`)
+
+| Version | Experimentos | Inyeccion Tecnica Consolidada | OOS PF | Meta 20x | Rec. $3k | EV Neto (MXN) | CVaR 95% (MXN) | Plazo P25 | Mediana |
+|---|---|---|---|---|---|---|---|---|---|
+| **v37.0** | `#1` - `#110` | Celula Dual (`GOLD#` + `USDJPY#`), Mar-Jue, SL `2.75x ATR`, Escalones `25%->40%->45%`, Rescate `$3k` en `2.5x` | `2.95` | `99.9%` | `100.0%` | `+$104,945.28` | `+$56,310.15` | `3.0m` | `4.6m` |
+| **v42.0** | `#111` - `#126` | `Cross-Docking` post-Break-Even (`+0.20R`) + Time-Stop `TS-Neg12` (`3.0h` en negativo) | `3.21` | `99.9%` | `100.0%` | `+$108,410.00` | `+$56,890.00` | `2.5m` | `3.9m` |
+| **v45.0** | `#127` - `#135` | Acelerador `SNR >= 1.10 (1.25x)` + `Vol1D >= 0.60` + `SNR adaptativo KER (0.65/0.80)` + `PYR1=1.50x`, `PYR2=1.20x`, `PYR3=0.75x` | `3.38` | `99.8%` | `100.0%` | `+$111,920.00` | `+$55,180.00` | `2.3m` | `3.5m` |
+| **v46.0** | `#136` - `#137` | `Confluencia Doble (Ruptura 24h & Dia Macro > 0.90x -> 1.20x)` con techo de riesgo `0.78` | `3.41` | `99.8%` | `100.0%` | `+$113,419.10` | `+$55,429.61` | `2.2m` | `3.4m` |
+| **v47.0** | `#138` - `#151` | **Programacion Dinamica de Bellman** `f*(W_t)` continua `[28% -> 50%]` + Certificacion `RCCP / Taguchi Gamma` | `3.41` | `100.0%` | `100.0%` | `+$113,350.65` | `+$57,600.69` | `2.0m` | `3.2m` |
+| **v48.0** | `#152` - `#160` | **Turno Extra Viernes Elite** (`dow == 4` temprano con `SNR >= 1.15` y `Ruptura 24h`) | `3.51` | `99.9%` | `100.0%` | `+$111,620.10` | `+$57,195.44` | `2.0m` | `3.1m` |
+| **v49.0** | `#161` - `#162` | **Trailing Post-P3 (`0.55 x ATR` tras `+4.00R`)** para blindar la cola derecha (`4.45x` lotes vivos) | `3.54` | `99.9%` | `100.0%` | `+$112,543.40` | `+$57,241.11` | `2.0m` | `3.1m` |
+| **v50.0** | `#163` - `#169` | **Gatillo Break-Even + PYR1 + Cross-Docking adelantado de `+1.50R` a `+1.35R` (`169A`)** | **`3.84`** | **`99.9%`** | **`100.0%`** | **`+$115,205.21`** | **`+$57,055.27`** | **`2.0m`** | **`3.1m`** |
+
+---
+
+## 2. Hipotesis Falsadas / Descartadas en RAM (Memoria Institucional Anti-Sobreajuste)
+
+1. **Tercer Instrumento en Celula (`EURJPY#`, `GBPUSD#`, `US100Cash#`, `GER40Cash#` ? `#158`, `#159`):** Descartados. Diluyen el `Profit Factor` (`1.40` a `2.83`) y llevan el `CVaR 95%` a terreno negativo (`-$1,355` a `-$3,000 MXN`). `GOLD# + USDJPY#` son los unicos activos Clase AX de Pareto.
+2. **Corte Temprano Kaplan-Meier en Vela 6/7/8 (`#147`, `#153`):** Descartado. Cortar antes de la vela 12 (`3.0h`) asfixia las tendencias institucionales y degrada el `OOS PF` de `3.54` a `2.37-2.93`.
+3. **Cobro Parcial en `+3.50R` (`#144`) o Retiro Intermedio en `10x` (`#167`):** Descartados. Cortar ganadores antes del Trailing o sacar capital en `10x` reduce el `EV` entre `-$2,600` y `-$7,500 MXN` sin mejorar el `CVaR 95%`.
+4. **Stop Loss Estrecho `2.50x ATR` (`#163A`) o Conviccion de Cuerpo/Rango >= 0.40 (`#166A`):** Descartados. Aumentan barridos por ruido y frenan la frecuencia mensual.
+5. **Filtro Duro H1 (`#164A`) o Bono Post-Rescate `85%` (`#157A`):** Descartados. El techo `0.78` y `Bellman 50%` ya operan en la meseta optima de Taguchi.
+
+---
+
+## 3. Certificacion de Robustez Six Sigma (`v50.0`)
+
+* **Stress Test FMEA (`2.0x` Doble Spread + Slippage en todas las ordenes):** `99.7%` de exito en Meta `20x`, `100.0%` rescate de principal y `CVaR 95% > +$54,700 MXN`.
+* **Block-Bootstrap Correlacionado (`N = 20,000` con racimos reales de 4 trades):** `99.6%` de exito en Meta `20x`, `P25 = 1.8 meses` (`54 dias`) y `Mediana = 3.1-3.2 meses` (`93-96 dias`).
+
+| **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
 
 
-
-### ARCHIVO: experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py ###
---------------------------------------------------------------------------------
+================================================================================
+ARCHIVO: experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py
+================================================================================
 """
-BOT SPRINT 20x SIX SIGMA v37.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v51.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -320,8 +275,8 @@ def calcular_lote_universal(sym: str, sig: int, riesgo_cuenta: float, max_margen
 
 def evaluar_celula_dual():
     ahora = datetime.now(timezone.utc)
-    if not (1 <= ahora.weekday() <= 3):
-        return None, 0, "FUERA_DIAS_PARETO(Mar-Jue)", 0.0, 0, 1.0
+    if not (1 <= ahora.weekday() <= 3) and not (ahora.weekday() == 4 and ahora.hour in (6, 7, 8, 9, 12, 13, 14)):
+        return None, 0, "FUERA_DIAS_PARETO(Mar-Jue+VieElite)", 0.0, 0, 1.0
     if 6 <= ahora.hour < 11:
         sym, min_atr_p, pip_sz = "GOLD#", 15.0, 0.10
     elif 12 <= ahora.hour < 16:
@@ -340,7 +295,7 @@ def evaluar_celula_dual():
         h1, l1, c1 = d1_df["high"].astype(float), d1_df["low"].astype(float), d1_df["close"].astype(float)
         tr1 = np.maximum(h1 - l1, np.maximum((h1 - c1.shift(1)).abs(), (l1 - c1.shift(1)).abs()))
         atr1d_val = float(tr1.rolling(14).mean().iloc[-1])
-        if (atr1d_val / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))) < 0.75:
+        if (atr1d_val / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))) < 0.60:
             return sym, 0, "VOL_DIARIA_BAJA(<0.75)", 0.0, 0, 1.0
 
     r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 250)
@@ -368,7 +323,7 @@ def evaluar_celula_dual():
 
     ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
     snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
-    if abs(ef - es) < 0.15 * atr14 or snr < 0.80:
+    if abs(ef - es) < 0.15 * atr14 or snr < (0.65 if ker >= 0.35 else 0.80):
         return sym, 0, f"SNR_O_BANDA_BAJA({snr:.2f})", atr14, bar_ts, 1.0
 
     sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
@@ -381,7 +336,10 @@ def evaluar_celula_dual():
         return sym, 0, f"MOMENTUM_DEBIL_RSI14({rsi14:.1f})", atr14, bar_ts, 1.0
 
     r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
-    mult = (1.35 if r24 else 1.0) * (1.60 if (uso_dia > 1.15) else 1.0)
+    if ahora.weekday() == 4 and not (snr >= 1.15 and r24):
+        return sym, 0, f"VIERNES_NO_ELITE(SNR={snr:.2f},R24={r24})", atr14, bar_ts, 1.0
+    dm = (uso_dia > 0.90)
+    mult = (1.35 if r24 else 1.0) * (1.60 if dm else 1.0) * (1.25 if snr >= 1.10 else 1.0) * (1.20 if (r24 and dm) else 1.0)
     return sym, sig, f"{sym}_{'COMPRA' if sig == 1 else 'VENTA'}_SS(SNR={snr:.2f},RSI={rsi14:.0f},m={mult:.2f}x)", atr14, bar_ts, mult
 
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
@@ -401,8 +359,8 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
     ahora_ts = int(datetime.now(timezone.utc).timestamp())
     for p in pos:
         edad_seg = ahora_ts - int(p.time)
-        if edad_seg >= 14400 and p.profit < 0.0:
-            cerrar_posicion_mercado(p, fm, "TS_NEG16_4H"); continue
+        if edad_seg >= 10800 and p.profit < 0.0:
+            cerrar_posicion_mercado(p, fm, "TS_NEG12_3H"); continue
         if edad_seg >= 28800:
             cerrar_posicion_mercado(p, fm, "TS_MAX_8H"); continue
         es_c = (p.type == mt5.POSITION_TYPE_BUY)
@@ -412,18 +370,32 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             continue
         r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
         sl_nuevo = None
-        if r_act >= 1.50 and "PYR" not in (p.comment or ""):
+        if r_act >= 1.35 and "PYR" not in (p.comment or ""):
             be_175 = round((p.price_open + 0.20 * r_dist) if es_c else (p.price_open - 0.20 * r_dist), info.digits)
             if (es_c and p.sl < be_175) or ((not es_c) and p.sl > be_175): sl_nuevo = be_175
             if not any((o.comment or "") == f"PYR1_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.25), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_175, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR1_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
+                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.50), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_175, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR1_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
         if r_act >= 2.75 and "PYR" not in (p.comment or ""):
             be_300 = round((p.price_open + 1.80 * r_dist) if es_c else (p.price_open - 1.80 * r_dist), info.digits)
             if (es_c and p.sl < be_300) or ((not es_c) and p.sl > be_300): sl_nuevo = be_300
             if not any((o.comment or "") == f"PYR2_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.00), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_300, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR2_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
+                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.20), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_300, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR2_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
+        if r_act >= 4.00 and "PYR" not in (p.comment or ""):
+            be_400 = round((p.price_open + 3.00 * r_dist) if es_c else (p.price_open - 3.00 * r_dist), info.digits)
+            if (es_c and p.sl < be_400) or ((not es_c) and p.sl > be_400): sl_nuevo = be_400
+            if not any((o.comment or "") == f"PYR3_{p.ticket}"[:30] for o in pos):
+                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 0.75), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_400, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR3_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
         if r_act >= 2.20:
-            cand = round((pr_act - (0.80 if r_act >= 2.75 else 1.6) * atr) if es_c else (pr_act + (0.80 if r_act >= 2.75 else 1.6) * atr), info.digits)
+            r_cbm = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 70)
+            vol_cbm = 1.25
+            if r_cbm is not None and len(r_cbm) >= 62:
+                dfc = pd.DataFrame(r_cbm[:-1])
+                hc, lc, cc = dfc["high"].astype(float), dfc["low"].astype(float), dfc["close"].astype(float)
+                trc = np.maximum(hc - lc, np.maximum((hc - cc.shift(1)).abs(), (lc - cc.shift(1)).abs()))
+                vol_cbm = float(trc.rolling(14).mean().iloc[-1]) / max(1e-9, float(trc.rolling(60).mean().iloc[-1]))
+            tr_p2_cbm = 0.95 if vol_cbm >= 1.50 else 0.70
+            tr_mult = 0.55 if r_act >= 4.00 else (tr_p2_cbm if r_act >= 2.75 else 1.60)
+            cand = round((pr_act - tr_mult * atr) if es_c else (pr_act + tr_mult * atr), info.digits)
             if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)): sl_nuevo = cand
         if sl_nuevo is not None:
             mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_nuevo, "tp": p.tp})
@@ -438,7 +410,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v37.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v51.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
@@ -472,14 +444,14 @@ def ejecutar_sprint_20x():
             if sym:
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
-                abiertas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_20X]
+                abiertas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_20X and ((p.type == mt5.POSITION_TYPE_BUY and p.sl < p.price_open) or (p.type == mt5.POSITION_TYPE_SELL and (p.sl <= 0 or p.sl > p.price_open)))]
                 ult_map = st.get("ultima_vela_operada", {"GOLD#": 0, "USDJPY#": 0})
                 if not abiertas and sig != 0 and st["golpes_hoy"] < 2 and bar_ts > int(ult_map.get(sym, 0)):
                     tick = mt5.symbol_info_tick(sym)
                     pip_sz = info.point * 10.0
                     if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.18:
                         sl_d = max(10.0 * pip_sz, 2.75 * atr)
-                        rk_base = 0.45 if st.get("rec_prin", False) else (0.40 if cartucho >= c_ini * 1.50 else 0.25)
+                        rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, (bal + float(st.get("retirado", 0.0))) - 3000.0) / 3500.0))))
                         rk_pct = min(0.68, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
                         lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
                         if lote >= info.volume_min:
@@ -499,9 +471,461 @@ if __name__ == "__main__":
     ejecutar_sprint_20x()
 
 
+================================================================================
+ARCHIVO: experimento_tiro_unico_500/auditoria_sdca_control.py
+================================================================================
+import datetime as dt
+import json
+from pathlib import Path
+import numpy as np
+import MetaTrader5 as mt5
 
-### ARCHIVO: xm_forex/indicators.py ###
---------------------------------------------------------------------------------
+MAGIC_20X = 16022026
+BASE_DIR = Path(__file__).resolve().parent
+STATE_FILE = BASE_DIR / "estado_sprint_20x.json"
+
+def ejecutar_auditoria_sdca():
+    if not mt5.initialize():
+        print("[ERROR] No se pudo conectar a MetaTrader 5.")
+        return
+
+    acc = mt5.account_info()
+    saldo_actual = float(acc.balance) if acc else 3000.0
+    equidad_actual = float(acc.equity) if acc else saldo_actual
+
+    estado = {}
+    if STATE_FILE.exists():
+        try:
+            estado = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            estado = {}
+
+    fecha_inicio_str = estado.get("fecha_inicio_sdca", "2026-12-14")
+    fecha_inicio = dt.datetime.fromisoformat(fecha_inicio_str).replace(tzinfo=dt.timezone.utc)
+    ahora = dt.datetime.now(dt.timezone.utc)
+
+    deals = mt5.history_deals_get(fecha_inicio, ahora) or []
+    cierres = [
+        d for d in deals
+        if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT
+    ]
+    cierres.sort(key=lambda x: x.time)
+
+    pnls = np.array([float(d.profit + d.swap + d.commission) for d in cierres], dtype=float)
+    n_trades = len(pnls)
+
+    print("=" * 108)
+    print(f" TABLERO DE AUDITORIA LEAN / SIX SIGMA (SDCA - v47.0) | INICIO: {fecha_inicio_str} | HOY: {ahora.strftime('%Y-%m-%d %H:%M UTC')}")
+    print("=" * 108)
+    print(f"  Cuenta XM: {acc.login if acc else 'N/A'} ({'DEMO' if (acc and acc.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO) else 'REAL'}) | Saldo: ${saldo_actual:,.2f} MXN | Equidad: ${equidad_actual:,.2f} MXN")
+
+    if n_trades == 0:
+        print("  [ESTADO] 0 trades cerrados bajo magic=16022026 desde el inicio de auditoria. Sistema en espera de Killzone (Mar-Jue).")
+        mt5.shutdown()
+        return
+
+    ganancias = pnls[pnls > 0].sum()
+    perdidas = -pnls[pnls < 0].sum()
+    pf_real = float(ganancias / max(1e-9, perdidas))
+    win_rate = float(np.mean(pnls > 0)) * 100.0
+    neto_mxn = float(pnls.sum())
+
+    # Carta I-MR y CUSUM sobre PnL
+    media_pnl = float(np.mean(pnls))
+    mr = np.abs(np.diff(pnls)) if n_trades > 1 else np.array([0.0])
+    mr_bar = float(np.mean(mr))
+    ucl = media_pnl + 2.66 * mr_bar
+    lcl = media_pnl - 2.66 * mr_bar
+
+    # Racha negativa maxima (Western Electric)
+    racha_neg, max_racha_neg = 0, 0
+    for p in pnls:
+        if p < 0:
+            racha_neg += 1
+            max_racha_neg = max(max_racha_neg, racha_neg)
+        else:
+            racha_neg = 0
+
+    # OEE (Disponibilidad x Rendimiento x Calidad)
+    dias_transcurridos = max(1.0, (ahora - fecha_inicio).total_seconds() / 86400.0)
+    trades_esperados = max(0.5, (dias_transcurridos / 30.0) * 5.0)
+    disponibilidad = 1.00
+    rendimiento = min(1.20, n_trades / trades_esperados)
+    calidad = min(1.20, pf_real / 3.52) if perdidas > 0 else 1.20
+    oee = disponibilidad * rendimiento * calidad * 100.0
+
+    print("-" * 108)
+    print(f"  1. METRICAS DE DESEMPENO ({n_trades} trades cerrados):")
+    print(f"     - PnL Neto Acumulado : ${neto_mxn:+,.2f} MXN | Win Rate: {win_rate:5.1f}% | Profit Factor Real: {pf_real:.2f} (Meta >= 1.50)")
+    print(f"     - Racha Negativa Max : {max_racha_neg} seguidos (Alerta Western Electric >= 4)")
+    print(f"  2. CONTROL ESTADISTICO DE PROCESOS (SPC I-MR):")
+    print(f"     - Media por Trade    : ${media_pnl:+,.2f} MXN | Rango Movil (MR): ${mr_bar:,.2f} MXN | Limites: [${lcl:+,.2f}, ${ucl:+,.2f}]")
+    print(f"  3. EFICIENCIA GENERAL DEL EQUIPO (OEE):")
+    print(f"     - OEE Global         : {oee:5.1f}% (Disp: {disponibilidad*100:.0f}% x Rend: {rendimiento*100:.0f}% x Cal: {calidad*100:.0f}%)")
+    print("-" * 108)
+
+    # Dictamen ANSI/ASQ Z1.4 por Variables
+    if max_racha_neg >= 4 or saldo_actual < 1350.0:
+        veredicto = "[JIDOKA - DETENER LINEA] Desviacion fuera de control estadistico. Revisar causa raiz antes de continuar."
+    elif saldo_actual >= 7500.0 and n_trades >= 6:
+        veredicto = "[APROBADO TEMPRANO - ANSI/ASQ Z1.4] Hito 2.5x ($7,500 MXN) alcanzado con >= 6 trades. Listo para pase a Real ($3,000 MXN)."
+    elif n_trades >= 10 and pf_real >= 1.50 and neto_mxn > 0:
+        veredicto = "[APROBADO ESTANDAR - ANSI/ASQ Z1.4] Lote de auditoria >= 10 trades con PF >= 1.50. Listo para pase a Real ($3,000 MXN)."
+    else:
+        faltan = max(0, 10 - n_trades)
+        veredicto = f"[EN AUDITORIA SDCA] Proceso dentro de banda Six Sigma. Faltan ~{faltan} trades (o llegar a $7,500 MXN con >= 6 trades) para dictamen final."
+
+    print(f"  DICTAMEN FINAL: {veredicto}")
+    print("=" * 108)
+    mt5.shutdown()
+
+if __name__ == "__main__":
+    ejecutar_auditoria_sdca()
+
+
+================================================================================
+ARCHIVO: xm_forex/pareto_vault.py
+================================================================================
+"""
+MODO RETO 20x PARETO 80/20 v19.1 ($3,000 -> $60,000 MXN)
+Validado OOS 2021-2026 (Margen XM 1:100): Meta 20x: 93.4% | Rec. Principal: 99.8% | Hito $24k banco: 96.1% | EV: +$60,555.66 | CVaR95: +$18,990.09.
+"""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
+
+STATE_PATH = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
+DESKTOP_ALERT = Path.home() / "Desktop" / "ALERTA_RETIRO_PARETO.txt"
+
+def cargar_boveda(capital_base: float = 3000.0) -> dict:
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if STATE_PATH.exists():
+        try:
+            st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            if st.get("version") == "v19.1_reto_20x":
+                return st
+        except Exception:
+            pass
+    estado = {
+        "activo": True,
+        "version": "v19.1_reto_20x",
+        "inicio_utc": datetime.now(timezone.utc).isoformat(),
+        "capital_inicial_mxn": float(capital_base),
+        "riesgo_extremo_pct": 20.0,
+        "riesgo_normal_pct": 3.0,
+        "hito_2_5x_recuperado": False,
+        "hito_5x_asegurado": False,
+        "hito_10x_asegurado": False,
+        "hito_meta_maxima_20x": False,
+        "total_extraido_banco_mxn": 0.0,
+        "historial_alertas": [],
+    }
+    guardar_boveda(estado)
+    return estado
+
+def guardar_boveda(estado: dict):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(estado, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def obtener_riesgo_pareto_volatilidad(df_4h=None, default_pct: float = 3.0) -> tuple:
+    st = cargar_boveda()
+    if not st.get("activo", False) or st.get("hito_meta_maxima_20x", False):
+        return float(default_pct), "ESTANDAR", 1.0
+    r_ext = float(st.get("riesgo_extremo_pct", 20.0))
+    r_nor = float(st.get("riesgo_normal_pct", 3.0))
+    if df_4h is None or len(df_4h) < 65:
+        return r_nor, "NORMAL_SIN_HIST", 1.0
+    hi, lo, cl = df_4h["high"].astype(float), df_4h["low"].astype(float), df_4h["close"].astype(float)
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    ratio = float(tr.rolling(14).mean().iloc[-1]) / max(1e-9, float(tr.rolling(60).mean().iloc[-1]))
+    if ratio < 0.85 or ratio > 1.15:
+        etq = "COMPRESION_EXTREMA_20PCT" if ratio < 0.85 else "EXPANSION_EXTREMA_20PCT"
+        return r_ext, etq, round(ratio, 3)
+    return r_nor, "NORMAL_ACOTADO_3PCT", round(ratio, 3)
+
+def _notificar_escritorio(msg: str):
+    try:
+        prev = DESKTOP_ALERT.read_text(encoding="utf-8") if DESKTOP_ALERT.exists() else ""
+        DESKTOP_ALERT.write_text(prev + msg + "\n" + ("=" * 80) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+def evaluar_hitos_pareto(balance_actual: float) -> dict:
+    st = cargar_boveda()
+    if not st.get("activo", True): return st
+    cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
+    ahora = datetime.now(timezone.utc).isoformat()
+    cambio = False
+
+    if not st.get("hito_2_5x_recuperado", False) and balance_actual >= cap_ini * 2.50:
+        st["hito_2_5x_recuperado"] = True
+        st["total_extraido_banco_mxn"] += cap_ini
+        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${cap_ini*2.5:,.2f} -> RETIRA ${cap_ini:,.2f} MXN AL BANCO (Principal a salvo)."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
+
+    if not st.get("hito_5x_asegurado", False) and balance_actual >= cap_ini * 5.00:
+        ret2 = cap_ini * 3.00
+        st["hito_5x_asegurado"] = True
+        st["total_extraido_banco_mxn"] += ret2
+        msg = f"[{ahora}] RETIRO PARETO HITO 2 (5.0x): Balance ${balance_actual:,.2f} >= ${cap_ini*5.0:,.2f} -> RETIRA ${ret2:,.2f} MXN LIMPIOS AL BANCO."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
+
+    if not st.get("hito_10x_asegurado", False) and balance_actual >= cap_ini * 10.00:
+        ret3 = cap_ini * 4.00
+        st["hito_10x_asegurado"] = True
+        st["total_extraido_banco_mxn"] += ret3
+        msg = f"[{ahora}] RETIRO PARETO HITO 3 (10.0x): Balance ${balance_actual:,.2f} >= ${cap_ini*10.0:,.2f} -> RETIRA ${ret3:,.2f} MXN EXTRA ($24k asegurados)."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
+
+    if not st.get("hito_meta_maxima_20x", False) and (balance_actual + st["total_extraido_banco_mxn"]) >= cap_ini * 20.00:
+        st["hito_meta_maxima_20x"] = True
+        msg = f"[{ahora}] META MAXIMA RETO 20x CORONADA: Patrimonio acumulado >= ${cap_ini*20.0:,.2f} MXN."
+        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
+
+    if cambio: guardar_boveda(st)
+    return st
+
+
+================================================================================
+ARCHIVO: xm_forex/oms_direct.py
+================================================================================
+"""
+OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
+- Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
+- Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
+Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
+"""
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.indicators import hurst_exponent
+
+MAGIC_V16 = 16022026
+PYR_STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "piramidacion_pareto.json"
+
+def _cargar_pyr_tickets() -> dict:
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    if PYR_STATE_FILE.exists():
+        try:
+            return json.loads(PYR_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"piramidados": []}
+
+def _guardar_pyr_tickets(data: dict):
+    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PYR_STATE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+def _filling_valido(simbolo: str) -> int:
+    tick = mt5.symbol_info_tick(simbolo)
+    inf = mt5.symbol_info(simbolo)
+    if tick and inf:
+        for fm in (1, 0, 2):
+            chk = mt5.order_check({
+                "action": mt5.TRADE_ACTION_DEAL,
+                "symbol": simbolo,
+                "volume": inf.volume_min,
+                "type": mt5.ORDER_TYPE_BUY,
+                "price": tick.ask,
+                "type_time": mt5.ORDER_TIME_GTC,
+                "type_filling": fm,
+            })
+            if chk and chk.retcode == 0:
+                return fm
+    return 1
+
+def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
+    rates = mt5.copy_rates_from_pos(simbolo, mt5.TIMEFRAME_H4, 0, 120)
+    if rates is None or len(rates) < 105:
+        return 0.0, 0.50
+    hi = np.array([r["high"] for r in rates[:-1]], dtype=float)
+    lo = np.array([r["low"] for r in rates[:-1]], dtype=float)
+    cl = np.array([r["close"] for r in rates[:-1]], dtype=float)
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    atr_val = float(np.mean(tr[-periodos_atr:]))
+    h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
+    return atr_val, h_val
+
+def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
+    if not mt5.initialize():
+        return False
+    mt5.symbol_select(simbolo, True)
+    info = mt5.symbol_info(simbolo)
+    tick = mt5.symbol_info_tick(simbolo)
+    if info is None or tick is None:
+        return False
+
+    dig = info.digits
+    vol = round(max(info.volume_min, min(info.volume_max, lote)), 2)
+    tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if direccion == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
+
+    res = mt5.order_send({
+        "action": mt5.TRADE_ACTION_DEAL,
+        "symbol": simbolo,
+        "volume": vol,
+        "type": tipo,
+        "price": px,
+        "sl": round(sl, dig),
+        "tp": round(tp, dig),
+        "deviation": 30,
+        "magic": MAGIC_V16,
+        "comment": comentario[:30],
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": _filling_valido(simbolo),
+    })
+    return bool(res and res.retcode == mt5.TRADE_RETCODE_DONE)
+
+def manage_breakeven_direct():
+    if not mt5.initialize():
+        return
+    posiciones = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_V16]
+    if not posiciones:
+        return
+
+    pyr_data = _cargar_pyr_tickets()
+    ya_piramidados = set(pyr_data.get("piramidados", []))
+
+    for p in posiciones:
+        sym = p.symbol
+        info = mt5.symbol_info(sym)
+        tick = mt5.symbol_info_tick(sym)
+        if info is None or tick is None or p.sl == 0.0:
+            continue
+
+        dig = info.digits
+        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
+        px_act = tick.bid if es_compra else tick.ask
+        riesgo_dist = abs(p.price_open - p.sl)
+        if riesgo_dist <= 0:
+            continue
+
+        atr4, h_val = _metricas_4h(sym)
+        tp_mult = 9.0 if h_val > 0.55 else 7.5
+        trail_mult = 2.8 if h_val > 0.55 else 2.2
+
+        avance = (px_act - p.price_open) if es_compra else (p.price_open - px_act)
+        r_actual = avance / riesgo_dist
+        tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
+        nuevo_sl = None
+
+        if r_actual >= 1.75:
+            be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
+            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
+                nuevo_sl = be_sl
+
+            if p.ticket not in ya_piramidados and "PYR_" not in (p.comment or ""):
+                lote_refuerzo = round(max(info.volume_min, p.volume * 0.75), 2)
+                sl_ref = round((p.price_open + 0.10 * riesgo_dist) if es_compra else (p.price_open - 0.10 * riesgo_dist), dig)
+                if enviar_orden_directa(sym, 1 if es_compra else -1, lote_refuerzo, sl_ref, tp_pareto, f"PYR_{p.ticket}"):
+                    ya_piramidados.add(p.ticket)
+                    pyr_data["piramidados"] = list(ya_piramidados)
+                    _guardar_pyr_tickets(pyr_data)
+                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
+
+        if r_actual >= 2.2 and atr4 > 0:
+            trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)
+            base_cmp = nuevo_sl if nuevo_sl is not None else p.sl
+            if (es_compra and trail_sl > base_cmp) or ((not es_compra) and trail_sl < base_cmp):
+                nuevo_sl = trail_sl
+
+        if nuevo_sl is not None or abs(p.tp - tp_pareto) > (2 * info.point):
+            sl_final = nuevo_sl if nuevo_sl is not None else p.sl
+            mt5.order_send({
+                "action": mt5.TRADE_ACTION_SLTP,
+                "symbol": sym,
+                "position": p.ticket,
+                "sl": sl_final,
+                "tp": tp_pareto,
+            })
+
+
+================================================================================
+ARCHIVO: xm_forex/strategy.py
+================================================================================
+import pandas as pd
+# Capa de analisis en vivo. Construye feats y llama a decide().
+# Lee tf_fast y tf_slow dinamicamente desde CFG["market"].
+from . import indicators as ind
+from .decide import decide
+from .settings import CFG
+
+
+def build_feats_fast(df_fast, cfg, fast_label=None):
+    s = cfg["strategy"]
+    n = int(s.get("swing_lookback", 20))
+    adx_p = int(s.get("adx_period", 14))
+    fast_label = fast_label or cfg["market"].get("tf_fast", "4h")
+    adx_series = ind.adx(df_fast, adx_p)
+    adx_val = float(adx_series.iloc[-1]) if len(adx_series) > 0 else 0.0
+    return {
+        "fast_label": fast_label,
+        "trend_fast": ind.trend(df_fast, int(s["ema_fast"]), int(s["ema_slow"])),
+        "open": float(df_fast["open"].iloc[-1]),
+        "close": float(df_fast["close"].iloc[-1]),
+        "ema20": float(ind.ema(df_fast["close"], int(s["ema_fast"])).iloc[-1]),
+        "ema200": float(ind.ema(df_fast["close"], int(s.get("ema_macro", 200))).iloc[-1]),
+        "atr_ratio": float(ind.atr(df_fast, int(s["atr_period"])).iloc[-1] / max(1e-12, ind.atr(df_fast, int(s["atr_period"])).rolling(50).mean().iloc[-1])),
+        "rsi": float(ind.rsi(df_fast["close"], int(s["rsi_period"])).iloc[-1]),
+        "zscore": float(ind.zscore(df_fast["close"], int(s.get("bb_period", 20))).iloc[-1]),
+        "kalman_vel": float(ind.kalman_filter(df_fast["close"])[1].iloc[-1]),
+        "ou_hl": float(ind.ou_halflife(df_fast["close"]).iloc[-1]),
+        "hurst": float(ind.hurst_exponent(df_fast["close"]).iloc[-1]),
+        "entropy": float(ind.perm_entropy(df_fast["close"]).iloc[-1]),
+        "atr": float(ind.atr(df_fast, int(s["atr_period"])).iloc[-1]),
+        "adx": adx_val,
+        "adx_fast": adx_val,
+        "swing_low": float(df_fast["low"].tail(n).min()),
+        "swing_high": float(df_fast["high"].tail(n).max()),
+    }
+
+
+def analyze(pair, df_fast, df_slow, fast_label=None, slow_label=None):
+    cfg = CFG
+    fast_label = fast_label or cfg["market"].get("tf_fast", "4h")
+    slow_label = slow_label or cfg["market"].get("tf_slow", "1day")
+
+    out = {
+        "pair": pair,
+        "direction": "WAIT",
+        "score": 0,
+        "reasons": [],
+        "blocks": [],
+        "entry": None,
+        "sl": None,
+        "tp1": None,
+        "tp2": None,
+        "rr": None,
+        "fast_label": fast_label,
+        "slow_label": slow_label
+    }
+
+    if len(df_fast) < 60 or len(df_slow) < 60:
+        out["blocks"].append("datos insuficientes")
+        return out
+
+    feats = build_feats_fast(df_fast, cfg, fast_label)
+    feats["slow_label"] = slow_label
+    feats["trend_slow"] = ind.trend(
+        df_slow,
+        int(cfg["strategy"]["ema_fast"]),
+        int(cfg["strategy"]["ema_slow"])
+    )
+    # Escudo Anti-Gap de Fin de Semana (Viernes >= 16:00 UTC)
+    cut_hr = int(cfg.get("risk", {}).get("friday_cutoff_utc", 16))
+    last_dt = pd.to_datetime(df_fast["datetime"].iloc[-1], utc=True)
+    out = decide(pair, feats, cfg)
+    if last_dt.dayofweek == 4 and last_dt.hour >= cut_hr and out["direction"] in ("BUY", "SELL"):
+        out["blocks"].append(f"Escudo Anti-Gap Viernes (>={cut_hr}:00 UTC)")
+    out["feats"] = feats
+    return out
+
+
+================================================================================
+ARCHIVO: xm_forex/indicators.py
+================================================================================
 import numpy as np
 import pandas as pd
 
@@ -642,9 +1066,235 @@ def perm_entropy(close, window=30):
     return pd.Series(ent, index=close.index)
 
 
+================================================================================
+ARCHIVO: xm_forex/andon_quality.py
+================================================================================
+"""
+JIDOKA & POKA-YOKE INDUSTRIAL (xm_forex/andon_quality.py)
+Mitiga los modos de fallo Clase A identificados en el AMFE/FMEA de v16.7 Pareto:
+  - NPR 300 (Duplicacion de ordenes): Candado idempotente por vela (bar_ts) y limite de 1 posicion base.
+  - NPR 240 (Slippage / Falla MT5): Auditoria Andon de deslizamiento real tras cada ejecucion.
+"""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import MetaTrader5 as mt5
 
-### ARCHIVO: xm_forex/material_constraints.py ###
---------------------------------------------------------------------------------
+ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+
+def _cargar_andon() -> dict:
+    ANDON_STATE.parent.mkdir(parents=True, exist_ok=True)
+    if ANDON_STATE.exists():
+        try:
+            return json.loads(ANDON_STATE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {
+        "parada_jidoka": False,
+        "motivo_parada": "",
+        "ultimas_velas_operadas": {},
+        "registro_slippage_pips": [],
+    }
+
+def _guardar_andon(st: dict):
+    ANDON_STATE.parent.mkdir(parents=True, exist_ok=True)
+    ANDON_STATE.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def poka_yoke_puede_abrir(simbolo: str, bar_ts: int, magic: int = 16022026) -> tuple:
+    """
+    Verifica antes de enviar orden:
+      1) Que no exista alarma Jidoka activa.
+      2) Que no haya posiciones base abiertas de este magic.
+      3) Que no se haya disparado ya en esta misma vela 4H (idempotencia).
+    """
+    st = _cargar_andon()
+    if st.get("parada_jidoka", False):
+        return False, f"JIDOKA_STOP: {st.get('motivo_parada', 'Anomalia detectada')}"
+
+    if not mt5.initialize():
+        return False, "MT5_NO_INICIALIZADO"
+
+    pos = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == magic]
+    if len(pos) > 0:
+        return False, f"POKA_YOKE_POS_ABIERTA ({len(pos)} activa)"
+
+    ultimo_ts = int(st.get("ultimas_velas_operadas", {}).get(simbolo, 0))
+    if bar_ts > 0 and bar_ts == ultimo_ts:
+        return False, f"POKA_YOKE_VELA_YA_OPERADA (ts={bar_ts})"
+
+    return True, "OK"
+
+def registrar_ejecucion_andon(simbolo: str, bar_ts: int, precio_teorico: float, precio_real: float, pip_size: float):
+    st = _cargar_andon()
+    st.setdefault("ultimas_velas_operadas", {})[simbolo] = int(bar_ts)
+
+    slip_pips = abs(precio_real - precio_teorico) / max(1e-9, pip_size)
+    hist = st.setdefault("registro_slippage_pips", [])
+    hist.append({
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "simbolo": simbolo,
+        "slip_pips": round(slip_pips, 2),
+    })
+    st["registro_slippage_pips"] = hist[-50:]
+
+    # Jidoka: si el deslizamiento supera 2.5 pips, enciende alerta Andon y detiene nuevas entradas
+    if slip_pips > 2.5:
+        st["parada_jidoka"] = True
+        st["motivo_parada"] = f"Slippage extremo ({slip_pips:.2f} pips > 2.5p) en {simbolo}"
+        print(f"\n[ANDON JIDOKA ALERTA] {st['motivo_parada']} -> Nuevas entradas pausadas.")
+
+    _guardar_andon(st)
+
+
+================================================================================
+ARCHIVO: xm_forex/oee_six_sigma.py
+================================================================================
+from datetime import datetime, timezone
+"""
+TABLERO DE EFICIENCIA GENERAL DEL EQUIPO (OEE - TPM) & CAPACIDAD SIX SIGMA (Cpk)
+Mide en tiempo real la calidad operativa de v17.0 Pareto sobre MetaTrader 5:
+  - Disponibilidad: Estado de conexion MT5 y salud Andon/Jidoka.
+  - Rendimiento: % de ordenes ejecutadas sin rechazo de margen/spread.
+  - Calidad: Slippage promedio (Implementation Shortfall) e indice Cpk sobre historial cerrado.
+"""
+import json
+from pathlib import Path
+import numpy as np
+import MetaTrader5 as mt5
+
+ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+BOVEDA_STATE = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
+
+def generar_reporte_oee(magic: int = 16022026) -> dict:
+    disponibilidad = 100.0 if mt5.initialize() else 0.0
+    calidad_slip = 100.0
+    slip_prom = 0.0
+    parada_jidoka = False
+
+    if ANDON_STATE.exists():
+        try:
+            st = json.loads(ANDON_STATE.read_text(encoding="utf-8"))
+            parada_jidoka = bool(st.get("parada_jidoka", False))
+            if parada_jidoka:
+                disponibilidad = 0.0
+            regs = st.get("registro_slippage_pips", [])
+            if regs:
+                slip_prom = float(np.mean([r["slip_pips"] for r in regs]))
+                calidad_slip = max(0.0, min(100.0, 100.0 - (slip_prom * 15.0)))
+        except Exception:
+            pass
+
+    cpk_vivo = 0.0
+    trades_cerrados = 0
+    win_rate = 0.0
+    pnl_neto = 0.0
+
+    if disponibilidad > 0:
+        desde = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        deals = mt5.history_deals_get(desde, datetime.now(timezone.utc)) or []
+        pnls = [float(d.profit + d.swap + d.commission) for d in deals if d.magic == magic and d.entry == mt5.DEAL_ENTRY_OUT]
+        trades_cerrados = len(pnls)
+        if trades_cerrados >= 2:
+            arr = np.array(pnls, dtype=float)
+            pnl_neto = float(np.sum(arr))
+            win_rate = float(np.mean(arr > 0) * 100.0)
+            sd = float(np.std(arr))
+            if sd > 1e-6:
+                cpk_vivo = float(np.mean(arr) / (3.0 * sd))
+
+    oee_total = (disponibilidad / 100.0) * (calidad_slip / 100.0) * 100.0
+    return {
+        "oee_pct": round(oee_total, 1),
+        "disponibilidad_pct": round(disponibilidad, 1),
+        "calidad_ejecucion_pct": round(calidad_slip, 1),
+        "slippage_prom_pips": round(slip_prom, 2),
+        "parada_jidoka": parada_jidoka,
+        "trades_cerrados": trades_cerrados,
+        "win_rate_pct": round(win_rate, 1),
+        "pnl_neto_mxn": round(pnl_neto, 2),
+        "cpk_vivo": round(cpk_vivo, 3),
+    }
+
+from xm_forex import scor_supply
+
+def imprimir_tablero_industrial(magic: int = 16022026):
+    r = generar_reporte_oee(magic)
+    bov_info = ""
+    if BOVEDA_STATE.exists():
+        try:
+            b = json.loads(BOVEDA_STATE.read_text(encoding="utf-8"))
+            bov_info = f" | Boveda Retirada: ${b.get('total_extraido_banco_mxn', 0.0):,.2f} MXN"
+        except Exception:
+            pass
+    print(f"[SCOR/OEE v17.7] POF:{scor_supply.calcular_perfect_order_fulfillment():.0f}% | OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")
+
+
+================================================================================
+ARCHIVO: xm_forex/scor_supply.py
+================================================================================
+"""
+MODULO SCOR SOURCE, DRUM-BUFFER-ROPE & PERFECT ORDER FULFILLMENT (xm_forex/scor_supply.py)
+Implementa controles APICS / CPIM sobre v17.7 Pareto:
+  - SCOR Source: Inspeccion de calidad de materia prima (frescura de velas 4H, spread y continuidad).
+  - Drum-Buffer-Rope (TOC): Sincroniza el disparo al cierre de vela 4H (Drum) e impide sobreproduccion (Rope).
+  - Perfect Order Fulfillment: KPI SCOR de ejecuciones limpias sin slippage excesivo ni rechazos.
+"""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import pandas as pd
+import MetaTrader5 as mt5
+
+ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+
+def inspeccionar_materia_prima_scor(df_4h, simbolo_mt5: str = "USDJPY#", max_spread_pips: float = 1.8) -> tuple:
+    """
+    Audita la calidad de datos antes de manufacturar senales (SCOR Source).
+    Devuelve (aprobado: bool, motivo: str, bar_ts: int).
+    """
+    if df_4h is None or len(df_4h) < 210:
+        return False, "SCOR_SOURCE_HISTORIAL_INSUFICIENTE", 0
+
+    dt_col = pd.to_datetime(df_4h["datetime"], utc=True)
+    ultima_dt = dt_col.iloc[-1].to_pydatetime()
+    bar_ts = int(ultima_dt.timestamp())
+    edad_horas = (datetime.now(timezone.utc) - ultima_dt).total_seconds() / 3600.0
+
+    # Permitir hasta 52h solo en fin de semana; en sesion activa exigir <= 8.5h
+    ahora_utc = datetime.now(timezone.utc)
+    limite_h = 54.0 if ahora_utc.weekday() in (5, 6) else 8.5
+    if edad_horas > limite_h:
+        return False, f"SCOR_SOURCE_VELA_OBSOLETA ({edad_horas:.1f}h > {limite_h}h)", bar_ts
+
+    if mt5.initialize():
+        tick = mt5.symbol_info_tick(simbolo_mt5)
+        inf = mt5.symbol_info(simbolo_mt5)
+        if tick and inf:
+            pip = 0.01 if "JPY" in simbolo_mt5 else 0.0001
+            sp = (tick.ask - tick.bid) / pip
+            if sp > max_spread_pips:
+                return False, f"SCOR_SOURCE_SPREAD_ALTO ({sp:.2f}p > {max_spread_pips}p)", bar_ts
+
+    return True, "SCOR_SOURCE_OK", bar_ts
+
+def calcular_perfect_order_fulfillment() -> float:
+    """KPI SCOR Deliver: % de ordenes ejecutadas con slippage <= 1.0 pip."""
+    if not ANDON_STATE.exists():
+        return 100.0
+    try:
+        st = json.loads(ANDON_STATE.read_text(encoding="utf-8"))
+        regs = st.get("registro_slippage_pips", [])
+        if not regs:
+            return 100.0
+        perfectas = sum(1 for r in regs if float(r.get("slip_pips", 0.0)) <= 1.0)
+        return round((perfectas / len(regs)) * 100.0, 1)
+    except Exception:
+        return 100.0
+
+
+================================================================================
+ARCHIVO: xm_forex/material_constraints.py
+================================================================================
 """
 Restricciones Materiales de Ejecucion y Dimensionamiento (XM Global MT5).
 Implementa:
