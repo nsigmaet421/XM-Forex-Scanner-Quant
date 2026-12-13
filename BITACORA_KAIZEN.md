@@ -35,3 +35,4 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 * **Block-Bootstrap Correlacionado (`N = 20,000` con racimos reales de 4 trades):** `99.6%` de exito en Meta `20x`, `P25 = 1.8 meses` (`54 dias`) y `Mediana = 3.1-3.2 meses` (`93-96 dias`).
 
 | **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
+| **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |

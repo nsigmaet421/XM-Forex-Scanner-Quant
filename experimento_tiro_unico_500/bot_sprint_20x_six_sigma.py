@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v51.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
+BOT SPRINT 20x SIX SIGMA v52.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -207,7 +207,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v51.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v52.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
@@ -246,7 +246,7 @@ def ejecutar_sprint_20x():
                 if not abiertas and sig != 0 and st["golpes_hoy"] < 2 and bar_ts > int(ult_map.get(sym, 0)):
                     tick = mt5.symbol_info_tick(sym)
                     pip_sz = info.point * 10.0
-                    if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.18:
+                    if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.11:
                         sl_d = max(10.0 * pip_sz, 2.75 * atr)
                         rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, (bal + float(st.get("retirado", 0.0))) - 3000.0) / 3500.0))))
                         rk_pct = min(0.68, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
