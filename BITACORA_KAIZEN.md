@@ -33,3 +33,5 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 
 * **Stress Test FMEA (`2.0x` Doble Spread + Slippage en todas las ordenes):** `99.7%` de exito en Meta `20x`, `100.0%` rescate de principal y `CVaR 95% > +$54,700 MXN`.
 * **Block-Bootstrap Correlacionado (`N = 20,000` con racimos reales de 4 trades):** `99.6%` de exito en Meta `20x`, `P25 = 1.8 meses` (`54 dias`) y `Mediana = 3.1-3.2 meses` (`93-96 dias`).
+
+| **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |

@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v50.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
+BOT SPRINT 20x SIX SIGMA v51.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -183,7 +183,15 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             if not any((o.comment or "") == f"PYR3_{p.ticket}"[:30] for o in pos):
                 mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 0.75), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_400, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR3_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
         if r_act >= 2.20:
-            tr_mult = 0.55 if r_act >= 4.00 else (0.80 if r_act >= 2.75 else 1.60)
+            r_cbm = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 70)
+            vol_cbm = 1.25
+            if r_cbm is not None and len(r_cbm) >= 62:
+                dfc = pd.DataFrame(r_cbm[:-1])
+                hc, lc, cc = dfc["high"].astype(float), dfc["low"].astype(float), dfc["close"].astype(float)
+                trc = np.maximum(hc - lc, np.maximum((hc - cc.shift(1)).abs(), (lc - cc.shift(1)).abs()))
+                vol_cbm = float(trc.rolling(14).mean().iloc[-1]) / max(1e-9, float(trc.rolling(60).mean().iloc[-1]))
+            tr_p2_cbm = 0.95 if vol_cbm >= 1.50 else 0.70
+            tr_mult = 0.55 if r_act >= 4.00 else (tr_p2_cbm if r_act >= 2.75 else 1.60)
             cand = round((pr_act - tr_mult * atr) if es_c else (pr_act + tr_mult * atr), info.digits)
             if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)): sl_nuevo = cand
         if sl_nuevo is not None:
@@ -199,7 +207,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v50.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v51.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
