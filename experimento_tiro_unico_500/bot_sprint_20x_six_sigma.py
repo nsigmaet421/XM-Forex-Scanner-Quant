@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v49.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
+BOT SPRINT 20x SIX SIGMA v50.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -167,7 +167,7 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
             continue
         r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
         sl_nuevo = None
-        if r_act >= 1.50 and "PYR" not in (p.comment or ""):
+        if r_act >= 1.35 and "PYR" not in (p.comment or ""):
             be_175 = round((p.price_open + 0.20 * r_dist) if es_c else (p.price_open - 0.20 * r_dist), info.digits)
             if (es_c and p.sl < be_175) or ((not es_c) and p.sl > be_175): sl_nuevo = be_175
             if not any((o.comment or "") == f"PYR1_{p.ticket}"[:30] for o in pos):
@@ -199,7 +199,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v49.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v50.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
