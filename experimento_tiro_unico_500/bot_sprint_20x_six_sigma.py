@@ -1,3 +1,4 @@
+import math
 """
 BOT SPRINT 20x SIX SIGMA v53.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
