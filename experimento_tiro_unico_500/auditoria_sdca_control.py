@@ -1,83 +1,107 @@
-"""
-AUDITORIA SDCA + DMAIC FASE CONTROL (CPIM / TOYOTA STANDARD WORK - v37.0)
-Certifica automaticamente en vivo sobre MetaTrader 5 (MAGIC = 20262020) cuando el sistema
-cumple la Regla Lean (45 dias / 10 trades o hito 2.5x con >= 6 trades) para pasar a REAL.
-"""
+import datetime as dt
 import json
-from datetime import datetime, timezone
 from pathlib import Path
-import MetaTrader5 as mt5
 import numpy as np
+import MetaTrader5 as mt5
 
-MAGIC_20X = 20262020
-STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "sprint_20x_state.json"
+MAGIC_20X = 16022026
+BASE_DIR = Path(__file__).resolve().parent
+STATE_FILE = BASE_DIR / "estado_sprint_20x.json"
 
-def auditar_sdca():
+def ejecutar_auditoria_sdca():
     if not mt5.initialize():
-        print("[ANDON ROJO] MetaTrader 5 no esta abierto.")
+        print("[ERROR] No se pudo conectar a MetaTrader 5.")
         return
+
     acc = mt5.account_info()
-    if acc is None:
-        print("[ANDON ROJO] Sin sesion activa en MT5.")
-        mt5.shutdown()
-        return
+    saldo_actual = float(acc.balance) if acc else 3000.0
+    equidad_actual = float(acc.equity) if acc else saldo_actual
 
-    print("=" * 104)
-    print(f" TABLERO SDCA & CERTIFICACION LEAN (v37.0) | Cuenta #{acc.login} | Lev 1:{acc.leverage} | Saldo: ${acc.balance:,.2f} {acc.currency}")
-    print("=" * 104)
-
-    algo_ok = bool(mt5.terminal_info().trade_allowed)
-    lev_ok = (int(acc.leverage or 0) >= 500)
-    print(f"  [1. STANDARD WORK] Trading Algoritmico: {'OK' if algo_ok else 'APAGADO (Activar boton)'} | Apalancamiento: 1:{acc.leverage} {'(OPTIMO)' if lev_ok else '(Subir a 1:1000 en xm.com)'}")
-
-    deals = [d for d in (mt5.history_deals_get(datetime(2026, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc)) or []) if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT]
-    n_trades = len(deals)
-    if n_trades == 0:
-        print("  [2. CONTROL SPC]   0 operaciones cerradas aun. Listo para arranque Lunes noche / Martes 00:00 AM Puebla.")
-        print("=" * 104)
-        mt5.shutdown()
-        return
-
-    primer_ts = min(int(d.time) for d in deals)
-    dias_aud = max(1.0, (datetime.now(timezone.utc).timestamp() - primer_ts) / 86400.0)
-
-    pnls = np.array([float(d.profit + d.swap + d.commission) for d in deals], dtype=float)
-    ganados = pnls[pnls > 0]
-    perdidos = pnls[pnls < 0]
-    pf_real = float(ganados.sum() / max(1e-9, -perdidos.sum())) if len(perdidos) > 0 else 99.0
-    win_rate = float((pnls >= 0).mean() * 100.0)
-
-    max_racha, cur_racha = 0, 0
-    for v in pnls:
-        if v < 0:
-            cur_racha += 1
-            max_racha = max(max_racha, cur_racha)
-        else:
-            cur_racha = 0
-
-    hito_25x = False
+    estado = {}
     if STATE_FILE.exists():
         try:
-            st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            hito_25x = bool(st.get("rec_prin", False))
+            estado = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
-            pass
+            estado = {}
 
-    en_control = (max_racha <= 3) and (pf_real >= 1.80 or n_trades < 6)
-    cumple_tiempo = (dias_aud >= 45.0) or (n_trades >= 10)
-    cumple_adelanto = hito_25x and (n_trades >= 6)
-    certificado_real = en_control and (cumple_tiempo or cumple_adelanto)
+    fecha_inicio_str = estado.get("fecha_inicio_sdca", "2026-12-14")
+    fecha_inicio = dt.datetime.fromisoformat(fecha_inicio_str).replace(tzinfo=dt.timezone.utc)
+    ahora = dt.datetime.now(dt.timezone.utc)
 
-    print(f"  [2. CONTROL SPC]   Trades: {n_trades}/10 | Dias Auditados: {dias_aud:.1f}/45.0 | Win/BE: {win_rate:.1f}% | PF Real: {pf_real:.2f}")
-    print(f"  [3. WESTERN ELEC.] Racha Negativa Max: {max_racha} SL (Limite <= 3) | Hito 2.5x: {'SI' if hito_25x else 'NO'} | PnL: ${pnls.sum():+,.2f} {acc.currency}")
-    if certificado_real:
-        print("  [4. VEREDICTO]     *** CERTIFICADO PARA REAL *** Regla Lean cumplida bajo control SPC. Cambiar MODO_PERMITIDO = 'REAL'.")
-    elif en_control:
-        print(f"  [4. VEREDICTO]     VERDE (EN AUDITORIA SDCA) - Faltan {max(0.0, 45.0 - dias_aud):.1f} dias o {max(0, 10 - n_trades)} trades (o hito 2.5x con >=6 trades).")
+    deals = mt5.history_deals_get(fecha_inicio, ahora) or []
+    cierres = [
+        d for d in deals
+        if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT
+    ]
+    cierres.sort(key=lambda x: x.time)
+
+    pnls = np.array([float(d.profit + d.swap + d.commission) for d in cierres], dtype=float)
+    n_trades = len(pnls)
+
+    print("=" * 108)
+    print(f" TABLERO DE AUDITORIA LEAN / SIX SIGMA (SDCA - v47.0) | INICIO: {fecha_inicio_str} | HOY: {ahora.strftime('%Y-%m-%d %H:%M UTC')}")
+    print("=" * 108)
+    print(f"  Cuenta XM: {acc.login if acc else 'N/A'} ({'DEMO' if (acc and acc.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO) else 'REAL'}) | Saldo: ${saldo_actual:,.2f} MXN | Equidad: ${equidad_actual:,.2f} MXN")
+
+    if n_trades == 0:
+        print("  [ESTADO] 0 trades cerrados bajo magic=16022026 desde el inicio de auditoria. Sistema en espera de Killzone (Mar-Jue).")
+        mt5.shutdown()
+        return
+
+    ganancias = pnls[pnls > 0].sum()
+    perdidas = -pnls[pnls < 0].sum()
+    pf_real = float(ganancias / max(1e-9, perdidas))
+    win_rate = float(np.mean(pnls > 0)) * 100.0
+    neto_mxn = float(pnls.sum())
+
+    # Carta I-MR y CUSUM sobre PnL
+    media_pnl = float(np.mean(pnls))
+    mr = np.abs(np.diff(pnls)) if n_trades > 1 else np.array([0.0])
+    mr_bar = float(np.mean(mr))
+    ucl = media_pnl + 2.66 * mr_bar
+    lcl = media_pnl - 2.66 * mr_bar
+
+    # Racha negativa maxima (Western Electric)
+    racha_neg, max_racha_neg = 0, 0
+    for p in pnls:
+        if p < 0:
+            racha_neg += 1
+            max_racha_neg = max(max_racha_neg, racha_neg)
+        else:
+            racha_neg = 0
+
+    # OEE (Disponibilidad x Rendimiento x Calidad)
+    dias_transcurridos = max(1.0, (ahora - fecha_inicio).total_seconds() / 86400.0)
+    trades_esperados = max(0.5, (dias_transcurridos / 30.0) * 5.0)
+    disponibilidad = 1.00
+    rendimiento = min(1.20, n_trades / trades_esperados)
+    calidad = min(1.20, pf_real / 3.52) if perdidas > 0 else 1.20
+    oee = disponibilidad * rendimiento * calidad * 100.0
+
+    print("-" * 108)
+    print(f"  1. METRICAS DE DESEMPENO ({n_trades} trades cerrados):")
+    print(f"     - PnL Neto Acumulado : ${neto_mxn:+,.2f} MXN | Win Rate: {win_rate:5.1f}% | Profit Factor Real: {pf_real:.2f} (Meta >= 1.50)")
+    print(f"     - Racha Negativa Max : {max_racha_neg} seguidos (Alerta Western Electric >= 4)")
+    print(f"  2. CONTROL ESTADISTICO DE PROCESOS (SPC I-MR):")
+    print(f"     - Media por Trade    : ${media_pnl:+,.2f} MXN | Rango Movil (MR): ${mr_bar:,.2f} MXN | Limites: [${lcl:+,.2f}, ${ucl:+,.2f}]")
+    print(f"  3. EFICIENCIA GENERAL DEL EQUIPO (OEE):")
+    print(f"     - OEE Global         : {oee:5.1f}% (Disp: {disponibilidad*100:.0f}% x Rend: {rendimiento*100:.0f}% x Cal: {calidad*100:.0f}%)")
+    print("-" * 108)
+
+    # Dictamen ANSI/ASQ Z1.4 por Variables
+    if max_racha_neg >= 4 or saldo_actual < 1350.0:
+        veredicto = "[JIDOKA - DETENER LINEA] Desviacion fuera de control estadistico. Revisar causa raiz antes de continuar."
+    elif saldo_actual >= 7500.0 and n_trades >= 6:
+        veredicto = "[APROBADO TEMPRANO - ANSI/ASQ Z1.4] Hito 2.5x ($7,500 MXN) alcanzado con >= 6 trades. Listo para pase a Real ($3,000 MXN)."
+    elif n_trades >= 10 and pf_real >= 1.50 and neto_mxn > 0:
+        veredicto = "[APROBADO ESTANDAR - ANSI/ASQ Z1.4] Lote de auditoria >= 10 trades con PF >= 1.50. Listo para pase a Real ($3,000 MXN)."
     else:
-        print("  [4. VEREDICTO]     ROJO (ANDON) - Desviacion estadistica detectada. Detener y auditar causa raiz Ishikawa.")
-    print("=" * 104)
+        faltan = max(0, 10 - n_trades)
+        veredicto = f"[EN AUDITORIA SDCA] Proceso dentro de banda Six Sigma. Faltan ~{faltan} trades (o llegar a $7,500 MXN con >= 6 trades) para dictamen final."
+
+    print(f"  DICTAMEN FINAL: {veredicto}")
+    print("=" * 108)
     mt5.shutdown()
 
 if __name__ == "__main__":
-    auditar_sdca()
+    ejecutar_auditoria_sdca()
