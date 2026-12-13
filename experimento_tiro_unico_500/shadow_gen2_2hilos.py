@@ -1,4 +1,5 @@
-import time
+import csv, time
+from pathlib import Path
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
@@ -85,6 +86,12 @@ def correr_shadow_gen2():
                     tag = "PARALELO_2DO_HILO" if en_paralelo else "HILO_PRIMARIO"
                     ts_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
                     print(f"[{ts_str}] [SHADOW GEN-2 #015 | {tag}] {sym} dir={sig:+d} motivo={motivo} mult={mult:.2f}x")
+                    csv_p = Path("experimento_tiro_unico_500/bitacora_shadow_gen2.csv")
+                    nuevo = not csv_p.exists()
+                    with csv_p.open("a", newline="", encoding="utf-8") as f:
+                        w = csv.writer(f)
+                        if nuevo: w.writerow(["timestamp_utc", "hilo", "simbolo", "direccion", "motivo", "multiplicador"])
+                        w.writerow([ts_str, tag, sym, sig, motivo, f"{mult:.2f}"])
             time.sleep(15)
         except KeyboardInterrupt:
             break
