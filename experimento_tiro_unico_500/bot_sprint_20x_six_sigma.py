@@ -224,7 +224,7 @@ def ejecutar_sprint_20x():
             if sym:
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
-                abiertas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_20X]
+                abiertas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_20X and ((p.type == mt5.POSITION_TYPE_BUY and p.sl < p.price_open) or (p.type == mt5.POSITION_TYPE_SELL and (p.sl <= 0 or p.sl > p.price_open)))]
                 ult_map = st.get("ultima_vela_operada", {"GOLD#": 0, "USDJPY#": 0})
                 if not abiertas and sig != 0 and st["golpes_hoy"] < 2 and bar_ts > int(ult_map.get(sym, 0)):
                     tick = mt5.symbol_info_tick(sym)
