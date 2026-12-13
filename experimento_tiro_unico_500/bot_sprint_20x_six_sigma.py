@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v47.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v48.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -72,8 +72,8 @@ def calcular_lote_universal(sym: str, sig: int, riesgo_cuenta: float, max_margen
 
 def evaluar_celula_dual():
     ahora = datetime.now(timezone.utc)
-    if not (1 <= ahora.weekday() <= 3):
-        return None, 0, "FUERA_DIAS_PARETO(Mar-Jue)", 0.0, 0, 1.0
+    if not (1 <= ahora.weekday() <= 3) and not (ahora.weekday() == 4 and ahora.hour in (6, 7, 8, 9, 12, 13, 14)):
+        return None, 0, "FUERA_DIAS_PARETO(Mar-Jue+VieElite)", 0.0, 0, 1.0
     if 6 <= ahora.hour < 11:
         sym, min_atr_p, pip_sz = "GOLD#", 15.0, 0.10
     elif 12 <= ahora.hour < 16:
@@ -92,7 +92,7 @@ def evaluar_celula_dual():
         h1, l1, c1 = d1_df["high"].astype(float), d1_df["low"].astype(float), d1_df["close"].astype(float)
         tr1 = np.maximum(h1 - l1, np.maximum((h1 - c1.shift(1)).abs(), (l1 - c1.shift(1)).abs()))
         atr1d_val = float(tr1.rolling(14).mean().iloc[-1])
-        if (atr1d_val / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))) < 0.75:
+        if (atr1d_val / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))) < 0.60:
             return sym, 0, "VOL_DIARIA_BAJA(<0.75)", 0.0, 0, 1.0
 
     r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 250)
@@ -120,7 +120,7 @@ def evaluar_celula_dual():
 
     ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
     snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
-    if abs(ef - es) < 0.15 * atr14 or snr < 0.80:
+    if abs(ef - es) < 0.15 * atr14 or snr < (0.65 if ker >= 0.35 else 0.80):
         return sym, 0, f"SNR_O_BANDA_BAJA({snr:.2f})", atr14, bar_ts, 1.0
 
     sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
@@ -133,7 +133,10 @@ def evaluar_celula_dual():
         return sym, 0, f"MOMENTUM_DEBIL_RSI14({rsi14:.1f})", atr14, bar_ts, 1.0
 
     r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
-    mult = (1.35 if r24 else 1.0) * (1.60 if (uso_dia > 0.90) else 1.0)
+    if ahora.weekday() == 4 and not (snr >= 1.15 and r24):
+        return sym, 0, f"VIERNES_NO_ELITE(SNR={snr:.2f},R24={r24})", atr14, bar_ts, 1.0
+    dm = (uso_dia > 0.90)
+    mult = (1.35 if r24 else 1.0) * (1.60 if dm else 1.0) * (1.25 if snr >= 1.10 else 1.0) * (1.20 if (r24 and dm) else 1.0)
     return sym, sig, f"{sym}_{'COMPRA' if sig == 1 else 'VENTA'}_SS(SNR={snr:.2f},RSI={rsi14:.0f},m={mult:.2f}x)", atr14, bar_ts, mult
 
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
@@ -190,7 +193,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v47.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v48.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
