@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v46.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v47.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -190,7 +190,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v46.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v47.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
@@ -231,7 +231,7 @@ def ejecutar_sprint_20x():
                     pip_sz = info.point * 10.0
                     if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.18:
                         sl_d = max(10.0 * pip_sz, 2.75 * atr)
-                        rk_base = 0.45 if st.get("rec_prin", False) else (0.40 if cartucho >= c_ini * 1.50 else 0.25)
+                        rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, (bal + float(st.get("retirado", 0.0))) - 3000.0) / 3500.0))))
                         rk_pct = min(0.68, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
                         lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
                         if lote >= info.volume_min:
