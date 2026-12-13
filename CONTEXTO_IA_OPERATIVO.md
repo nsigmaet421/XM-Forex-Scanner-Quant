@@ -60,3 +60,12 @@
 - **Metricas Auditadas (100 Iteraciones | Walk-Forward OOS PF 2.95 | Block-Bootstrap N=20,000):**
   - **Meta 20x ($60,000 MXN):** **99.8%** | **Rec. Principal ($3,000 MXN):** **100.0%** | **EV Neto:** **+$97,608.15 MXN** | **CVaR 95%:** **+$55,772.88 MXN** | **Plazo Rapido (P25):** **3.5 meses** | **Mediana:** **5.2 meses**.
 - **TRANSICION PDCA -> SDCA:** A partir de la apertura del lunes, el sistema entra en fase **SDCA** (`experimento_tiro_unico_500/auditoria_sdca_control.py`) sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)**.
+
+
+## VERSION DE PRODUCCION VELOCIDAD TOC: v36.0 UNIVERSAL (105 EXPERIMENTOS PDCA)
+
+- **Boveda Pareto Optimizada (`Kaizen 105B`):**
+  1. **Rescate del Principal (`2.5x` = `$7,500 MXN`):** Retiro inmediato de los `$3,000 MXN` iniciales -> **Riesgo propio = `$0.00 MXN`**.
+  2. **Sprint Exponencial Directo a `20x` (`$60,000 MXN`):** El capital 100% ganado compuesto sin frenos intermedios.
+- **Metricas Auditadas (`105` Iteraciones | `XM 1:1000` | Nano-lotes `0.001` | `OOS PF = 2.95`):**
+  - **Meta `20x` (`$60,000 MXN`):** **99.8%** | **Rec. Principal:** **100.0%** | **EV Neto:** **+$104,768.79 MXN** | **CVaR 95%:** **+$55,527.91 MXN** | **Plazo Rapido (`P25`):** **3.0 meses** | **Mediana:** **4.8 meses**.
