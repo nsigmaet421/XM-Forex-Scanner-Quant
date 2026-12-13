@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v33.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v34.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -32,7 +32,7 @@ def obtener_cartucho_inicial(moneda: str) -> float:
 
 def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    clave_ver = f"UNIVERSAL_95_{tipo_cuenta}"
+    clave_ver = f"UNIVERSAL_100_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -133,7 +133,7 @@ def evaluar_celula_dual():
         return sym, 0, f"MOMENTUM_DEBIL_RSI14({rsi14:.1f})", atr14, bar_ts, 1.0
 
     r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
-    mult = (1.35 if r24 else 1.0) * (1.40 if (uso_dia > 1.15) else 1.0)
+    mult = (1.35 if r24 else 1.0) * (1.60 if (uso_dia > 1.15) else 1.0)
     return sym, sig, f"{sym}_{'COMPRA' if sig == 1 else 'VENTA'}_SS(SNR={snr:.2f},RSI={rsi14:.0f},m={mult:.2f}x)", atr14, bar_ts, mult
 
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
@@ -190,7 +190,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v33.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v34.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
