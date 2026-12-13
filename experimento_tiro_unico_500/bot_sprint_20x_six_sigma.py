@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v52.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
+BOT SPRINT 20x SIX SIGMA v53.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -197,6 +197,73 @@ def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
         if sl_nuevo is not None:
             mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_nuevo, "tp": p.tp})
 
+
+def evaluar_canales_m5_m30():
+    ahora_utc = datetime.now(timezone.utc)
+    dow, hr = ahora_utc.weekday(), ahora_utc.hour
+    # Canal M5 Apertura (06-08 UTC Oro, 12-14 UTC Yen)
+    for sym_b, h_ini, h_fin, min_atr_p, sp_p in [("GOLD#", 6, 8, 8.0, 2.00), ("USDJPY#", 12, 14, 5.0, 1.25)]:
+        dia_ok = (0 <= dow <= 3) or (dow == 4 and hr == h_ini)
+        if not dia_ok or not (h_ini <= hr < h_fin): continue
+        sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
+        mt5.symbol_select(sym, True)
+        r5 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M5, 0, 320)
+        if r5 is None or len(r5) < 305: continue
+        df = pd.DataFrame(r5[:-1])
+        cl, hi, lo, op = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float), df["open"].astype(float)
+        tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+        atr14 = float(tr.rolling(14).mean().iloc[-1])
+        atr60 = float(tr.rolling(60).mean().iloc[-1])
+        vol_r = atr14 / max(1e-9, atr60)
+        ef = float(cl.ewm(span=20).mean().iloc[-1])
+        es = float(cl.ewm(span=50).mean().iloc[-1])
+        e200 = float(cl.ewm(span=200).mean().iloc[-1])
+        snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
+        ker = float((cl.iloc[-1] - cl.iloc[-11]) / max(1e-9, (cl - cl.shift(1)).abs().iloc[-10:].sum()))
+        ker = abs(ker)
+        pip_sz = mt5.symbol_info(sym).point * 10.0
+        if ker < 0.35 or (atr14 / pip_sz) < min_atr_p or (sp_p * pip_sz) / max(1e-9, atr14) > 0.14 or vol_r <= 1.25 or snr < 0.90:
+            continue
+        max_6h, min_6h = float(hi.iloc[-73:-1].max()), float(lo.iloc[-73:-1].min())
+        max_24h, min_24h = float(hi.iloc[-289:-1].max()), float(lo.iloc[-289:-1].min())
+        c_ult = float(cl.iloc[-1])
+        sig = 1 if (ef > es and c_ult > e200 and c_ult > max_6h) else (-1 if (ef < es and c_ult < e200 and c_ult < min_6h) else 0)
+        if sig == 0: continue
+        r24 = (sig == 1 and c_ult > max_24h) or (sig == -1 and c_ult < min_24h)
+        if dow == 4 and not (snr >= 1.15 and r24): continue
+        mult = (1.35 if r24 else 1.0) * 1.18 * 1.25
+        return sym, sig, "M5_APERTURA_6H", atr14, int(df["time"].iloc[-1]), mult
+
+    # Canal M30 Continuacion (08-12 UTC Oro, 13-17 UTC Yen)
+    if 0 <= dow <= 3:
+        for sym_b, h_ini, h_fin, min_atr_p, sp_p in [("GOLD#", 8, 12, 22.0, 2.00), ("USDJPY#", 13, 17, 15.0, 1.25)]:
+            if not (h_ini <= hr < h_fin): continue
+            sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
+            mt5.symbol_select(sym, True)
+            r30 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M30, 0, 230)
+            if r30 is None or len(r30) < 215: continue
+            df = pd.DataFrame(r30[:-1])
+            cl, hi, lo = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float)
+            tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+            atr14 = float(tr.rolling(14).mean().iloc[-1])
+            atr60 = float(tr.rolling(60).mean().iloc[-1])
+            vol_r = atr14 / max(1e-9, atr60)
+            ef = float(cl.ewm(span=20).mean().iloc[-1])
+            es = float(cl.ewm(span=50).mean().iloc[-1])
+            e200 = float(cl.ewm(span=200).mean().iloc[-1])
+            snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
+            ker = abs(float((cl.iloc[-1] - cl.iloc[-11]) / max(1e-9, (cl - cl.shift(1)).abs().iloc[-10:].sum())))
+            pip_sz = mt5.symbol_info(sym).point * 10.0
+            if ker < 0.35 or (atr14 / pip_sz) < min_atr_p or (sp_p * pip_sz) / max(1e-9, atr14) > 0.11 or vol_r <= 1.20 or snr < 0.95:
+                continue
+            max_24h, min_24h = float(hi.iloc[-49:-1].max()), float(lo.iloc[-49:-1].min())
+            c_ult = float(cl.iloc[-1])
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > max_24h) else (-1 if (ef < es and c_ult < e200 and c_ult < min_24h) else 0)
+            if sig == 0: continue
+            mult = 1.35 * 1.18 * 1.25
+            return sym, sig, "M30_CONT_24H", atr14, int(df["time"].iloc[-1]), mult
+    return None, 0, "", 0.0, 0, 1.0
+
 def ejecutar_sprint_20x():
     if not mt5.initialize(): return
     acc = mt5.account_info()
@@ -207,7 +274,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v52.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v53.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
@@ -222,7 +289,7 @@ def ejecutar_sprint_20x():
                 st["deals_contados"] = len(deals)
             cartucho = max(0.0, c_ini + pnl_bot - float(st.get("boveda_mxn", 0.0)))
             st["cartucho_mxn"] = round(cartucho, 2)
-            for tag, mult_h, ret_h in [("rec_prin", 2.5, 1.0)]:
+            for tag, mult_h, ret_h in []:
                 if not st[tag] and cartucho >= c_ini * mult_h:
                     st[tag] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * ret_h)
                     print(f"[BOVEDA {tag.upper()}] Retira ${c_ini*ret_h:,.2f} {moneda}.")
@@ -238,6 +305,8 @@ def ejecutar_sprint_20x():
                         tr_c = np.maximum(r_c["high"][:-1] - r_c["low"][:-1], np.abs(r_c["high"][:-1] - np.roll(r_c["close"][:-1], 1)))
                         gestionar_posiciones_dual(s_real, float(np.mean(tr_c[-14:])), inf_c, mt5.ORDER_FILLING_FOK if (inf_c.filling_mode & 1) else mt5.ORDER_FILLING_IOC)
             sym, sig, motivo, atr, bar_ts, mult = evaluar_celula_dual()
+            if not sym:
+                sym, sig, motivo, atr, bar_ts, mult = evaluar_canales_m5_m30()
             if sym:
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
@@ -248,8 +317,8 @@ def ejecutar_sprint_20x():
                     pip_sz = info.point * 10.0
                     if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.11:
                         sl_d = max(10.0 * pip_sz, 2.75 * atr)
-                        rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, (bal + float(st.get("retirado", 0.0))) - 3000.0) / 3500.0))))
-                        rk_pct = min(0.68, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
+                        rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, cartucho - 3000.0) / 3500.0))))
+                        rk_pct = min(0.78, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
                         lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
                         if lote >= info.volume_min:
                             pr = tick.ask if sig == 1 else tick.bid
