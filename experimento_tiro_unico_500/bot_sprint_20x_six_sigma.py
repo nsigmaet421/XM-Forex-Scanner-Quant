@@ -1,5 +1,5 @@
 """
-BOT SPRINT 20x SIX SIGMA v40.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
+BOT SPRINT 20x SIX SIGMA v41.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG16)
 Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
 Activos Clase A Secuenciales (M15 | Martes a Jueves):
   1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
@@ -190,7 +190,7 @@ def ejecutar_sprint_20x():
         mt5.shutdown(); return
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v40.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== SPRINT 20x v41.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
     while True:
         try:
             st = cargar_estado(tipo_cuenta, cartucho_ini)
