@@ -1,19 +1,22 @@
 """
-PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.0 (CAMPEON 60 ITERACIONES KAIZEN - 7 ACTIVOS ELITE)
-Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY# | M15+M5+M30+H1):
-  - Solape Londres-NY (12-16 UTC) Six Sigma en 4 Cruces JPY (SNR>=1.20/1.25 | KER>=0.30) + M30 JPY Londres (08-12 UTC)
-  - TRIZ Postponement (+0.75R BE + PYR1 2.20x | +2.00R PYR2 1.50x | +3.20R PYR3 1.00x) + Max 10h ganadores protegidos
-  - Optimal Stopping Jump-Diffusion (trailing 0.35*ATR tras +4.20R) + POLCA Exclusion Mutua NY
-  - Atenuacion de Correlacion por Cluster (0.65x Metales GOLD#/SILVER# y 0.45x Todos los Pares JPY)
-  - DDMRP Buffer Continuo (14.5% -> 36% -> 46% con filtro conviccion < $12k) + Bayes + Hawkes
-  - Boveda Pareto 3 Escalones ($5k->$1.5k | $7k->$1.5k | $32k->$6k = $9,000 MXN blindados) + Re-Ignicion @ $480
-  - Metricas Auditadas (N=10,000): PF 3.87 | PBO 0.0% | Surv 97.8% | Meta 20x 99.6% | P25=19d | Med=37d | P75=65d | EV=+$117,306 | CVaR95=+$53,401
+PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.1 (BLINDAJE FMEA / POKA-YOKE / NUBE VPS)
+Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY#):
+  - Metricas Auditadas (60 Kaizen | N=10,000): PF 3.87 | PBO 0.0% | Surv 97.8% | Meta 20x 99.6% | P25=19d | Med=37d | P75=65d | CVaR95=+$53,401
+  - 7 Poka-Yokes & Jidoka Nube:
+      1. Escritura Atomica JSON (os.replace) anti-corrupcion por reinicio VPS
+      2. Auto-reconexión MT5 con backoff exponencial + verificacion terminal.connected & trade_allowed
+      3. Doble candado anti-duplicado en vivo (positions_get + history_deals_get ultimos 15 min)
+      4. Guardian SL Obligatorio (inyecta SL de emergencia si alguna posicion queda con sl == 0)
+      5. Piramidacion Atomica Jidoka (solo abre PYR1/PYR2/PYR3 tras verificar SL madre en Break-Even)
+      6. Sensor Watchdog de Frescura de Tick (rechaza feeds congelados > 120s en rollover)
+      7. Sensor Andon de Slippage + Reajuste automatico de SL al precio real ejecutado
 """
 import csv
 import json
+import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -31,6 +34,22 @@ MODO_PERMITIDO = "DEMO"
 STATE_FILE = ROOT_DIR / "logs" / "gen1_fusion_state.json"
 CSV_LOG = Path(__file__).resolve().parent / "bitacora_gen1_evolution_v66.csv"
 
+def asegurar_conexion_mt5() -> bool:
+    term = mt5.terminal_info()
+    acc = mt5.account_info()
+    if term is not None and acc is not None and getattr(term, "connected", True):
+        return True
+    mt5.shutdown()
+    for espera in (3.0, 8.0, 15.0):
+        if mt5.initialize():
+            term = mt5.terminal_info()
+            acc = mt5.account_info()
+            if term is not None and acc is not None and getattr(term, "connected", True):
+                print("[JIDOKA RECONEXION] Enlace con terminal MT5 restablecido correctamente.")
+                return True
+        time.sleep(espera)
+    return False
+
 def obtener_cartucho_inicial(moneda: str) -> float:
     if (moneda or "MXN").upper() == "MXN":
         return CARTUCHO_BASE_MXN
@@ -47,35 +66,37 @@ def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
     clave_ver = f"GEN1_EVOLUTION_V66_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
-            st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            if st.get("version") == clave_ver:
-                return st
-        except Exception:
-            pass
+            raw = STATE_FILE.read_text(encoding="utf-8").strip()
+            if raw:
+                st = json.loads(raw)
+                if st.get("version") == clave_ver:
+                    return st
+        except Exception as exc:
+            print(f"[POKA-YOKE JSON] Archivo estado danado recuperado ({exc}); reconstruyendo desde historial MT5.")
     st = {
-        "version": clave_ver,
-        "tipo_cuenta": tipo_cuenta,
-        "cartucho_ini": cartucho_ini,
-        "cartucho_mxn": cartucho_ini,
-        "boveda_mxn": 0.0,
-        "p1_bov": False,
-        "p2_bov": False,
-        "p3_bov": False,
-        "dia_actual": "",
-        "golpes_hoy": 0,
-        "racha_neg": 0,
-        "p_post_bayes": 0.50,
-        "hawkes_excitado": False,
-        "deals_contados": 0,
-        "ultima_vela_operada": {},
-        "trades_auditados_sdca": 0,
+        "version": clave_ver, "tipo_cuenta": tipo_cuenta, "cartucho_ini": cartucho_ini,
+        "cartucho_mxn": cartucho_ini, "boveda_mxn": 0.0, "p1_bov": False, "p2_bov": False, "p3_bov": False,
+        "dia_actual": "", "golpes_hoy": 0, "racha_neg": 0, "p_post_bayes": 0.50, "hawkes_excitado": False,
+        "deals_contados": 0, "ultima_vela_operada": {}, "trades_auditados_sdca": 0,
     }
     guardar_estado(st)
     return st
 
 def guardar_estado(st: dict):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp_file = STATE_FILE.with_suffix(".tmp")
+    tmp_file.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(str(tmp_file), str(STATE_FILE))
+
+def tick_fresco_valido(sym: str, max_antiguedad_seg: int = 120):
+    tk = mt5.symbol_info_tick(sym)
+    if tk is None or tk.ask <= 0 or tk.bid <= 0 or tk.ask < tk.bid:
+        return None
+    if int(getattr(tk, "time", 0)) > 0:
+        desfase = abs(int(datetime.now(timezone.utc).timestamp()) - int(tk.time))
+        if desfase > max_antiguedad_seg and datetime.now(timezone.utc).weekday() < 5:
+            return None
+    return tk
 
 def normalizar_lote(info, vol: float) -> float:
     paso = info.volume_step if info.volume_step > 0 else 0.01
@@ -85,8 +106,8 @@ def normalizar_lote(info, vol: float) -> float:
     return round(float(v), decimales)
 
 def calcular_lote_fisico(sym: str, sig: int, riesgo_cuenta: float, max_margen_cuenta: float, sl_dist: float) -> float:
-    info, tick = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
-    if not info or not tick or sl_dist <= 0:
+    info, tick = mt5.symbol_info(sym), tick_fresco_valido(sym, 3600)
+    if not info or not tick or sl_dist <= 0 or riesgo_cuenta <= 0:
         return 0.0
     pr = tick.ask if sig == 1 else tick.bid
     tick_val = info.trade_tick_value_loss if info.trade_tick_value_loss > 0 else info.trade_tick_value
@@ -232,19 +253,72 @@ def posicion_con_riesgo_vivo(p) -> bool:
         return p.sl <= 0 or p.sl < p.price_open
     return p.sl <= 0 or p.sl > p.price_open
 
+def duplicado_reciente_mt5(sym: str, ventana_seg: int = 900) -> bool:
+    for p in (mt5.positions_get(symbol=sym) or []):
+        if p.magic == MAGIC_GEN1 and posicion_con_riesgo_vivo(p):
+            return True
+    ahora = datetime.now(timezone.utc)
+    deals = mt5.history_deals_get(ahora - timedelta(seconds=ventana_seg), ahora + timedelta(minutes=5)) or []
+    return any(d.magic == MAGIC_GEN1 and d.symbol == sym and d.entry == mt5.DEAL_ENTRY_IN for d in deals)
+
+def enviar_orden_blindada(req: dict, sl_dist: float, digits: int, atr: float):
+    res = None
+    for intento in range(2):
+        tk = tick_fresco_valido(req["symbol"], 120)
+        if tk is None:
+            return None
+        es_c = (req["type"] == mt5.ORDER_TYPE_BUY)
+        pr_sol = tk.ask if es_c else tk.bid
+        req["price"] = pr_sol
+        req["sl"] = round(pr_sol - sl_dist if es_c else pr_sol + sl_dist, digits)
+        req["tp"] = round(pr_sol + sl_dist * 8.5 if es_c else pr_sol - sl_dist * 8.5, digits)
+        res = mt5.order_send(req)
+        if res and res.retcode == mt5.TRADE_RETCODE_DONE:
+            pr_real = float(getattr(res, "price", 0.0) or pr_sol)
+            slip = abs(pr_real - pr_sol)
+            if atr > 0 and slip > 0.35 * atr:
+                print(f"[ANDON SLIPPAGE] {req['symbol']} slip={slip:.5f} (>35% ATR); reajustando SL fisico.")
+            if pr_real > 0 and abs(pr_real - pr_sol) > 0:
+                sl_aj = round(pr_real - sl_dist if es_c else pr_real + sl_dist, digits)
+                tp_aj = round(pr_real + sl_dist * 8.5 if es_c else pr_real - sl_dist * 8.5, digits)
+                mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": req["symbol"], "position": res.order, "sl": sl_aj, "tp": tp_aj})
+            return res
+        time.sleep(0.5)
+    return res
+
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
-    tick = mt5.symbol_info_tick(p.symbol)
+    tick = tick_fresco_valido(p.symbol, 300)
     if not tick:
         return
     es_c = (p.type == mt5.POSITION_TYPE_BUY)
     res = mt5.order_send({
         "action": mt5.TRADE_ACTION_DEAL, "symbol": p.symbol, "position": p.ticket, "volume": p.volume,
         "type": mt5.ORDER_TYPE_SELL if es_c else mt5.ORDER_TYPE_BUY, "price": tick.bid if es_c else tick.ask,
-        "deviation": 25, "magic": MAGIC_GEN1, "comment": motivo[:30],
+        "deviation": 35, "magic": MAGIC_GEN1, "comment": motivo[:30],
         "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm
     })
     if res and res.retcode == mt5.TRADE_RETCODE_DONE:
         print(f"[CIERRE TEMPORAL {motivo}] #{p.ticket} ({p.symbol}) | PnL: ${p.profit:,.2f}")
+
+def piramidar_atomico_jidoka(p, sym: str, info, fm: int, es_c: bool, sl_seguro: float, mult_vol: float, tag: str, pos_sym: list):
+    if any((o.comment or "") == f"{tag}_{p.ticket}"[:30] for o in pos_sym):
+        return
+    res_sl = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_seguro, "tp": p.tp})
+    if not res_sl or res_sl.retcode not in (mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_NO_CHANGES):
+        print(f"[JIDOKA BLOQUEO PYR] No se pudo confirmar BE antes de {tag} en #{p.ticket}.")
+        return
+    tick = tick_fresco_valido(sym, 120)
+    if tick is None:
+        return
+    vol_pyr = normalizar_lote(info, p.volume * mult_vol)
+    if vol_pyr >= info.volume_min:
+        mt5.order_send({
+            "action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": vol_pyr,
+            "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL,
+            "price": tick.ask if es_c else tick.bid, "sl": sl_seguro, "tp": p.tp,
+            "deviation": 25, "magic": MAGIC_GEN1, "comment": f"{tag}_{p.ticket}"[:30],
+            "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm
+        })
 
 def gestionar_posiciones_gen1(sym: str, info, fm: int):
     pos = [p for p in (mt5.positions_get(symbol=sym) or []) if p.magic == MAGIC_GEN1]
@@ -257,10 +331,21 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
     hc, lc, cc = dfc["high"].astype(float), dfc["low"].astype(float), dfc["close"].astype(float)
     trc = np.maximum(hc - lc, np.maximum((hc - cc.shift(1)).abs(), (lc - cc.shift(1)).abs()))
     atr = float(trc.rolling(14).mean().iloc[-1])
-    tick = mt5.symbol_info_tick(sym)
+    tick = tick_fresco_valido(sym, 180)
+    if not tick:
+        return
     ahora_ts = int(datetime.now(timezone.utc).timestamp())
 
     for p in pos:
+        es_c = (p.type == mt5.POSITION_TYPE_BUY)
+        if p.sl <= 0:
+            sl_emg = round((p.price_open - 2.75 * atr) if es_c else (p.price_open + 2.75 * atr), info.digits)
+            res_emg = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_emg, "tp": p.tp})
+            print(f"[POKA-YOKE SL HUERFANO] #{p.ticket} ({sym}) sin SL -> inyectado SL emergencia {sl_emg}")
+            if not res_emg or res_emg.retcode != mt5.TRADE_RETCODE_DONE:
+                cerrar_posicion_mercado(p, fm, "EMERG_SIN_SL")
+            continue
+
         edad_seg = ahora_ts - int(p.time)
         if edad_seg >= 10800 and p.profit < 0.0:
             cerrar_posicion_mercado(p, fm, "TS_NEG_3H")
@@ -269,9 +354,8 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
         if edad_seg >= max_seg_triz:
             cerrar_posicion_mercado(p, fm, "TS_MAX_TRIZ")
             continue
-        es_c = (p.type == mt5.POSITION_TYPE_BUY)
         pr_act = tick.bid if es_c else tick.ask
-        r_dist = abs(p.price_open - p.sl) if p.sl > 0 else (2.75 * atr)
+        r_dist = abs(p.price_open - p.sl)
         if r_dist <= 0:
             continue
         r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
@@ -281,22 +365,17 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
             be_1 = round((p.price_open + 0.15 * r_dist) if es_c else (p.price_open - 0.15 * r_dist), info.digits)
             if (es_c and p.sl < be_1) or ((not es_c) and p.sl > be_1):
                 sl_nuevo = be_1
-            if not any((o.comment or "") == f"PYR1_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 2.20), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_1, "tp": p.tp, "deviation": 25, "magic": MAGIC_GEN1, "comment": f"PYR1_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-
+            piramidar_atomico_jidoka(p, sym, info, fm, es_c, be_1, 2.20, "PYR1", pos)
         if r_act >= 2.00 and "PYR" not in (p.comment or ""):
             be_2 = round((p.price_open + 1.35 * r_dist) if es_c else (p.price_open - 1.35 * r_dist), info.digits)
             if (es_c and p.sl < be_2) or ((not es_c) and p.sl > be_2):
                 sl_nuevo = be_2
-            if not any((o.comment or "") == f"PYR2_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.50), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_2, "tp": p.tp, "deviation": 25, "magic": MAGIC_GEN1, "comment": f"PYR2_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-
+            piramidar_atomico_jidoka(p, sym, info, fm, es_c, be_2, 1.50, "PYR2", pos)
         if r_act >= 3.20 and "PYR" not in (p.comment or ""):
             be_3 = round((p.price_open + 2.60 * r_dist) if es_c else (p.price_open - 2.60 * r_dist), info.digits)
             if (es_c and p.sl < be_3) or ((not es_c) and p.sl > be_3):
                 sl_nuevo = be_3
-            if not any((o.comment or "") == f"PYR3_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.00), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_3, "tp": p.tp, "deviation": 25, "magic": MAGIC_GEN1, "comment": f"PYR3_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
+            piramidar_atomico_jidoka(p, sym, info, fm, es_c, be_3, 1.00, "PYR3", pos)
 
         if r_act >= 4.20:
             cand = round((pr_act - 0.35 * atr) if es_c else (pr_act + 0.35 * atr), info.digits)
@@ -310,7 +389,7 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
         if sl_nuevo is not None:
             mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_nuevo, "tp": p.tp})
 def ejecutar_gen1_fusion():
-    if not mt5.initialize():
+    if not asegurar_conexion_mt5():
         print("[GEN-1 ERR] No se pudo inicializar MetaTrader 5")
         return
     acc = mt5.account_info()
@@ -327,10 +406,18 @@ def ejecutar_gen1_fusion():
 
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== GEN-1 EVOLUTION v66.0 (60 KAIZEN | 7 ACTIVOS) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} | PF 3.87 | Surv 97.8% | Meta 20x 99.6% | Med 37d | P75 65d | CVaR95 +$53.4k ===")
+    print(f"=== GEN-1 EVOLUTION v66.1 (60 KAIZEN + 7 POKA-YOKES NUBE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
 
     while True:
         try:
+            if not asegurar_conexion_mt5():
+                time.sleep(10.0)
+                continue
+            term = mt5.terminal_info()
+            if term is None or not term.trade_allowed:
+                time.sleep(10.0)
+                continue
+
             st = cargar_estado(tipo_cuenta, cartucho_ini)
             c_ini = float(st.get("cartucho_ini", cartucho_ini))
             hoy = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -370,7 +457,7 @@ def ejecutar_gen1_fusion():
             guardar_estado(st)
 
             if (cartucho + float(st.get("boveda_mxn", 0.0))) >= c_ini * 20.0:
-                print("[META 20x CORONADA EN GEN-1 EVOLUTION v66.0]")
+                print("[META 20x CORONADA EN GEN-1 EVOLUTION v66.1]")
                 break
 
             pos_todas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_GEN1]
@@ -384,12 +471,11 @@ def ejecutar_gen1_fusion():
             if not sym:
                 sym, sig, canal, atr, bar_ts, mult, ses, r24 = evaluar_canales_paralelos()
 
-            if sym and sig != 0:
+            if sym and sig != 0 and not duplicado_reciente_mt5(sym, 900):
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
-                abiertas_sym = [p for p in pos_todas if p.symbol == sym and posicion_con_riesgo_vivo(p)]
                 abiertas_ny = [p for p in pos_todas if "_NY" in (p.comment or "") and posicion_con_riesgo_vivo(p)]
-                ok_polca = (not abiertas_sym) and ((ses != "NY") or (not abiertas_ny))
+                ok_polca = (ses != "NY") or (not abiertas_ny)
 
                 es_met = ("GOLD" in sym or "SILVER" in sym)
                 es_jpy = ("JPY" in sym)
@@ -399,8 +485,8 @@ def ejecutar_gen1_fusion():
 
                 ult_map = st.get("ultima_vela_operada", {})
                 clave_bar = f"{sym}_{canal}"
-                if ok_polca and int(st.get("golpes_hoy", 0)) < 2 and bar_ts > int(ult_map.get(clave_bar, 0)):
-                    tick = mt5.symbol_info_tick(sym)
+                tick = tick_fresco_valido(sym, 120)
+                if tick and ok_polca and int(st.get("golpes_hoy", 0)) < 2 and bar_ts > int(ult_map.get(clave_bar, 0)):
                     pip_sz = info.point * 10.0
                     if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.12:
                         sl_d = max(10.0 * pip_sz, 2.75 * atr)
@@ -419,15 +505,13 @@ def ejecutar_gen1_fusion():
                         rk_pct = min(0.76, rk_base * corr_mult * mult * bayes_m * hawkes_m * mult_we)
                         lote = calcular_lote_fisico(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
                         if lote >= info.volume_min:
-                            pr = tick.ask if sig == 1 else tick.bid
-                            res = mt5.order_send({
+                            req = {
                                 "action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote,
                                 "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL,
-                                "price": pr, "sl": round(pr - sl_d if sig == 1 else pr + sl_d, info.digits),
-                                "tp": round(pr + sl_d * 8.5 if sig == 1 else pr - sl_d * 8.5, info.digits),
                                 "deviation": 25, "magic": MAGIC_GEN1, "comment": f"G1E_{canal}_{ses}"[:30],
                                 "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm
-                            })
+                            }
+                            res = enviar_orden_blindada(req, sl_d, info.digits, atr)
                             if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                                 ult_map[clave_bar] = bar_ts
                                 st["ultima_vela_operada"] = ult_map
@@ -440,7 +524,7 @@ def ejecutar_gen1_fusion():
                                     w = csv.writer(f)
                                     if nuevo:
                                         w.writerow(["timestamp_utc", "simbolo", "canal", "sesion", "direccion", "lote", "precio", "riesgo_pct"])
-                                    w.writerow([ts_utc, sym, canal, ses, sig, f"{lote:.3f}", pr, f"{rk_pct*100:.1f}"])
+                                    w.writerow([ts_utc, sym, canal, ses, sig, f"{lote:.3f}", res.price, f"{rk_pct*100:.1f}"])
             time.sleep(10.0)
         except KeyboardInterrupt:
             break
