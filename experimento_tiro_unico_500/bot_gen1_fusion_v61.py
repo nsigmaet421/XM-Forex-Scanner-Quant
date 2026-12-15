@@ -1,5 +1,5 @@
 """
-PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v65.1 (CAMPEON 47 ITERACIONES KAIZEN - 7 ACTIVOS ELITE)
+PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v65.2 (CAMPEON 47 ITERACIONES KAIZEN - 7 ACTIVOS ELITE)
 Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY# | M15+M5+M30+H1):
   - TRIZ Postponement (+0.75R BE + PYR1 2.20x | +2.00R PYR2 1.50x | +3.20R PYR3 1.00x)
   - Optimal Stopping Jump-Diffusion (trailing 0.35*ATR tras +4.20R) + POLCA Exclusion Mutua NY
@@ -43,7 +43,7 @@ def obtener_cartucho_inicial(moneda: str) -> float:
 
 def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    clave_ver = f"GEN1_EVOLUTION_V65_1_{tipo_cuenta}"
+    clave_ver = f"GEN1_EVOLUTION_V65_2_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -101,7 +101,7 @@ def evaluar_m15_base():
     ahora = datetime.now(timezone.utc)
     dow, hr = ahora.weekday(), ahora.hour
     if not (0 <= dow <= 3):
-        return None, 0, "", 0.0, 0, 1.0, ""
+        return None, 0, "", 0.0, 0, 1.0, "", False
     candidatos = []
     if 6 <= hr < 11:
         candidatos.append(("GOLD#", 15.0, 0.10, "LON", 0.00))
@@ -116,7 +116,7 @@ def evaluar_m15_base():
     if 6 <= hr < 15:
         candidatos.append(("SILVER#", 12.0, 0.01, "SLV", 0.00))
     if not candidatos:
-        return None, 0, "", 0.0, 0, 1.0, ""
+        return None, 0, "", 0.0, 0, 1.0, "", False
 
     for sym_b, min_atr_p, pip_sz, ses, min_snr_extra in candidatos:
         sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
@@ -168,13 +168,13 @@ def evaluar_m15_base():
         r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
         mult = (1.35 if r24 else 1.0) * (1.25 if snr >= 1.10 else 1.0)
         return sym, sig, f"M15_{ses}", atr14, bar_ts, mult, ses, r24
-    return None, 0, "", 0.0, 0, 1.0, "", False
+    return None, 0, "", 0.0, 0, 1.0, "", False, False
 
 def evaluar_canales_paralelos():
     ahora = datetime.now(timezone.utc)
     dow, hr = ahora.weekday(), ahora.hour
     if not (0 <= dow <= 3):
-        return None, 0, "", 0.0, 0, 1.0, "", False
+        return None, 0, "", 0.0, 0, 1.0, "", False, False
 
     canales = (
         ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "GOLD#",    6,  8,  8.0, 0.35, 0.90, "LON"),
@@ -217,7 +217,7 @@ def evaluar_canales_paralelos():
         if sig == 0:
             continue
         return sym, sig, cname, atr14, int(df["time"].iloc[-1]), 1.35 * 1.25, ses, True
-    return None, 0, "", 0.0, 0, 1.0, "", False
+    return None, 0, "", 0.0, 0, 1.0, "", False, False
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
     tick = mt5.symbol_info_tick(p.symbol)
     if not tick:
@@ -251,8 +251,9 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
         if edad_seg >= 10800 and p.profit < 0.0:
             cerrar_posicion_mercado(p, fm, "TS_NEG_3H")
             continue
-        if edad_seg >= 28800:
-            cerrar_posicion_mercado(p, fm, "TS_MAX_8H")
+        max_seg_triz = 36000 if not posicion_con_riesgo_vivo(p) else 28800
+        if edad_seg >= max_seg_triz:
+            cerrar_posicion_mercado(p, fm, "TS_MAX_TRIZ")
             continue
         es_c = (p.type == mt5.POSITION_TYPE_BUY)
         pr_act = tick.bid if es_c else tick.ask
@@ -317,7 +318,7 @@ def ejecutar_gen1_fusion():
 
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== GEN-1 EVOLUTION v65.1 (7 ACTIVOS ELITE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} | PF 4.17 | Surv 97.8% | Meta 20x 99.5% | Med 43d | CVaR95 +$51.3k ===")
+    print(f"=== GEN-1 EVOLUTION v65.2 (7 ACTIVOS ELITE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} | PF 4.09 | Surv 97.6% | Meta 20x 99.5% | Med 43d | P75 74d | CVaR95 +$52.1k ===")
 
     while True:
         try:
@@ -368,7 +369,7 @@ def ejecutar_gen1_fusion():
             guardar_estado(st)
 
             if (cartucho + float(st.get("boveda_mxn", 0.0))) >= c_ini * 20.0:
-                print("[META 20x CORONADA EN GEN-1 EVOLUTION v65.1]")
+                print("[META 20x CORONADA EN GEN-1 EVOLUTION v65.2]")
                 break
 
             pos_todas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_GEN1]
