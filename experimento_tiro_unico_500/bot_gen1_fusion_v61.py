@@ -1,12 +1,13 @@
 """
-PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v65.2 (CAMPEON 47 ITERACIONES KAIZEN - 7 ACTIVOS ELITE)
+PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.0 (CAMPEON 60 ITERACIONES KAIZEN - 7 ACTIVOS ELITE)
 Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY# | M15+M5+M30+H1):
-  - TRIZ Postponement (+0.75R BE + PYR1 2.20x | +2.00R PYR2 1.50x | +3.20R PYR3 1.00x)
+  - Solape Londres-NY (12-16 UTC) Six Sigma en 4 Cruces JPY (SNR>=1.20/1.25 | KER>=0.30) + M30 JPY Londres (08-12 UTC)
+  - TRIZ Postponement (+0.75R BE + PYR1 2.20x | +2.00R PYR2 1.50x | +3.20R PYR3 1.00x) + Max 10h ganadores protegidos
   - Optimal Stopping Jump-Diffusion (trailing 0.35*ATR tras +4.20R) + POLCA Exclusion Mutua NY
-  - Atenuacion de Correlacion por Cluster (0.65x Metales GOLD#/SILVER# y 0.45x Cruces JPY Londres)
+  - Atenuacion de Correlacion por Cluster (0.65x Metales GOLD#/SILVER# y 0.45x Todos los Pares JPY)
   - DDMRP Buffer Continuo (14.5% -> 36% -> 46% con filtro conviccion < $12k) + Bayes + Hawkes
   - Boveda Pareto 3 Escalones ($5k->$1.5k | $7k->$1.5k | $32k->$6k = $9,000 MXN blindados) + Re-Ignicion @ $480
-  - Metricas Auditadas (N=10,000): PF 3.85 | PBO 0.0% | Surv 97.1% | Meta 20x 99.4% | P25=22d | Med=42d | P75=75d | EV=+$121,671 | CVaR95=+$51,088
+  - Metricas Auditadas (N=10,000): PF 3.87 | PBO 0.0% | Surv 97.8% | Meta 20x 99.6% | P25=19d | Med=37d | P75=65d | EV=+$117,306 | CVaR95=+$53,401
 """
 import csv
 import json
@@ -24,11 +25,11 @@ if str(ROOT_DIR) not in sys.path:
 
 from xm_forex.indicators import perm_entropy
 
-MAGIC_GEN1 = 65202600
+MAGIC_GEN1 = 66202600
 CARTUCHO_BASE_MXN = 3000.0
 MODO_PERMITIDO = "DEMO"
 STATE_FILE = ROOT_DIR / "logs" / "gen1_fusion_state.json"
-CSV_LOG = Path(__file__).resolve().parent / "bitacora_gen1_evolution_v65.csv"
+CSV_LOG = Path(__file__).resolve().parent / "bitacora_gen1_evolution_v66.csv"
 
 def obtener_cartucho_inicial(moneda: str) -> float:
     if (moneda or "MXN").upper() == "MXN":
@@ -43,7 +44,7 @@ def obtener_cartucho_inicial(moneda: str) -> float:
 
 def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    clave_ver = f"GEN1_EVOLUTION_V65_2_{tipo_cuenta}"
+    clave_ver = f"GEN1_EVOLUTION_V66_{tipo_cuenta}"
     if STATE_FILE.exists():
         try:
             st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -104,21 +105,25 @@ def evaluar_m15_base():
         return None, 0, "", 0.0, 0, 1.0, "", False
     candidatos = []
     if 6 <= hr < 11:
-        candidatos.append(("GOLD#", 15.0, 0.10, "LON", 0.00))
+        candidatos.append(("GOLD#", 15.0, 0.10, "LON", 0.00, 0.26))
     if 7 <= hr < 11:
-        candidatos.append(("EURJPY#", 10.0, 0.01, "LON", 0.95))
-        candidatos.append(("GBPJPY#", 14.0, 0.01, "LON", 0.95))
-        candidatos.append(("CHFJPY#", 10.0, 0.01, "LON", 1.00))
-        candidatos.append(("CADJPY#", 10.0, 0.01, "LON", 1.00))
+        candidatos.append(("EURJPY#", 10.0, 0.01, "LON", 0.95, 0.26))
+        candidatos.append(("GBPJPY#", 14.0, 0.01, "LON", 0.95, 0.26))
+        candidatos.append(("CHFJPY#", 10.0, 0.01, "LON", 1.00, 0.26))
+        candidatos.append(("CADJPY#", 10.0, 0.01, "LON", 1.00, 0.26))
     if 12 <= hr < 16:
-        candidatos.append(("USDJPY#", 10.0, 0.01, "NY", 0.00))
-        candidatos.append(("GOLD#", 15.0, 0.10, "NY", 0.00))
+        candidatos.append(("USDJPY#", 10.0, 0.01, "NY",  0.00, 0.26))
+        candidatos.append(("GOLD#",   15.0, 0.10, "NY",  0.00, 0.26))
+        candidatos.append(("EURJPY#", 10.0, 0.01, "JNY", 1.20, 0.30))
+        candidatos.append(("GBPJPY#", 14.0, 0.01, "JNY", 1.20, 0.30))
+        candidatos.append(("CHFJPY#", 10.0, 0.01, "JNY", 1.25, 0.30))
+        candidatos.append(("CADJPY#", 10.0, 0.01, "JNY", 1.25, 0.30))
     if 6 <= hr < 15:
-        candidatos.append(("SILVER#", 12.0, 0.01, "SLV", 0.00))
+        candidatos.append(("SILVER#", 12.0, 0.01, "SLV", 0.00, 0.26))
     if not candidatos:
         return None, 0, "", 0.0, 0, 1.0, "", False
 
-    for sym_b, min_atr_p, pip_sz, ses, min_snr_extra in candidatos:
+    for sym_b, min_atr_p, pip_sz, ses, min_snr_extra, ker_extra in candidatos:
         sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
         if not mt5.symbol_select(sym, True):
             continue
@@ -145,7 +150,7 @@ def evaluar_m15_base():
         ker = float(((cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)).iloc[-1])
         ent = float(perm_entropy(cl, 30).iloc[-1])
         c_act, o_act = float(cl.iloc[-1]), float(op.iloc[-1])
-        if ent > 0.96 or ker < 0.26 or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
+        if ent > 0.96 or ker < ker_extra or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
             continue
 
         ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
@@ -168,13 +173,13 @@ def evaluar_m15_base():
         r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
         mult = (1.35 if r24 else 1.0) * (1.25 if snr >= 1.10 else 1.0)
         return sym, sig, f"M15_{ses}", atr14, bar_ts, mult, ses, r24
-    return None, 0, "", 0.0, 0, 1.0, "", False, False
+    return None, 0, "", 0.0, 0, 1.0, "", False
 
 def evaluar_canales_paralelos():
     ahora = datetime.now(timezone.utc)
     dow, hr = ahora.weekday(), ahora.hour
     if not (0 <= dow <= 3):
-        return None, 0, "", 0.0, 0, 1.0, "", False, False
+        return None, 0, "", 0.0, 0, 1.0, "", False
 
     canales = (
         ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "GOLD#",    6,  8,  8.0, 0.35, 0.90, "LON"),
@@ -186,6 +191,10 @@ def evaluar_canales_paralelos():
         ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "CADJPY#",  7,  9,  6.0, 0.35, 1.00, "LON"),
         ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "GOLD#",    8, 12, 22.0, 0.35, 0.95, "LON"),
         ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "USDJPY#", 13, 17, 15.0, 0.35, 0.95, "NY"),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "EURJPY#",  8, 12, 12.0, 0.35, 1.00, "LON"),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "GBPJPY#",  8, 12, 16.0, 0.35, 1.00, "LON"),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "CHFJPY#",  8, 12, 12.0, 0.35, 1.00, "LON"),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "CADJPY#",  8, 12, 12.0, 0.35, 1.00, "LON"),
         ("H1_TEND",  mt5.TIMEFRAME_H1,  220, 24, "GOLD#",    7, 17, 30.0, 0.35, 1.00, "ALL"),
         ("H1_TEND",  mt5.TIMEFRAME_H1,  220, 24, "USDJPY#",  7, 17, 20.0, 0.35, 1.00, "ALL"),
     )
@@ -217,7 +226,12 @@ def evaluar_canales_paralelos():
         if sig == 0:
             continue
         return sym, sig, cname, atr14, int(df["time"].iloc[-1]), 1.35 * 1.25, ses, True
-    return None, 0, "", 0.0, 0, 1.0, "", False, False
+    return None, 0, "", 0.0, 0, 1.0, "", False
+def posicion_con_riesgo_vivo(p) -> bool:
+    if p.type == mt5.POSITION_TYPE_BUY:
+        return p.sl <= 0 or p.sl < p.price_open
+    return p.sl <= 0 or p.sl > p.price_open
+
 def cerrar_posicion_mercado(p, fm: int, motivo: str):
     tick = mt5.symbol_info_tick(p.symbol)
     if not tick:
@@ -286,20 +300,15 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
 
         if r_act >= 4.20:
             cand = round((pr_act - 0.35 * atr) if es_c else (pr_act + 0.35 * atr), info.digits)
-            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)):
+            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or 1e9)):
                 sl_nuevo = cand
         elif r_act >= 2.20:
             tr_mult = 0.55 if r_act >= 3.20 else (0.80 if r_act >= 2.00 else 1.60)
             cand = round((pr_act - tr_mult * atr) if es_c else (pr_act + tr_mult * atr), info.digits)
-            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)):
+            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or 1e9)):
                 sl_nuevo = cand
         if sl_nuevo is not None:
             mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_nuevo, "tp": p.tp})
-def posicion_con_riesgo_vivo(p) -> bool:
-    if p.type == mt5.POSITION_TYPE_BUY:
-        return p.sl <= 0 or p.sl < p.price_open
-    return p.sl <= 0 or p.sl > p.price_open
-
 def ejecutar_gen1_fusion():
     if not mt5.initialize():
         print("[GEN-1 ERR] No se pudo inicializar MetaTrader 5")
@@ -318,7 +327,7 @@ def ejecutar_gen1_fusion():
 
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== GEN-1 EVOLUTION v65.2 (7 ACTIVOS ELITE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} | PF 4.09 | Surv 97.6% | Meta 20x 99.5% | Med 43d | P75 74d | CVaR95 +$52.1k ===")
+    print(f"=== GEN-1 EVOLUTION v66.0 (60 KAIZEN | 7 ACTIVOS) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} | PF 3.87 | Surv 97.8% | Meta 20x 99.6% | Med 37d | P75 65d | CVaR95 +$53.4k ===")
 
     while True:
         try:
@@ -345,31 +354,23 @@ def ejecutar_gen1_fusion():
 
             cartucho = max(0.0, c_ini + pnl_bot - float(st.get("boveda_mxn", 0.0)))
             if not st.get("p1_bov", False) and cartucho >= c_ini * (5000.0 / 3000.0):
-                st["p1_bov"] = True
-                st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 0.50)
-                cartucho -= (c_ini * 0.50)
+                st["p1_bov"] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 0.50); cartucho -= (c_ini * 0.50)
                 print(f"[BOVEDA PASO 1] 50% inicial rescatado (${c_ini*0.50:,.2f} {moneda}) blindados.")
             if st.get("p1_bov", False) and not st.get("p2_bov", False) and cartucho >= c_ini * (7000.0 / 3000.0):
-                st["p2_bov"] = True
-                st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 0.50)
-                cartucho -= (c_ini * 0.50)
+                st["p2_bov"] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 0.50); cartucho -= (c_ini * 0.50)
                 print(f"[BOVEDA PASO 2] 100% capital inicial rescatado (${c_ini:,.2f} {moneda}) blindados.")
             if st.get("p2_bov", False) and not st.get("p3_bov", False) and cartucho >= c_ini * (32000.0 / 3000.0):
-                st["p3_bov"] = True
-                st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 2.00)
-                cartucho -= (c_ini * 2.00)
+                st["p3_bov"] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * 2.00); cartucho -= (c_ini * 2.00)
                 print(f"[BOVEDA PASO 3 EVT] +200% utilidad blindada (${c_ini*3.00:,.2f} {moneda} totales en boveda).")
             if cartucho < (c_ini * 0.16) and float(st.get("boveda_mxn", 0.0)) >= (c_ini * (1000.0 / 3000.0)):
-                re_c = c_ini * (1000.0 / 3000.0)
-                st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) - re_c
-                cartucho += re_c
-                st["racha_neg"] = 0
+                re_c = c_ini * (1000.0 / 3000.0); st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) - re_c; cartucho += re_c; st["racha_neg"] = 0
                 print(f"[RE-IGNICION BOVEDA] Re-inyectado cartucho de reserva (${re_c:,.2f} {moneda}).")
+
             st["cartucho_mxn"] = round(cartucho, 2)
             guardar_estado(st)
 
             if (cartucho + float(st.get("boveda_mxn", 0.0))) >= c_ini * 20.0:
-                print("[META 20x CORONADA EN GEN-1 EVOLUTION v65.2]")
+                print("[META 20x CORONADA EN GEN-1 EVOLUTION v66.0]")
                 break
 
             pos_todas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_GEN1]
@@ -387,14 +388,14 @@ def ejecutar_gen1_fusion():
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
                 abiertas_sym = [p for p in pos_todas if p.symbol == sym and posicion_con_riesgo_vivo(p)]
-                abiertas_ny = [p for p in pos_todas if "NY" in (p.comment or "") and posicion_con_riesgo_vivo(p)]
+                abiertas_ny = [p for p in pos_todas if "_NY" in (p.comment or "") and posicion_con_riesgo_vivo(p)]
                 ok_polca = (not abiertas_sym) and ((ses != "NY") or (not abiertas_ny))
 
                 es_met = ("GOLD" in sym or "SILVER" in sym)
-                es_jpy_lon = ("JPY" in sym and "USDJPY" not in sym)
+                es_jpy = ("JPY" in sym)
                 met_vivo = any(("GOLD" in p.symbol or "SILVER" in p.symbol) and posicion_con_riesgo_vivo(p) for p in pos_todas)
-                jpy_lon_vivo = any(("JPY" in p.symbol and "USDJPY" not in p.symbol) and posicion_con_riesgo_vivo(p) for p in pos_todas)
-                corr_mult = 0.65 if (es_met and met_vivo) else (0.45 if (es_jpy_lon and jpy_lon_vivo) else 1.00)
+                jpy_vivo = any(("JPY" in p.symbol) and posicion_con_riesgo_vivo(p) for p in pos_todas)
+                corr_mult = 0.65 if (es_met and met_vivo) else (0.45 if (es_jpy and jpy_vivo) else 1.00)
 
                 ult_map = st.get("ultima_vela_operada", {})
                 clave_bar = f"{sym}_{canal}"
