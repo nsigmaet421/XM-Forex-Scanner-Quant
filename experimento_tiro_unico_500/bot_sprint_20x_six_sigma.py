@@ -13,6 +13,11 @@ from pathlib import Path
 import MetaTrader5 as mt5
 import numpy as np
 import pandas as pd
+import sys
+from pathlib import Path
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 from xm_forex.indicators import perm_entropy
 
 MAGIC_20X = 20262020
