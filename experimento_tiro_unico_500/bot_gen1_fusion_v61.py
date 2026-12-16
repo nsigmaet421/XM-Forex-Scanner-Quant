@@ -1,5 +1,5 @@
 """
-PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.1 (BLINDAJE FMEA / POKA-YOKE / NUBE VPS)
+PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.2 (12 POKA-YOKES MISION CRITICA NUBE / VPS)
 Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY#):
   - Metricas Auditadas (60 Kaizen | N=10,000): PF 3.87 | PBO 0.0% | Surv 97.8% | Meta 20x 99.6% | P25=19d | Med=37d | P75=65d | CVaR95=+$53,401
   - 7 Poka-Yokes & Jidoka Nube:
@@ -33,6 +33,25 @@ CARTUCHO_BASE_MXN = 3000.0
 MODO_PERMITIDO = "DEMO"
 STATE_FILE = ROOT_DIR / "logs" / "gen1_fusion_state.json"
 CSV_LOG = Path(__file__).resolve().parent / "bitacora_gen1_evolution_v66.csv"
+
+
+HEARTBEAT_FILE = ROOT_DIR / "logs" / "heartbeat_gen1.txt"
+
+def escribir_heartbeat(estado_txt: str):
+    try:
+        HEARTBEAT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        HEARTBEAT_FILE.write_text(f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | {estado_txt}\n", encoding="utf-8")
+    except Exception:
+        pass
+
+def salud_margen_ok(min_nivel_pct: float = 250.0) -> bool:
+    acc = mt5.account_info()
+    if acc is None:
+        return False
+    if float(getattr(acc, "margin", 0.0)) > 0.0 and float(getattr(acc, "margin_level", 9999.0)) < min_nivel_pct:
+        print(f"[POKA-YOKE MARGEN] Margin Level={acc.margin_level:.1f}% (<{min_nivel_pct:.0f}%); bloqueando nuevas entradas.")
+        return False
+    return True
 
 def asegurar_conexion_mt5() -> bool:
     term = mt5.terminal_info()
@@ -255,11 +274,11 @@ def posicion_con_riesgo_vivo(p) -> bool:
 
 def duplicado_reciente_mt5(sym: str, ventana_seg: int = 900) -> bool:
     for p in (mt5.positions_get(symbol=sym) or []):
-        if p.magic == MAGIC_GEN1 and posicion_con_riesgo_vivo(p):
+        if getattr(p, 'magic', 0) == MAGIC_GEN1 and posicion_con_riesgo_vivo(p):
             return True
     ahora = datetime.now(timezone.utc)
     deals = mt5.history_deals_get(ahora - timedelta(seconds=ventana_seg), ahora + timedelta(minutes=5)) or []
-    return any(d.magic == MAGIC_GEN1 and d.symbol == sym and d.entry == mt5.DEAL_ENTRY_IN for d in deals)
+    return any(getattr(d, 'magic', 0) == MAGIC_GEN1 and d.symbol == sym and d.entry == mt5.DEAL_ENTRY_IN for d in deals)
 
 def enviar_orden_blindada(req: dict, sl_dist: float, digits: int, atr: float):
     res = None
@@ -321,7 +340,7 @@ def piramidar_atomico_jidoka(p, sym: str, info, fm: int, es_c: bool, sl_seguro: 
         })
 
 def gestionar_posiciones_gen1(sym: str, info, fm: int):
-    pos = [p for p in (mt5.positions_get(symbol=sym) or []) if p.magic == MAGIC_GEN1]
+    pos = [p for p in (mt5.positions_get(symbol=sym) or []) if getattr(p, 'magic', 0) == MAGIC_GEN1]
     if not pos:
         return
     r_c = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 20)
@@ -336,8 +355,18 @@ def gestionar_posiciones_gen1(sym: str, info, fm: int):
         return
     ahora_ts = int(datetime.now(timezone.utc).timestamp())
 
+    tickets_vivos = {int(getattr(x, 'ticket', 0)) for x in pos}
     for p in pos:
         es_c = (p.type == mt5.POSITION_TYPE_BUY)
+        cmt_p = str(getattr(p, 'comment', '') or '')
+        if cmt_p.startswith('PYR') and '_' in cmt_p:
+            try:
+                t_madre = int(cmt_p.split('_')[1])
+                if t_madre not in tickets_vivos:
+                    print(f'[POKA-YOKE HUERFANA] {cmt_p} sin orden madre #{t_madre}; aplicando gestion autonoma.')
+                    cmt_p = 'HUERFANA_AUTONOMA'
+            except Exception:
+                pass
         if p.sl <= 0:
             sl_emg = round((p.price_open - 2.75 * atr) if es_c else (p.price_open + 2.75 * atr), info.digits)
             res_emg = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_emg, "tp": p.tp})
@@ -406,10 +435,13 @@ def ejecutar_gen1_fusion():
 
     moneda = (acc.currency or "MXN").upper()
     cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== GEN-1 EVOLUTION v66.1 (60 KAIZEN + 7 POKA-YOKES NUBE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
+    print(f"=== GEN-1 EVOLUTION v66.2 (60 KAIZEN + 12 POKA-YOKES NUBE) | {tipo_cuenta} #{acc.login} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
 
+    rechazos_consecutivos = 0
+    pausa_rechazos_hasta = 0.0
     while True:
         try:
+            escribir_heartbeat('ALIVE_SCANNING')
             if not asegurar_conexion_mt5():
                 time.sleep(10.0)
                 continue
@@ -424,7 +456,7 @@ def ejecutar_gen1_fusion():
             if st["dia_actual"] != hoy:
                 st["dia_actual"], st["golpes_hoy"] = hoy, 0
 
-            deals = [d for d in (mt5.history_deals_get(datetime(2026, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc)) or []) if d.magic == MAGIC_GEN1 and d.entry == mt5.DEAL_ENTRY_OUT]
+            deals = [d for d in (mt5.history_deals_get(datetime(2026, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc)) or []) if getattr(d, 'magic', 0) == MAGIC_GEN1 and d.entry == mt5.DEAL_ENTRY_OUT]
             pnl_bot = sum(d.profit + d.swap + d.commission for d in deals)
             if len(deals) > int(st.get("deals_contados", 0)):
                 for d in deals[int(st.get("deals_contados", 0)):]:
@@ -457,10 +489,10 @@ def ejecutar_gen1_fusion():
             guardar_estado(st)
 
             if (cartucho + float(st.get("boveda_mxn", 0.0))) >= c_ini * 20.0:
-                print("[META 20x CORONADA EN GEN-1 EVOLUTION v66.1]")
+                print("[META 20x CORONADA EN GEN-1 EVOLUTION v66.2]")
                 break
 
-            pos_todas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_GEN1]
+            pos_todas = [p for p in (mt5.positions_get() or []) if getattr(p, 'magic', 0) == MAGIC_GEN1]
             for s_chk in ("GOLD#", "USDJPY#", "SILVER#", "EURJPY#", "GBPJPY#", "CHFJPY#", "CADJPY#"):
                 s_real = s_chk if mt5.symbol_info(s_chk) else s_chk.replace("#", "")
                 if any(p.symbol == s_real for p in pos_todas):
@@ -471,7 +503,7 @@ def ejecutar_gen1_fusion():
             if not sym:
                 sym, sig, canal, atr, bar_ts, mult, ses, r24 = evaluar_canales_paralelos()
 
-            if sym and sig != 0 and not duplicado_reciente_mt5(sym, 900):
+            if sym and sig != 0 and time.time() >= pausa_rechazos_hasta and salud_margen_ok(250.0) and not duplicado_reciente_mt5(sym, 900):
                 info = mt5.symbol_info(sym)
                 fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
                 abiertas_ny = [p for p in pos_todas if "_NY" in (p.comment or "") and posicion_con_riesgo_vivo(p)]
@@ -512,6 +544,13 @@ def ejecutar_gen1_fusion():
                                 "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm
                             }
                             res = enviar_orden_blindada(req, sl_d, info.digits, atr)
+                            if not res or res.retcode != mt5.TRADE_RETCODE_DONE:
+                                rechazos_consecutivos += 1
+                                if rechazos_consecutivos >= 3:
+                                    pausa_rechazos_hasta = time.time() + 900.0
+                                    print('[JIDOKA CIRCUIT BREAKER] 3 rechazos seguidos de orden; pausa segura 15 min.')
+                            else:
+                                rechazos_consecutivos = 0
                             if res and res.retcode == mt5.TRADE_RETCODE_DONE:
                                 ult_map[clave_bar] = bar_ts
                                 st["ultima_vela_operada"] = ult_map
