@@ -1,85 +1,119 @@
 ﻿"""
-SPRINT 6: ORQUESTADOR DE FABRICA CUANTITATIVA v4.0 (ENSAMBLAJE INTEGRAL)
-------------------------------------------------------------------------
-Integra en linea de produccion los 5 modulos industriales validados:
-  1. EVT-GPD + Regresion Cuantilica (tau=0.90)
-  2. Proceso de Hawkes Multivariado 3x3 (Contagio JPY)
-  3. SPC Multivariado (T2 Hotelling + Nelson + CUSUM + D_KL + Cpk)
-  4. Bellman MDP (200 estados) + SSP + Cross-Docking 2.5x
+LADRILLO 6 (PRODUCCION REAL): ORQUESTADOR Y CALIBRADOR MAESTRO FABRICA v4.0
+---------------------------------------------------------------------------
+Une en linea de produccion continua los 5 motores calibrados y persistidos:
+  1. EVT-GPD + Regresion Cuantilica LP (tau=0.90)
+  2. Proceso de Hawkes Multivariado 3x3 (MLE Ogata)
+  3. SPC Multivariado (T2 Hotelling + 8 Reglas Nelson + CUSUM FIR + D_KL + Cpm)
+  4. Bellman MDP (250 estados) + SSP + Cross-Docking 2.5x
   5. APICS MPC (S&OP / MRP-CRP Knapsack 1:100) + TOC Drum-Buffer-Rope
 """
 from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+from pathlib import Path
 from typing import Dict, List, Optional
+import numpy as np
+import pandas as pd
+
 from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM, OrdenPlanificadaMRP, OrquestadorAPICS
-from xm_forex.industrial_v4.evt_quantile_sl import MotorEVTQuantile
+from xm_forex.industrial_v4.evt_quantile_sl import CalibracionEVTActivo, MotorEVTQuantile
 from xm_forex.industrial_v4.hawkes_multivariado import MotorHawkesMultivariado
 from xm_forex.industrial_v4.spc_hotelling_nelson import ControladorSPCMultivariado
 from xm_forex.industrial_v4.bellman_ssp import SolucionadorBellmanSSP
+
+CLASE_AX_CONFIG = {
+    "USDJPY#": {"spread_max_pts": 22},
+    "CADJPY#": {"spread_max_pts": 42},
+    "GBPJPY#": {"spread_max_pts": 38},
+}
 
 @dataclass
 class DecisionFabricaV4:
     autorizada: bool
     simbolo: str
+    direccion: str
     orden_mrp: Optional[OrdenPlanificadaMRP]
-    sl_cuantil_atr: float
+    sl_distancia_precio: float
     fraccion_final_riesgo: float
     trades_ssp_20x: float
     accion_boveda: str
     diagnostico: str
 
 class FabricaCuantitativaV4:
-    """Linea de manufactura cuantitativa de precision para XM Real Micro/Standard."""
+    """Planta de manufactura cuantitativa v4.0 con carga de calibraciones reales."""
 
     def __init__(self, capital_inicial_usd: float = 150.0, meta_20x_usd: float = 3000.0):
         self.apics = OrquestadorAPICS(buffer_toc_margen=0.30, mult_pyr1=1.80, mult_pyr2=0.90)
         self.evt = MotorEVTQuantile(tau_sl=0.90, umbral_pot_q=0.80)
         self.hawkes = MotorHawkesMultivariado()
         self.spc = ControladorSPCMultivariado()
-        self.bellman = SolucionadorBellmanSSP(capital_inicial_usd=capital_inicial_usd, meta_20x_usd=meta_20x_usd, n_estados=200)
-        self.bellman.resolver_bellman_y_ssp()
+        self.bellman = SolucionadorBellmanSSP(capital_inicial_usd=capital_inicial_usd, meta_20x_usd=meta_20x_usd, n_estados=250)
 
-    def evaluar_oportunidad(
+        self.hawkes.cargar_calibracion()
+        self.spc.cargar_linea_base()
+        self.bellman.cargar_politica()
+        self.calibs_evt: Dict[str, CalibracionEVTActivo] = {}
+        for sym in CLASE_AX_CONFIG:
+            c = self.evt.cargar_calibracion(sym)
+            if c is not None:
+                self.calibs_evt[sym] = c
+
+    def evaluar_senal_v4(
         self,
         spec: EspecificacionActivoXM,
+        direccion: str,
         equidad_viva_usd: float,
+        margen_libre_usd: float,
         boveda_usd: float,
         principal_rescatado: bool,
         atr14: float,
         ker_actual: float,
-        spread_max_pts: int,
+        vol_rel_actual: float,
+        f_stat_actual: float,
+        concordancia_h1: bool,
         t_actual_min: float,
         historial_spikes_min: Dict[str, List[float]],
         obs_ejecucion_reciente: List[float],
         retornos_base_p: List[float],
         retornos_vivos_q: List[float],
         mfe_vivos: List[float],
-        perdidas_abs_r: List[float],
-        mae_ganadores_atr: List[float],
-        ker_ganadores: List[float],
     ) -> DecisionFabricaV4:
-        # 1. Sensor Calidad SPC Multivariado (Hotelling T2 + Nelson + CUSUM + D_KL + Cpk)
+        sym = spec.simbolo
+        if sym not in CLASE_AX_CONFIG:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "RECHAZO_ABC", "Fuera de Clase AX")
+        if f_stat_actual < 1.75 or not concordancia_h1 or ker_actual < 0.28:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "FILTRO_SENAL", f"F={f_stat_actual:.2f} | H1={concordancia_h1} | KER={ker_actual:.2f}")
+
+        # 1. SPC Multivariado (Hotelling T2 + 8 Reglas Nelson + CUSUM FIR + D_KL + Cpm)
         diag_spc = self.spc.auditar_proceso(obs_ejecucion_reciente, retornos_base_p, retornos_vivos_q, mfe_vivos)
         if diag_spc.parada_andon:
-            return DecisionFabricaV4(False, spec.simbolo, None, 1.4, 0.0, 999.0, "PAUSA_ANDON", f"ANDON_SPC: T2={diag_spc.t2_hotelling} | Cpk={diag_spc.cpk_proceso}")
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "ANDON_SPC", f"ANDON: T2={diag_spc.t2_hotelling} | Cpm={diag_spc.cpm_taguchi}")
 
-        # 2. Sensor Contagio Cruzado JPY (Hawkes Multivariado 3x3)
-        st_hawkes = self.hawkes.evaluar_intensidad(spec.simbolo, t_actual_min, historial_spikes_min)
-        if st_hawkes.bloqueo_cascada:
-            return DecisionFabricaV4(False, spec.simbolo, None, 1.4, 0.0, 999.0, "BLOQUEO_HAWKES", f"CASCADA_JPY: Lambda={st_hawkes.intensidad_lambda} ({st_hawkes.ratio_excitacion}x)")
+        # 2. Hawkes Multivariado 3x3 (Contagio Cruzado JPY)
+        st_hk = self.hawkes.evaluar_intensidad(sym, t_actual_min, historial_spikes_min)
+        if st_hk.bloqueo_cascada:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "BLOQUEO_HAWKES", f"CASCADA_JPY: {st_hk.ratio_excitacion}x")
 
-        # 3. Teoria de Valores Extremos (EVT-GPD) + Regresion Cuantilica (SL tau=0.90)
-        res_evt = self.evt.analizar_activo(spec.simbolo, perdidas_abs_r, mae_ganadores_atr, ker_ganadores, ker_actual)
-        sl_distancia = atr14 * res_evt.mult_sl_cuantil_90
+        # 3. EVT-GPD + Regresion Cuantilica LP (tau=0.90)
+        cal_evt = self.calibs_evt.get(sym)
+        if cal_evt is not None:
+            mult_sl = self.evt.predecir_mult_sl(cal_evt, ker_actual, vol_rel_actual)
+            castigo_cola = cal_evt.factor_castigo_cola
+        else:
+            mult_sl, castigo_cola = 1.65, 1.15
+        sl_dist = atr14 * mult_sl
 
-        # 4. Control Optimo Bellman MDP + SSP + Cross-Docking
-        dec_bellman = self.bellman.consultar_politica(equidad_viva_usd, boveda_usd, principal_rescatado)
-        f_ajustada = (dec_bellman.fraccion_optima_pi * diag_spc.factor_ajuste_riesgo * st_hawkes.factor_amortiguacion) / res_evt.factor_castigo_cola
-        f_ajustada = round(max(0.03, min(f_ajustada, 0.25)), 4)
+        # 4. Bellman MDP (250 estados) + SSP + Cross-Docking
+        dec_b = self.bellman.consultar_politica(equidad_viva_usd, boveda_usd, principal_rescatado)
+        f_final = (dec_b.fraccion_optima_pi * diag_spc.factor_ajuste_riesgo * st_hk.factor_amortiguacion) / castigo_cola
+        f_final = round(max(0.03, min(f_final, 0.25)), 4)
 
-        # 5. Planificacion Discreta APICS MRP/CRP (Mochila 1:100 + Split-Order)
-        orden = self.apics.planificar_mrp_crp(spec, equidad_viva_usd, equidad_viva_usd, f_ajustada, sl_distancia, spread_max_pts)
+        # 5. APICS MRP/CRP (Mochila Entera 1:100 + Split-Order)
+        sp_max = CLASE_AX_CONFIG[sym]["spread_max_pts"]
+        orden = self.apics.planificar_mrp_crp(spec, equidad_viva_usd, margen_libre_usd, f_final, sl_dist, sp_max)
         if not orden.autorizada:
-            return DecisionFabricaV4(False, spec.simbolo, orden, res_evt.mult_sl_cuantil_90, f_ajustada, dec_bellman.trades_esperados_a_20x, dec_bellman.accion_cross_docking, orden.motivo_rechazo)
+            return DecisionFabricaV4(False, sym, direccion, orden, sl_dist, f_final, dec_b.trades_esperados_a_20x, dec_b.accion_cross_docking, orden.motivo_rechazo)
 
-        resumen = f"OK | Bellman={dec_bellman.fraccion_optima_pi*100:.1f}%->Final={f_ajustada*100:.1f}% | SL_Q90={res_evt.mult_sl_cuantil_90}xATR | Hawkes={st_hawkes.ratio_excitacion}x | T2={diag_spc.t2_hotelling}"
-        return DecisionFabricaV4(True, spec.simbolo, orden, res_evt.mult_sl_cuantil_90, f_ajustada, dec_bellman.trades_esperados_a_20x, dec_bellman.accion_cross_docking, resumen)
+        msg = f"OK | Bellman={dec_b.fraccion_optima_pi*100:.1f}%->Final={f_final*100:.1f}% | SL_LP={mult_sl}xATR | Hawkes={st_hk.ratio_excitacion}x | T2={diag_spc.t2_hotelling}"
+        return DecisionFabricaV4(True, sym, direccion, orden, sl_dist, f_final, dec_b.trades_esperados_a_20x, dec_b.accion_cross_docking, msg)

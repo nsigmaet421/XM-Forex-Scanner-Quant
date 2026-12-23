@@ -101,7 +101,7 @@ class MotorHawkesMultivariado:
                 return -(ll - integral)
 
             x0 = np.concatenate([self.mu, self.alpha.flatten(), [self.beta]])
-            bounds = [(1e-5, 0.20)] * 3 + [(1e-5, 0.15)] * 9 + [(0.015, 0.50)]
+            bounds = [(1e-5, 0.20)] * 3 + [(1e-5, 0.15)] * 9 + [(0.005, 0.045)]
             opt = minimize(neg_loglik_3x3, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 350})
             if opt.success and self.radio_espectral(opt.x[3:12].reshape((3, 3)), opt.x[12]) < 0.92:
                 self.mu = np.asarray(opt.x[:3], dtype=float)
@@ -170,3 +170,4 @@ class MotorHawkesMultivariado:
             return True
         except Exception:
             return False
+
