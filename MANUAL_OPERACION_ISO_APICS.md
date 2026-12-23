@@ -120,3 +120,55 @@
 3. **Aislamiento de Memoria Historica:** Ignorar metricas de `HISTORIAL_EVOLUCION_KAIZEN.md` (`v50.0` = 3.1 meses) como si fueran vigentes; usar exclusivamente las de `v66.2` (`7-12 dias` rescate `2.5x`; `37 dias` mediana `20x`).
 4. **Prohibicion de Inferencia Externa:** Si un dato operativo en vivo aun no existe (ej. *slippage* real de la semana en curso), clasificarlo como `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]` en lugar de estimarlo teoricamente.
 5. **Validacion contra la Cerca de Chesterton y la Lista Roja:** Antes de sugerir cualquier cambio futuro (`v67.0+`), verificar en la **Seccion 8** que causa raiz previene cada regla y confirmar en la **Seccion 9** que cumple la **Ley de la Variable Unica (DOE)** y **Zero-Bloat**.
+
+---
+
+## 11. Ontologia y Semantica Inversa (Reprogramacion Cognitiva del Auditor)
+> **Advertencia Semantica:** Los modelos entrenados con literatura financiera clasica asocian terminos como *riesgo*, *drawdown* o *apalancamiento* a fondos perpetuos de millones de dolares. Para operar o auditar este proyecto sin desviaciones, **debes sustituir el diccionario bancario por esta ontologia industrial**:
+
+| Termino | Significado Erroneo (Banca / Wall Street) | Significado Real en `Gen-1 Evolution v66.2` |
+| :--- | :--- | :--- |
+| **Capital en Riesgo** | Patrimonio vital que debe preservarse a 10 anos con retornos del 2% mensual. | **Cartucho de Manufactura Cerrado (`$3,000 MXN`):** Presupuesto finito disenado para convertirse en `$60,000 MXN` (`20x`) o detenerse, con rescate total del principal en `2.5x`. |
+| **Riesgo Dinamico (`14.5% -> 46%`)** | Apuesta temeraria o falta de gestion de riesgo. | **Asignacion Asimetrica de Bellman sobre Lote Invisible:** Aprovecha que `0.001`–`0.10` lotes tienen impacto cero en liquidez y que tras `2.5x` se opera exclusivamente con dinero ganado (`riesgo de bolsillo = $0`). |
+| **Drawdown** | Fallo estructural que exige bajar el lotaje a la mitad para siempre. | **Variacion Natural Entre Rafagas (`Mura`):** Mientras el `Margin Level >= 250%` y `CUSUM < 4.0`, es ruido esperado entre tendencias institucionales de Londres y NY. |
+| **Exito del Sistema** | Curva de equidad suave sin retrocesos durante 5 anos. | **Velocidad de Primer Paso (`First-Passage Time`):** Alcanzar `2.5x` (`$7,500 MXN`) en `7-12 dias` para blindar el bolsillo y coronar `20x` (`$60,000 MXN`) en una mediana de `37 dias` (`~1.2 meses`) para apagar. |
+| **Mercado Forex (`M15`)** | Sistema predecible mediante noticias macroeconomicas o patrones de velas. | **Flujo Estocastico de Materia Prima:** 92% ruido inutil (rechazado por Six Sigma) y 8% ventanas de flujo direccional limpio donde aplicamos piramidacion protegida. |
+
+---
+
+## 12. Cronica de las 5 Cicatrices Empiricas (Historia Viva de 229 Experimentos Kaizen)
+> **Por que existe esta seccion:** Ningun auditor puede entender `Gen-1 Evolution v66.2` sin conocer los 5 fracasos reales que costaron cientos de simulaciones descubrir y que moldearon su arquitectura definitiva:
+
+1. **Cicatriz #1 — El Asesino Silencioso de la Granularidad (`v10–v15`):**
+   - *El error:* En backtests con lote continuo (`0.014` lotes), el sistema parecia invencible (`0%` ruina). Al pasar a lotes reales de XM bajo `1:100`, redondear `0.015` a `0.02` duplicaba silenciosamente el riesgo por trade y liquidaba la cuenta en rachas normales.
+   - *La cicatriz en el codigo:* `normalizar_lote()` con truncamiento estricto `np.floor` hacia abajo (`0.019 -> 0.01`).
+2. **Cicatriz #2 — La Trampa de los Viernes y la Apertura del Lunes (`v19–v28`):**
+   - *El error:* Mantener el bot encendido los viernes devolvia casi el `40%` de las ganancias acumuladas de martes a jueves por barridos de liquidez institucional antes del cierre semanal, mientras que los lunes a las `06:00 UTC` las falsas rupturas disparaban el freno diario.
+   - *La cicatriz en el codigo:* Apagado absoluto de viernes a domingo (`0 <= dow <= 3`) y aduana endurecida los lunes (`req_snr = max(req_snr, 0.98)`).
+3. **Cicatriz #3 — La Piramidacion Ciega (`v31–v38`):**
+   - *El error:* Abrir refuerzos (`PYR1/PYR2`) en cuanto el precio tocaba `+0.75R` sin verificar antes que el servidor de XM hubiera aceptado modificar el Stop Loss de la orden madre a Break-Even. Ante un *requote* o latencia, quedaban 2 o 3 posiciones sin proteccion simultanea.
+   - *La cicatriz en el codigo:* `piramidar_atomico_jidoka()` bloquea el envio de cualquier piramide hasta recibir `TRADE_RETCODE_DONE` en el SL madre.
+4. **Cicatriz #4 — El Estrangulamiento por Retiros Intermedios (`v86–v105`):**
+   - *El error:* Retirar ganancias cada semana o cada mes antes de llegar a `20x` mutilaba el interes compuesto y alargaba el tiempo a `$60,000 MXN` a mas de 8 meses, aumentando la exposicion acumulada a cisnes negros.
+   - *La cicatriz en el codigo:* Unico rescate sagrado en `2.5x` (`$3,000 MXN` al banco -> riesgo propio = `$0`) y carrera limpia hasta el **Stopping Time `20x` (`37 dias` mediana)**.
+5. **Cicatriz #5 — La Infiltracion de Modelos Externos Descontextualizados (`Dic 2026`):**
+   - *El error:* Permitir que modelos externos evaluaran el sistema como si fuera un fondo bancario perpetuo, intentando anadir 13 capas complejas y bajar el riesgo al `1%`, lo que destruia la velocidad minorista.
+   - *La cicatriz en el codigo:* Congelamiento **SDCA** inviolable (`MODO_PERMITIDO = "DEMO"`), `CONTEXTO_IA_OPERATIVO.md` y este Manual ISO/APICS como unica fuente de verdad.
+
+---
+
+## 13. Arbol de Decision y Simulacion Mental ("¿Que Pasaria Si...?")
+> **Protocolo de Simulacion Pre-Dictamen:** Antes de aprobar cualquier idea, sugerencia o ajuste futuro, todo ingeniero o IA debe someter la propuesta a este arbol de 4 filtros fisicos secuenciales. Si falla uno solo, se rechaza de inmediato:
+
+1. **Filtro Fisico #1 — Impacto en Margen `1:100` y Granularidad (`floor`):**
+   - *Pregunta:* ¿Esta propuesta cabe dentro del margen real `1:100` de XM con truncamiento `floor` sin disparar `Margin Level < 250%`?
+   - *Si NO:* Rechazo automatico (viola restriccion fisica del broker).
+2. **Filtro Fisico #2 — Impacto en Velocidad a Boveda (`2.5x` en `7-12 dias`) y Stopping Time (`20x` en `37 dias`):**
+   - *Pregunta:* ¿Mantiene o acelera el tiempo de primer paso hacia `$7,500 MXN` y `$60,000 MXN` sin diluir el lote minorista invisible?
+   - *Si NO (ej. baja el riesgo a `1%-2%` o mete retiros mensuales):* Rechazo automatico (viola la ventaja asimetrica del minorista).
+3. **Filtro Fisico #3 — Impacto en Exposicion Correlacionada y Horario (`Lunes–Jueves 06:00–17:00 UTC`):**
+   - *Pregunta:* ¿Respeta el apagado de viernes, la aduana del lunes (`SNR >= 0.98`), el limite de 1 orden `NY` viva (`ok_polca`) y los multiplicadores `corr_mult` (`0.65x` metales / `0.45x` JPY)?
+   - *Si NO:* Rechazo automatico (revive las Cicatrices #2 y #3).
+4. **Filtro Fisico #4 — Aprobacion de Falsacion Empirica (`SDCA -> PDCA -> RAM + Blind Walk + Estres +35%`):**
+   - *Pregunta:* ¿Existe una No Conformidad real medida en `cierre_viernes.py` / `auditoria_sdca_control.py`, se aislo 1 sola variable (DOE) y vencio al azar con `+35%` de friccion extra?
+   - *Si NO:* Rechazo automatico (prohibido el *tinkering* impulsivo y el *feature creep*).
