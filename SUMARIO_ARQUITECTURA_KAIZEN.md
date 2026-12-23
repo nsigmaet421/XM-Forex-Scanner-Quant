@@ -26,3 +26,15 @@
 - **Riesgo Dinamico Bellman:** Aprovecha la invisibilidad del nano-lote minorista (0.001) en XM 1:1000; NO es sobre-apalancamiento bancario.
 - **Boveda Pareto (2.5x):** Rescate unico del capital inicial ($3,000 MXN) para dejar riesgo propio = $0; NO es retiro periodico perpetuo.
 - **Stopping Time (20x):** Cierre y retirada total al cruzar $60,000 MXN; NO es un fondo a 5 anos.
+
+## 6. Las 3 Columnas Fisicas Innegociables (Si se olvidan, el edificio cae)
+1. **Ventaja del Minorista Invisible:** Capital de $3,000 a $60,000 MXN tiene impacto de mercado = 0. Aplicar reglas bancarias (riesgo 1%) renuncia a nuestra unica ventaja.
+2. **Fisica Exacta de Cuenta XM 1:1000:** Calibrado para apalancamiento 1:1000 y nano-lotes 0.001 (XM Ultra Low). Evaluarlo con reglas 1:30 o lotes 0.10 falsea los resultados.
+3. **Ingenieria Industrial vs. Ciencia Financiera:** El mercado se gestiona como planta de manufactura (Six Sigma, Jidoka, TOC, Cross-Docking 2.5x, Stopping Time 20x), no como fondo Markowitz perpetuo.
+
+## 7. Lista Roja: 5 Consejos de Trading Tradicional Prohibidos
+- Prohibido bajar riesgo a 1%-2% (destruye el tiempo de primer paso a 2.5x y 20x).
+- Prohibido diversificar en mas pares fuera de GOLD# y USDJPY# en sus Killzones.
+- Prohibido eliminar la triple piramidacion escalonada (destruye la asimetria positiva).
+- Prohibido simular horizontes infinitos sin retiro en 2.5x y parada terminal en 20x.
+- Prohibido romper el congelamiento SDCA antes de auditar la ejecucion real en Demo.
