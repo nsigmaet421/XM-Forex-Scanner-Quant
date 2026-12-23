@@ -30,9 +30,9 @@ class MotorHawkesMultivariado:
         self.mu = np.array([0.008, 0.009, 0.010], dtype=float)
         # Matriz alpha_ij: contagio propio (diagonal) y cruzado entre pares JPY
         self.alpha = np.array([
-            [0.045, 0.028, 0.025],
-            [0.030, 0.048, 0.026],
-            [0.028, 0.026, 0.050],
+            [0.018, 0.010, 0.009],
+            [0.010, 0.019, 0.010],
+            [0.009, 0.010, 0.020],
         ], dtype=float)
         self.beta = np.full((self.n, self.n), 0.065, dtype=float)
 
@@ -119,3 +119,4 @@ class MotorHawkesMultivariado:
             factor_amortiguacion=factor,
             bloqueo_cascada=bloqueo,
         )
+
