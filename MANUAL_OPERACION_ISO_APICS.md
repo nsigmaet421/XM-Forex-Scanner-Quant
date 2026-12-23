@@ -68,3 +68,18 @@
    - *Re-ignicion:* Si el cartucho cae bajo `16%` del inicial, re-inyecta `1,000/3,000` (`$1,000 MXN`) desde boveda y resetea `racha_neg = 0`.
 5. **Modulacion Adaptativa (`Bayes + Hawkes + Western Electric`):** El riesgo base (`14.5% -> 36% -> 46%`) se multiplica por Bayes (`1.20x` si `p_post >= 0.58`, `0.75x` si `< 0.40`), Hawkes (`1.25x` tras ganancia `>= 25%` del cartucho) y Western Electric (`0.50x` tras `>= 2` perdidas seguidas; `0.25x` tras `>= 4`), con techo duro `0.76`.
 6. **Canales Multi-Marco y Candado de Vela:** Escanea en cascada `M15_BASE` y canales paralelos (`M5_APER`, `M30_CONT`, `H1_TEND` con ruptura 24h), registrando `{simbolo}_{canal}: bar_ts` en `ultima_vela_operada` para impedir doble disparo en la misma vela.
+
+---
+
+## 7. Tesis Cientifica, Hipotesis Falsadas y Sutilezas Ocultas de Supervivencia
+### A. Tesis e Hipotesis Falsadas (Por que el sistema es unico)
+- **Tesis Central:** El mercado M15 es ruido browniano el ~92% del tiempo, con rafagas direccionales institucionales en Londres/NY. El bot opera como una planta de manufactura selectiva (invisibilidad minorista + asimetria por piramidacion + extraccion en 2.5x + parada terminal en 20x), no como prediccion econometrica.
+- **Hipotesis Falsadas:** (1) Operar viernes es rentable (Falsado: apagado total `dow > 3`); (2) Lunes y martes tienen el mismo ruido (Falsado: lunes exige `SNR >= 0.98`); (3) Tiempo fijo para todas las ordenes (Falsado: 8h con riesgo vivo vs. 10h en Break-Even); (4) Retiros mensuales ayudan (Falsado: frenan el interes compuesto; solo se extrae el principal en 2.5x).
+
+### B. Las 6 Sutilezas Ocultas del Codigo (`bot_gen1_fusion_v61.py`)
+1. **Filtro Macro D1 + RSI14:** Bloquea cualquier activo si `ATR14_D1 / ATR60_D1 < 0.60` y exige `RSI14 >= 55` (BUY) o `<= 45` (SELL) mas separacion `|EMA20 - EMA50| >= 0.15 * ATR14`.
+2. **Calendario Asimetrico:** Solo opera Lunes a Jueves (`06:00-17:00 UTC`); los lunes (`dow == 0`) sube el umbral `SNR` a `0.98`.
+3. **Time-Stop Diferenciado (`TS_MAX_TRIZ`):** `28,800s` (8 horas) mientras exista riesgo vivo; `36,000s` (10 horas) una vez protegida en Break-Even, con Trailing ultracenido (`0.35 * ATR`) desde `+4.20R`.
+4. **Autonomia de Piramides Huerfanas (`HUERFANA_AUTONOMA`):** Si el ticket madre se cierra antes que `PYR1/2/3`, la piramide pasa automaticamente a gestion independiente.
+5. **Disyuntor de Rechazos (`JIDOKA CIRCUIT BREAKER`):** `3` rechazos seguidos de `order_send` activan una pausa obligatoria de `900s` (15 minutos).
+6. **Auto-Escalado Multi-Divisa (`obtener_cartucho_inicial`):** Convierte `$3,000 MXN` via `USDMXN#` en vivo si la cuenta opera en USD, manteniendo intactas todas las proporciones de Boveda y riesgo.
