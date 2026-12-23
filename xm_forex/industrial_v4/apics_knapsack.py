@@ -21,7 +21,7 @@ class EspecificacionActivoXM:
     apalancamiento: int = 100
 
     def margen_por_lote(self) -> float:
-        valor_nocional_usd = self.contract_size if self.simbolo.startswith('USD') else (self.contract_size * self.precio_actual if self.simbolo.startswith(('GOLD','SILVER','EUR','GBP')) else self.contract_size)
+        valor_nocional_usd = self.contract_size if self.simbolo.startswith('USD') else (self.contract_size * self.precio_actual if self.simbolo.startswith(('GOLD','SILVER')) else (self.contract_size * 1.26 if self.simbolo.startswith('GBP') else (self.contract_size * 1.08 if self.simbolo.startswith('EUR') else self.contract_size)))
         return valor_nocional_usd / max(float(self.apalancamiento), 1.0)
 
     def valor_tick_moneda_cuenta(self) -> float:
@@ -186,5 +186,6 @@ class OrquestadorAPICS:
             key=lambda c: (c["snr"] * c["ker"] * math.log1p(max(c["f_stat"], 0.0))) / max(c["margen_unitario"], 1e-3),
         )
         return mejor
+
 
 
