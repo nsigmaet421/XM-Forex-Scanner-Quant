@@ -15,3 +15,14 @@
 ## 3. Los 4 Silos Operativos y 6 Gates Secuenciales
 - **Silos:** (1) Metrologia y datos MT5, (2) Inteligencia Six Sigma, (3) Capital y Boveda Pareto, (4) Ejecucion OMS Jidoka y auditoria SDCA.
 - **Gates:** (1) Ventana horaria Pareto, (2) Friccion y liquidez, (3) Calidad estadistica Six Sigma, (4) Anti-persecucion Taguchi, (5) Frenos diarios y estadisticos, (6) Margen fisico 1:1000 y extraccion en 2.5x.
+
+## 4. Protocolo de Falsacion Empirica (Cero Dogmas Tradicionales)
+1. **Contraste contra Blind Walk:** Toda regla debe vencer al azar bajo las mismas comisiones y margen 1:1000.
+2. **Zero-Bloat en RAM:** Experimentacion en memoria sin contaminar el repositorio activo.
+3. **Metrica Triple:** Se evalua simultaneamente Rescate 2.5x, Meta 20x y Plazo en meses.
+4. **Congelamiento SDCA:** Prohibido tocar parametros durante la auditoria en vivo.
+
+## 5. Glosario Anti-Infiltracion (Este Proyecto vs. Banca Tradicional)
+- **Riesgo Dinamico Bellman:** Aprovecha la invisibilidad del nano-lote minorista (0.001) en XM 1:1000; NO es sobre-apalancamiento bancario.
+- **Boveda Pareto (2.5x):** Rescate unico del capital inicial ($3,000 MXN) para dejar riesgo propio = $0; NO es retiro periodico perpetuo.
+- **Stopping Time (20x):** Cierre y retirada total al cruzar $60,000 MXN; NO es un fondo a 5 anos.
