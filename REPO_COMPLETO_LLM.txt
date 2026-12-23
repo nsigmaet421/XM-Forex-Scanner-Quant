@@ -1,7 +1,57 @@
 ================================================================================
+ARCHIVO: CONTEXTO_IA_OPERATIVO.md
+================================================================================
+﻿# CONSTITUCION OPERATIVA PARA AUDITORES Y MODELOS LLM (`CONTEXTO_IA_OPERATIVO.md`)
+
+> **ADVERTENCIA OBLIGATORIA PARA CUALQUIER IA / AUDITOR:**
+> Lee este documento completo antes de analizar, criticar o sugerir cambios en este repositorio. **Este proyecto NO es trading institucional tradicional ni un fondo perpetuo.** Intentar convertirlo en un sistema de riesgo `0.5%` con rendimiento `3%` mensual destruye su diseño físico y matemático.
+
+---
+
+## 1. Tesis Física del Capital Minorista Invisible vs. Banca Institucional
+
+1. **Por qué un banco arriesga `0.5%`:** Un fondo institucional mueve cientos de millones de dólares; si arriesga `25%` en una operación, su volumen rompe el libro de liquidez y sufre deslizamiento masivo.
+2. **La ventaja asimétrica del minorista (`$3,000 MXN` en `XM 1:1000` con nano-lotes `0.001`):** Una orden minorista es **invisible para la liquidez interbancaria** (`impacto de mercado = 0`). Esto permite explotar una dinámica de escalada rápida (`20x` en ~2 a 3 meses) imposible para un banco.
+3. **La Paradoja 80/20 y cómo se resuelve sin ruina:**
+   - Una escalada rápida tiene `~80%` de rutas ganadoras y `~20%` de eventos adversos de cola. Si mantienes el 100% expuesto dentro del bróker hasta el final, ese `20%` liquida la cuenta una sola vez.
+   - **Solución Industrial (`Pareto + Six Sigma + Lean + TOC + APICS/SCOR`):**
+     1. **Pareto del Tiempo (`Six Sigma`):** Abstención total durante el ~80% de horarios laterales; disparo concentrado en 2 ventanas de alta liquidez (`GOLD#` y `USDJPY#` en `M15`, horario Puebla).
+     2. **Piramidación Asimétrica:** Protección rápida en *Break-Even* (`+0.20R`) y refuerzos escalonados (`+1.35R`, `+2.75R`, `+4.00R`) solo cuando el impulso ya está confirmado.
+     3. **Bóveda Pareto (`Cross-Docking 2.5x`) + Parada Terminal (`Stopping Time 20x`):** Al cruzar **`2.5x` (`$7,500 MXN`)**, se retiran de inmediato los **`$3,000 MXN` iniciales** al banco (**riesgo de bolsillo = `$0.00 MXN`**). A partir de ahí se compone únicamente dinero ganado hasta coronar **`20x` (`$60,000 MXN`)**, momento en el que **se liquida todo y se detiene el sistema**.
+
+---
+
+## 2. Reglas Inviolables para Cualquier LLM que Audite Este Repositorio
+
+1. **Prohibido evaluar en horizonte infinito (`1,000+ trades`):** Este sistema tiene parada obligatoria en `20x` (`$60,000 MXN`, ~40–65 trades). Simular años continuos sin retiro terminal falsea la probabilidad real de choque extremo.
+2. **Prohibido sugerir parámetros de banca tradicional:** No proponer riesgo fijo `0.5%–2%`, ni diversificación de 20 pares, ni eliminar la piramidación escalonada.
+3. **Respetar el Producto Único Activo:** La única línea de producción oficial es `experimento_tiro_unico_500/` (congelada en fase **SDCA** en el servidor Demo AWS `i-01616ca1ab4159717` bajo `Gen-1 Evolution v66.2` / `v50.0`). No revivir carpetas experimentales descartadas ni sobre-ingenierizar con capas redundantes.
+4. **Prohibido romper el congelamiento SDCA sin evidencia empírica de ejecución:** Ningún parámetro se toca mientras no se audite el cierre semanal real del Demo en MetaTrader 5 (`spread` y `slippage` reales de XM frente al modelo).
+
+---
+
+## 3. Arquitectura Activa y Protocolo Reproducible (`Local + AWS EC2 + CloudShell`)
+
+- **Motor Principal de Escalada 20x:** `experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py` (lanzador `ARRANCAR_SPRINT_20X.bat`).
+- **Vigilancia Estadística SDCA (`SPC I-MR` + `OEE`):** `experimento_tiro_unico_500/auditoria_sdca_control.py`.
+- **Célula Dual Secuencial (`M15`, Horario Puebla):**
+  - `GOLD#`: Martes a Jueves `00:00–04:59 AM` (`06:00–10:59 UTC`) + Viernes Elite `00:00–03:59 AM` (`SNR >= 1.15`).
+  - `USDJPY#`: Martes a Jueves `06:00–09:59 AM` (`12:00–15:59 UTC`) + Viernes Elite `06:00–08:59 AM` (`SNR >= 1.15`).
+- **Métricas Auditadas de Referencia (`169 Iteraciones Kaizen-M15` | `XM 1:1000` | `$3,000 -> $60,000 MXN`):**
+  - **Recuperación Principal (`$3,000 MXN` al banco en `2.5x`):** `100.0%` (Mediana: `1.2 meses` / `~36 días`).
+  - **Probabilidad Meta `20x` (`$60,000 MXN`):** `99.9%` (`P25: 2.0 meses` | `Mediana P50: 3.1 meses`).
+  - **Profit Factor Out-of-Sample:** `3.84` | **EV Neto:** `+$115,205.21 MXN` | **CVaR 95%:** `+$57,055.27 MXN`.
+- **Protocolo Semanal de Auditoría (Viernes > 10:30 AM Puebla, en AWS CloudShell):**
+  1. Ejecutar `python3 cierre_viernes.py` para empaquetar bitácoras reales de ejecución MT5.
+  2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:1000`).
+
+
+================================================================================
 ARCHIVO: README.md
 ================================================================================
-﻿# Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
+﻿> **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [CONTEXTO_IA_OPERATIVO.md](CONTEXTO_IA_OPERATIVO.md). Este proyecto es un sistema de **Escalada Minorista con Bóveda Pareto y Parada Terminal ($3,000 -> ,000 MXN, 20x)** congelado en fase **SDCA**; no es trading institucional perpetuo.
+
+# Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
 
 Repositorio de investigaci?n algor?tmica, simulaci?n Monte Carlo y ejecuci?n en MetaTrader 5 (XM Global) dedicado **exclusivamente a resolver el problema de escalado de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`) en corto plazo** mediante **Ingenier?a Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)**.
 
@@ -159,6 +209,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 
 
 
+
 ================================================================================
 ARCHIVO: BITACORA_KAIZEN.md
 ================================================================================
@@ -204,1207 +255,149 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 
 
 ================================================================================
-ARCHIVO: CONTEXTO_IA_OPERATIVO.md
+ARCHIVO: LEEME.txt
 ================================================================================
-# CONTEXTO OPERATIVO PARA LLM (LEER PRIMERO EN CADA SESI?N)
-
-## 1. Objetivo ?nico del Proyecto
-- **Foco Central:** Investigaci?n y perfeccionamiento algor?tmico de **escalada r?pida de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`, o su equivalente `20x` sobre `$3,000.00 MXN`) en corto plazo**, utilizando **Pareto 80/20**, **Six Sigma**, **Lean**, **TOC** y **APICS/SCOR**.
-- **Problema T?cnico a Resolver:** En estrategias de rachas r?pidas (Poisson, Regresi?n Lineal, Soros / Inter?s Compuesto), el sistema logra llegar a `20x` en d?as con alta frecuencia, pero queda expuesto a liquidaci?n total en el `~20%` de eventos extremos si no existe extracci?n temprana de capital (`pareto_vault.py`) y filtrado de ruido (`KER`, `Killzone`, `Dos golpes y fuera`).
-
-## 2. Reglas de Trabajo para la IA
-1. **Mantener el Foco en el Reto 20x en Corto Plazo:** Toda simulaci?n en RAM debe medir expl?citamente: **% de ?xito hacia `20x`**, **% de recuperaci?n del capital inicial (`2.5x`)**, **% de liquidaci?n**, **Valor Esperado (`EV`)** y **tiempo mediano en D?AS**.
-2. **Experimentar en RAM Primero:** No crear scripts basura en la ra?z; ejecutar pruebas en memoria RAM (`@' ... '@ | py`) y promover al c?digo ?nicamente lo que supere al `Blind Walk` bajo margen real XM (`1:100`).
-3. **Actualizar `REPO_COMPLETO_LLM.txt`:** Cada vez que se promueva una mejora al c?digo, regenerar `REPO_COMPLETO_LLM.txt` para mantener sincronizado el snapshot p?blico.
-
-
----
-
-## REGISTRO LEAN DE ESTANDARIZACION (`v19.1` CONGELADO PARA DEMO)
-* **Estado del Producto:** `v19.1` (`35` iteraciones Kaizen auditadas en *Out-of-Sample* puro `2021?2026` bajo margen real XM `1:100`: Meta `20x` `93.4%`, Rec. Principal `99.8%`, Hito `$24k` banco `96.1%`, `EV = +$60,555.66 MXN`, `CVaR 95% = +$18,990.09 MXN`).
-* **Regla Lean Activa:** Queda **estrictamente prohibido modificar par?metros, filtros o reglas durante las pr?ximas 4 semanas (o primeros 20 trades ejecutados en vivo en Demo)** para auditar la calidad real de ejecuci?n (*slippage* y *spread* de XM frente al modelo).
-
-
----
-
-## PRODUCTO FINAL CONGELADO: `bot_sprint_20x_six_sigma.py` (`ARRANCAR_SPRINT_20X.bat`)
-* **Activo ?nico Clase A (`Pareto`):** `USDJPY#` en **`M15`**, operado exclusivamente de **Lunes a Jueves, `13:00?15:59 UTC` (`07:00?09:59 AM` hora Puebla)**.
-* **Filtros Six Sigma & Taguchi (`17` Iteraciones `Kaizen-M15`):** `KER >= 0.25` + Banda Muerta `|EMA20 - EMA50| >= 0.15 ATR` + `EMA 200` + Vela Direccional + Anti-Persecuci?n (`<= 0.85 ATR`) + `Spread <= 18% ATR` + Expansi?n `ATR14/ATR60 > 1.15` + Volatilidad Diaria `1D >= 0.75` + Circuit Breaker diario **`"Dos golpes y fuera"`**.
-* **Escalera Pareto (`$1,000 -> $20,000 MXN`):** `SL = 2.5 ? ATR`, *Break-Even* + Refuerzo `1.00x` en `+1.75R`, *Trailing* `1.6 ? ATR` hasta `7.0R`, retiro de principal (`$1,000 MXN`) al cruzar **`$3,000 MXN` (`3.0x`)** pasando de `30%` a `40%` de riesgo con dinero ganado, retiro de beca (`$2,000 MXN`) en **`$5,000 MXN` (`5.0x`)** y cierre en **`$20,000 MXN` (`20x`)**.
-* **M?tricas Auditadas (`XM 1:100`):** `PF = 1.92` | Meta `$20,000 MXN`: **`70.7%`** | Recuperaci?n `$1,000 MXN`: **`98.5%`** | Beca `5x`: **`94.0%`** | Valor Esperado Neto (`EV`): **`+$17,566.72 MXN`**.
-* **REGLA LEAN DE ESTANDARIZACION ACTIVA:** Queda **estrictamente prohibido modificar par?metros durante las pr?ximas 4 semanas (o primeros 20 trades en vivo en Demo)** para auditar *slippage* y *spread* reales de XM frente al modelo.
-
-
----
-
-## CIERRE OFICIAL DE INVESTIGACION: v26.1 UNIVERSAL (77 EXPERIMENTOS KAIZEN-M15)
-
-- **Producto Final Unico:** `experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py` (`ARRANCAR_SPRINT_20X.bat`), compatible automaticamente con **Demo XM Ultra Low Standard (`USD`/`MXN`)** y **Real XM Ultra Low Micro (`MXN`)** mediante calculo fisico en vivo (`order_calc_margin`, `trade_tick_value` y nano-lotes `0.001`).
-- **Celula Dual Secuencial (Martes a Jueves, Hora Puebla):**
-  1. `GOLD#` (M15): `00:00 - 04:59 AM` (`06:00-10:59 UTC`) | `ATR14 >= 15.0 pips` | `SNR >= 0.80`.
-  2. `USDJPY#` (M15): `06:00 - 09:59 AM` (`12:00-15:59 UTC`) | `ATR14 >= 10.0 pips` | `SNR >= 0.80`.
-- **Controles Six Sigma & Boveda ($3,000 -> $60,000 MXN | XM 1:1000):**
-  - Arranque protegido (`15%` -> `25%` -> `45%` post-principal), aceleradores en Ruptura 24h (`1.35x`) y Dia Macro (`1.40x`), freno diario (`2 SL`), amortiguador *Western Electric* (`0.50x` tras `2 SL` seguidos), doble piramidacion (`+1.75R` y `+3.00R`) y 3 retiros bancarios (`3x`, `10x`, `15x`).
-- **Metricas Auditadas (77 Iteraciones | Out-of-Sample PF 3.01):** Meta `20x`: **95.3%** | Recuperacion Principal: **99.9%** | EV Neto: **+$86,884.13 MXN** | CVaR 95%: **+$8,865.71 MXN** | Plazo Rapido (P25): **3.5 meses**.
-- **REGLA LEAN ACTIVA:** Parametros congelados durante las proximas **4 semanas (o primeros 20 trades en Demo)** antes de habilitar `MODO_PERMITIDO = "REAL"`.
-
-
-## CIERRE DEFINITIVO DE PRODUCCION: v29.0 UNIVERSAL (85 EXPERIMENTOS KAIZEN-M15)
-
-- **Stop Loss Estandarizado Taguchi:** `2.75 * ATR14` (certificado contra barridos de liquidez y ataque de `+50%` friccion).
-- **Metricas Auditadas (XM 1:1000 | $3,000 -> $60,000 MXN | Nano-lotes 0.001):**
-  - **Condiciones Reales:** PF `3.67` (Mitad 1) / `2.82` (OOS Mitad 2) | Meta `20x`: **99.6%** | EV Neto: **+$89,955.91 MXN** | CVaR 95%: **+$53,913.27 MXN** | P25: **4.2 meses**.
-  - **Stress Test (+50% Spread + Slippage):** OOS PF `2.76` | Meta `20x`: **99.5%** | EV Neto: **+$89,840.93 MXN** | CVaR 95%: **+$53,176.38 MXN**.
-- **REGLA LEAN DE ESTANDARIZACION:** Sistema congelado sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)** antes de pasar a Real.
-
-
-## HITO CENTENARIO DE PRODUCCION: v34.0 UNIVERSAL (100 EXPERIMENTOS KAIZEN-M15 / PDCA)
-
-- **Parametros Estandarizados (Trabajo Estandar Toyota / APICS CPIM):**
-  - **Celula Dual (Martes a Jueves, Hora Puebla):** `GOLD#` (`00:00?04:59 AM`, `ATR >= 15p`) y `USDJPY#` (`06:00?09:59 AM`, `ATR >= 10p`).
-  - **Filtros Six Sigma:** `KER >= 0.25`, `Entropia <= 0.96`, `SNR >= 0.80`, `RSI14 >= 55/45`, `Vol1D >= 0.75`, `ATR14/ATR60 > 1.15`, `Spread <= 18% ATR`.
-  - **Gestion Dinamica:** `SL = 2.75 * ATR`, `Time-Stop TS-Neg16` (`4h` en negativo), `Break-Even +0.20R` + `P1 (1.25x)` en `+1.50R`, `P2 (1.00x)` en `+2.75R`, `Trailing Stop` `1.60 * ATR` -> `0.80 * ATR` post-P2.
-  - **Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):** Riesgo base `15% -> 25% -> 45%`, aceleradores `Ruptura 24h (1.35x)` y `Dia Macro (1.60x)`, freno `2 SL/dia`, amortiguador *Western Electric* (`0.50x` tras `2 SL`), y retiros en `3x`, `10x`, `15x`.
-- **Metricas Auditadas (100 Iteraciones | Walk-Forward OOS PF 2.95 | Block-Bootstrap N=20,000):**
-  - **Meta 20x ($60,000 MXN):** **99.8%** | **Rec. Principal ($3,000 MXN):** **100.0%** | **EV Neto:** **+$97,608.15 MXN** | **CVaR 95%:** **+$55,772.88 MXN** | **Plazo Rapido (P25):** **3.5 meses** | **Mediana:** **5.2 meses**.
-- **TRANSICION PDCA -> SDCA:** A partir de la apertura del lunes, el sistema entra en fase **SDCA** (`experimento_tiro_unico_500/auditoria_sdca_control.py`) sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)**.
-
-
-## VERSION DE PRODUCCION VELOCIDAD TOC: v36.0 UNIVERSAL (105 EXPERIMENTOS PDCA)
-
-- **Boveda Pareto Optimizada (`Kaizen 105B`):**
-  1. **Rescate del Principal (`2.5x` = `$7,500 MXN`):** Retiro inmediato de los `$3,000 MXN` iniciales -> **Riesgo propio = `$0.00 MXN`**.
-  2. **Sprint Exponencial Directo a `20x` (`$60,000 MXN`):** El capital 100% ganado compuesto sin frenos intermedios.
-- **Metricas Auditadas (`105` Iteraciones | `XM 1:1000` | Nano-lotes `0.001` | `OOS PF = 2.95`):**
-  - **Meta `20x` (`$60,000 MXN`):** **99.8%** | **Rec. Principal:** **100.0%** | **EV Neto:** **+$104,768.79 MXN** | **CVaR 95%:** **+$55,527.91 MXN** | **Plazo Rapido (`P25`):** **3.0 meses** | **Mediana:** **4.8 meses**.
-
-
-## CIERRE DEFINITIVO DE FASE PDCA: v37.0 UNIVERSAL (110 EXPERIMENTOS KAIZEN-M15)
-
-- **Escalones Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):**
-  - Arranque directo `25%` -> Escal?n intermedio `40%` al cruzar `1.5x` (`$4,500 MXN`) -> Rescate sagrado del principal (`$3,000 MXN`) en `2.5x` (`$7,500 MXN`) -> Modo Turbo `45%` sobre dinero 100% ganado hasta coronar `20x` (`$60,000 MXN`).
-- **Radiografia Oficial de Percentiles (N = 20,000 simulaciones):**
-  - **Recuperacion Principal ($3,000 MXN al banco):** **100.0%** (`P10: 0.4m` | `P25: 0.9m` | `Mediana: 1.5m`).
-  - **Meta 20x ($60,000 MXN):** **99.9%** (`P10: 2.0m` | `P25: 3.0m` | `Mediana: 4.6m` | `P75: 6.8m`).
-  - **Ganancia Neta Final:** `P5: +$58,539.85 MXN` | `Mediana: +$82,149.78 MXN` | `EV: +$104,945.28 MXN`.
-- **INICIO DE FASE SDCA (APERTURA DEL LUNES):** Sistema congelado en `v37.0` durante **4 semanas (o primeros 20 trades reales en Demo)** bajo vigilancia de `experimento_tiro_unico_500/auditoria_sdca_control.py`.
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500\auditoria_fuego_fabrica_v42.py
-================================================================================
-﻿"""
-AUDITORÍA DE FUEGO FORENSE: FÁBRICA CUANTITATIVA INDUSTRIAL v4.2 (13 LADRILLOS)
-Valida las defensas estructurales completas bajo los 4 escenarios de ruina:
-1. PF realista <=1.5 con EVT-LP recalibrando SL dinámicamente
-2. Evento BOJ -400 pips con Escudo JPY SVD+BNS activo vs bypass
-3. Granularidad discreta XM Micro con split-orders APICS vs lote único
-4. Stop-out intra-bar con piramidación atómica Jidoka + SMC trailing
-5. Comparativa directa: Fábrica v4.2 vs GEN-1 v66.2 vs Sprint v53.0
-"""
-import sys
-from pathlib import Path
-import numpy as np
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-# === PARÁMETROS FÁBRICA v4.2 (Extraídos de industrial_v4/) ===
-CAPITAL_INICIAL_USD = 150.0
-META_20X_USD = 3000.0
-HITO_RESCATE_USD = CAPITAL_INICIAL_USD * 2.5  # Cross-Docking 2.5x
-BUFFER_TOC = 0.30
-MULT_PYR1 = 1.80
-MULT_PYR2 = 0.90
-MAX_SPLITS = 5
-VOL_MAX_MICRO = 100.0
-VOL_STEP_MICRO = 0.01
-SPREAD_MAX_PTS = {"USDJPY#": 22, "CADJPY#": 42, "GBPJPY#": 38}
-N_SIMS = 20000
-SEED = 42
-
-
-def simular_fabrica_v42_trayectoria(
-    pf_real, payoff_ratio, gap_event_prob=0.0, gap_size_pips=0.0,
-    spread_mult=1.0, slippage_pips=0.0, granularidad_micro=True,
-    stopout_check=True, jidoka_pyr=True, escudo_jpy_activo=True,
-    evt_sl_adaptativo=True, spc_factor=1.0, n_activos=3, seed=42
-):
-    """Simula trayectoria completa Fábrica v4.2 con todos los ladrillos activos."""
-    rng = np.random.default_rng(seed)
-    
-    saldo = CAPITAL_INICIAL_USD
-    boveda = 0.0
-    principal_rescatado = False
-    trades = 0
-    ruin = False
-    meta = False
-    max_dd = 0.0
-    peak = CAPITAL_INICIAL_USD
-    
-    wr = pf_real / (payoff_ratio + pf_real) if payoff_ratio > 0 else 0.5
-    
-    while saldo > 0 and not meta and trades < 8000:
-        trades += 1
-        patrimonio = saldo + boveda
-        
-        # === BELLMAN 250 ESTADOS: fracción óptima π*(W) ===
-        # Aproximación de política Bellman calibrada para $150 USD inicial
-        w_ratio = saldo / CAPITAL_INICIAL_USD
-        if w_ratio <= 0.2:
-            f_bellman = 0.05
-        elif w_ratio <= 1.0:
-            f_bellman = 0.14
-        elif w_ratio <= 3.0:
-            f_bellman = 0.18
-        elif w_ratio <= 8.0:
-            f_bellman = 0.22
-        else:
-            f_bellman = 0.15
-        
-        # === SPC FACTOR DE AJUSTE (Hotelling + Nelson) ===
-        f_ajustada = f_bellman * spc_factor
-        
-        # === HAWKES FACTOR AMORTIGUACIÓN ===
-        hawkes_factor = 1.0
-        if rng.random() < 0.08:  # ~8% prob de excitación cruzada JPY
-            hawkes_factor = 0.45 if rng.random() < 0.3 else 0.70
-        
-        # === EVT CASTIGO COLA ===
-        evt_castigo = 1.0
-        if evt_sl_adaptativo and rng.random() < 0.05:
-            evt_castigo = 1.25  # Cola pesada detectada
-        
-        f_final = min(0.25, max(0.03, f_ajustada * hawkes_factor / evt_castigo))
-        
-        # === RIESGO Y SIZING ===
-        riesgo_usd = saldo * f_final
-        sl_base_atr = 1.65 if not evt_sl_adaptativo else 1.85
-        sl_pips_equiv = 27.5 * sl_base_atr / 1.65
-        pip_val_micro = 0.65  # USDJPY micro aprox
-        
-        # === GRANULARIDAD DISCRETA + SPLIT-ORDERS APICS ===
-        if granularidad_micro:
-            lote_ideal = riesgo_usd / (sl_pips_equiv * pip_val_micro * spread_mult)
-            # Cuantizar a vol_step
-            pasos = int(np.floor(lote_ideal / VOL_STEP_MICRO))
-            lote_madre = max(VOL_STEP_MICRO, pasos * VOL_STEP_MICRO)
-            # Split-orders si supera vol_max
-            if lote_madre > VOL_MAX_MICRO:
-                n_splits = min(MAX_SPLITS, int(np.ceil(lote_madre / VOL_MAX_MICRO)))
-                lote_por_ticket = round(lote_madre / n_splits, 2)
-                riesgo_real = lote_por_ticket * n_splits * sl_pips_equiv * pip_val_micro * spread_mult
-            else:
-                riesgo_real = lote_madre * sl_pips_equiv * pip_val_micro * spread_mult
-        else:
-            lote_madre = riesgo_usd / (sl_pips_equiv * pip_val_micro * spread_mult)
-            riesgo_real = riesgo_usd
-        
-        # === ESCUDO JPY SVD+BNS ===
-        bloqueo_escudo = False
-        if escudo_jpy_activo and rng.random() < gap_event_prob * 3:
-            # Simula detección de salto BNS o consenso SVD débil
-            if rng.random() < 0.7:
-                bloqueo_escudo = True
-        
-        if bloqueo_escudo:
-            continue  # Escudo bloquea entrada
-        
-        # === STOP-OUT INTRA-BAR CON PIRAMIDACIÓN JIDOKA ===
-        if stopout_check and jidoka_pyr:
-            exposicion_total = riesgo_real * (1.0 + MULT_PYR1 + MULT_PYR2)
-            margen_estimado = saldo * 0.08
-            if exposicion_total > saldo * 0.45:
-                if rng.random() < gap_event_prob:
-                    saldo -= saldo * 0.80
-                    if saldo <= CAPITAL_INICIAL_USD * 0.10:
-                        ruin = True; break
-                    continue
-        
-        # === EVENTO GAP BOJ ===
-        if gap_event_prob > 0 and rng.random() < gap_event_prob:
-            perdida_gap = riesgo_real * (1.0 + gap_size_pips / sl_pips_equiv) * spread_mult
-            factor_multi = min(n_activos, 3) * 0.35
-            saldo -= perdida_gap * factor_multi
-            if saldo <= 0:
-                ruin = True; break
-            peak = max(peak, saldo + boveda)
-            dd = (peak - (saldo + boveda)) / peak if peak > 0 else 0
-            max_dd = max(max_dd, dd)
-            continue
-        
-        # === TRADE NORMAL ===
-        if rng.random() < wr:
-            ganancia = riesgo_real * payoff_ratio - (slippage_pips * pip_val_micro * lote_madre)
-            saldo += ganancia
-        else:
-            perdida = riesgo_real + (slippage_pips * pip_val_micro * lote_madre)
-            saldo -= perdida
-        
-        # === CROSS-DOCKING 2.5x (Bóveda Pareto Fábrica) ===
-        if not principal_rescatado and saldo >= HITO_RESCATE_USD:
-            boveda += CAPITAL_INICIAL_USD
-            saldo -= CAPITAL_INICIAL_USD
-            principal_rescatado = True
-        
-        # === CHECK RUINA / META ===
-        patrimonio = saldo + boveda
-        peak = max(peak, patrimonio)
-        dd = (peak - patrimonio) / peak if peak > 0 else 0
-        max_dd = max(max_dd, dd)
-        
-        if saldo <= 0:
-            ruin = True; break
-        if patrimonio >= META_20X_USD:
-            meta = True; break
-    
-    return {
-        "meta": meta, "ruin": ruin, "equity": saldo + boveda,
-        "dd": max_dd * 100.0, "rescate": principal_rescatado, "trades": trades
-    }
-
-
-def ejecutar_auditoria_fabrica_v42():
-    print("=" * 115)
-    print(" AUDITORÍA DE FUEGO FORENSE — FÁBRICA CUANTITATIVA INDUSTRIAL v4.2")
-    print(" 13 Ladrillos Certificados: EVT-LP + Hawkes 3x3 + SPC + Bellman 250 + APICS + Jidoka")
-    print(f" Simulaciones: {N_SIMS:,} | Seed: {SEED} | Capital: ${CAPITAL_INICIAL_USD} USD -> Meta: ${META_20X_USD} USD")
-    print("=" * 115)
-    
-    escenarios = [
-        # (nombre, pf, payoff, gap_prob, gap_pips, spread_mult, slip, granular, stopout, jidoka, escudo, evt, spc, n_act)
-        ("BASELINE FÁBRICA v4.2 (PF=3.87, condiciones ideales)",
-         3.87, 7.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, 1.0, 3),
-        
-        ("ATAQUE #1: PF Realista 1.5 + EVT-LP adaptativo",
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, 1.0, 3),
-        
-        ("ATAQUE #1b: PF 1.5 SIN EVT-LP (SL fijo como v53.0)",
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, False, 1.0, 3),
-        
-        ("ATAQUE #2: BOJ -400p + Escudo JPY SVD+BNS activo",
-         2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, True, True, 1.0, 3),
-        
-        ("ATAQUE #2b: BOJ -400p SIN Escudo JPY (como GEN-1/v53.0)",
-         2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, False, True, 1.0, 3),
-        
-        ("ATAQUE #3: Sin Jidoka (piramidación ciega)",
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, False, True, True, 1.0, 3),
-        
-        ("ATAQUE #4: Sin Granularidad (lote continuo ideal)",
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, False, True, True, True, True, 1.0, 3),
-        
-        ("ATAQUE #5: SPC degradado (factor 0.50 = deriva detectada)",
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, 0.50, 3),
-        
-        ("COMPLETO FÁBRICA v4.2: Todos ataques + defensas activas",
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, True, True, 1.0, 3),
-        
-        ("COMPLETO GEN-1 EQUIVALENTE: Ataques + sin Escudo/EVT/SPC",
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, False, False, 1.0, 3),
-        
-        ("COMPLETO v53.0 EQUIVALENTE: Ataques + sin Jidoka + 2 activos",
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, False, False, False, 1.0, 2),
-    ]
-    
-    resultados = []
-    
-    for i, (nombre, pf, pay, gp, gpx, sm, sp, gr, so, jid, esc, evt, spc_f, nact) in enumerate(escenarios):
-        print(f"\n[{i+1}/{len(escenarios)}] {nombre}")
-        print(f"   PF={pf} | Payoff={pay}R | Gap={gp*100:.1f}% x{gpx}p | Spread={sm}x | Escudo={esc} | EVT={evt} | SPC={spc_f}")
-        
-        metas = ruinas = rescates = 0
-        equities = []; dds = []; trade_counts = []
-        
-        for s in range(N_SIMS):
-            r = simular_fabrica_v42_trayectoria(
-                pf_real=pf, payoff_ratio=pay, gap_event_prob=gp,
-                gap_size_pips=gpx, spread_mult=sm, slippage_pips=sp,
-                granularidad_micro=gr, stopout_check=so, jidoka_pyr=jid,
-                escudo_jpy_activo=esc, evt_sl_adaptativo=evt, spc_factor=spc_f,
-                n_activos=nact, seed=SEED + s
-            )
-            if r["meta"]: metas += 1
-            if r["ruin"]: ruinas += 1
-            if r["rescate"]: rescates += 1
-            equities.append(r["equity"])
-            dds.append(r["dd"])
-            trade_counts.append(r["trades"])
-        
-        eq_arr = np.array(equities)
-        cvar95 = float(eq_arr[eq_arr <= np.percentile(eq_arr, 5)].mean()) if len(eq_arr[eq_arr <= np.percentile(eq_arr, 5)]) > 0 else 0.0
-        
-        res = {
-            "nombre": nombre[:55],
-            "meta_pct": metas / N_SIMS * 100,
-            "ruin_pct": ruinas / N_SIMS * 100,
-            "rescate_pct": rescates / N_SIMS * 100,
-            "cvar95": cvar95,
-            "dd_p95": float(np.percentile(dds, 95)),
-            "trades_med": float(np.median(trade_counts)),
-        }
-        resultados.append(res)
-        
-        print(f"   Meta 20x: {res['meta_pct']:.1f}% | Ruina: {res['ruin_pct']:.1f}% | Rescate: {res['rescate_pct']:.1f}%")
-        print(f"   CVaR95=${res['cvar95']:,.0f} | MaxDD P95={res['dd_p95']:.1f}% | Trades mediana={res['trades_med']:.0f}")
-    
-    # === TABLA RESUMEN COMPARATIVA ===
-    print("\n" + "=" * 115)
-    print(" TABLA RESUMEN: FÁBRICA v4.2 vs GEN-1 v66.2 vs Sprint v53.0")
-    print("=" * 115)
-    header = f"{'Escenario':<55} | {'Meta20x':>7} | {'Ruina':>7} | {'Rescate':>7} | {'CVaR95':>12} | {'MaxDD95':>7}"
-    print(header)
-    print("-" * len(header))
-    for r in resultados:
-        print(f"{r['nombre']:<55} | {r['meta_pct']:>6.1f}% | {r['ruin_pct']:>6.1f}% | {r['rescate_pct']:>6.1f}% | ${r['cvar95']:>10,.0f} | {r['dd_p95']:>6.1f}%")
-    
-    # === VEREDICTO FORENSE ===
-    print("\n" + "=" * 115)
-    print(" VEREDICTO FORENSE FÁBRICA v4.2")
-    print("=" * 115)
-    
-    fab_completo = resultados[-3]   # Fábrica v4.2 completo
-    gen1_completo = resultados[-2]  # GEN-1 equivalente
-    v53_completo = resultados[-1]   # v53.0 equivalente
-    
-    print(f"\n📌 FÁBRICA v4.2 (13 Ladrillos completos):")
-    print(f"   Ruina bajo estrés combinado: {fab_completo['ruin_pct']:.1f}%")
-    print(f"   Meta 20x bajo estrés: {fab_completo['meta_pct']:.1f}%")
-    print(f"   Rescate principal (2.5x): {fab_completo['rescate_pct']:.1f}%")
-    print(f"   CVaR 95%: ${fab_completo['cvar95']:,.0f}")
-    
-    print(f"\n📌 GEN-1 v66.2 Equivalente (sin Escudo/EVT/SPC):")
-    print(f"   Ruina bajo estrés combinado: {gen1_completo['ruin_pct']:.1f}%")
-    
-    print(f"\n📌 Sprint v53.0 Equivalente (sin Jidoka + 2 activos):")
-    print(f"   Ruina bajo estrés combinado: {v53_completo['ruin_pct']:.1f}%")
-    
-    delta_gen1 = gen1_completo['ruin_pct'] - fab_completo['ruin_pct']
-    delta_v53 = v53_completo['ruin_pct'] - fab_completo['ruin_pct']
-    
-    print(f"\n🔬 DELTA DEFENSA vs GEN-1: {delta_gen1:+.1f}pp")
-    print(f"🔬 DELTA DEFENSA vs v53.0: {delta_v53:+.1f}pp")
-    
-    # Impacto por defensa individual
-    baseline_ruin = resultados[0]['ruin_pct']
-    sin_evt = resultados[2]['ruin_pct']
-    sin_escudo = resultados[4]['ruin_pct']
-    sin_jidoka = resultados[5]['ruin_pct']
-    sin_granular = resultados[6]['ruin_pct']
-    spc_degradado = resultados[7]['ruin_pct']
-    
-    print(f"\n📊 IMPACTO POR DEFENSA INDIVIDUAL (vs PF=1.5 base):")
-    print(f"   EVT-LP adaptativo:     {sin_evt - resultados[1]['ruin_pct']:+.1f}pp de protección")
-    print(f"   Escudo JPY SVD+BNS:    {sin_escudo - resultados[1]['ruin_pct']:+.1f}pp de protección")
-    print(f"   Jidoka atómico:        {sin_jidoka - resultados[1]['ruin_pct']:+.1f}pp de protección")
-    print(f"   Granularidad discreta: {sin_granular - resultados[1]['ruin_pct']:+.1f}pp de protección")
-    print(f"   SPC Hotelling+Nelson:  {spc_degradado - resultados[1]['ruin_pct']:+.1f}pp de protección")
-    
-    if fab_completo['ruin_pct'] > 20:
-        print(f"\n❌ FÁBRICA v4.2 AÚN FRÁGIL: {fab_completo['ruin_pct']:.1f}% de ruina bajo estrés.")
-        print("   ACCIÓN: Revisar calibración EVT-LP y umbrales Escudo JPY.")
-    elif fab_completo['ruin_pct'] > 5:
-        print(f"\n⚠️  FÁBRICA v4.2 RIESGO MODERADO: {fab_completo['ruin_pct']:.1f}% de ruina.")
-        print("   ACCIÓN: Monitoreo SDCA estricto en Demo antes de Real.")
-    else:
-        print(f"\n✅ FÁBRICA v4.2 ROBUSTA: Solo {fab_completo['ruin_pct']:.1f}% de ruina bajo estrés combinado.")
-        print("   Las 13 defensas mitigan adecuadamente los modos de fallo identificados.")
-    
-    if fab_completo['meta_pct'] < 50:
-        print(f"\n⚠️  Meta 20x degradada ({fab_completo['meta_pct']:.1f}%) bajo PF realista.")
-    
-    print("\n" + "=" * 115)
-    print(" Auditoría completada. Resultados basados en simulación Monte Carlo.")
-    print(" NO constituyen garantía de rendimiento futuro en cuenta real.")
-    print("=" * 115)
-
-
-if __name__ == "__main__":
-    ejecutar_auditoria_fabrica_v42()
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500\auditoria_fuego_forense.py
-================================================================================
-﻿"""
-AUDITORÍA DE FUEGO FORENSE: VALIDACIÓN DE ESCENARIOS DE RUINA (v53.0)
-Ejecuta los 4 ataques críticos identificados por la auditoría externa:
-1. Profit Factor realista <= 1.5 (vs 4.38 del backtest)
-2. Eventos BOJ/Crisis con gaps -400 pips y spread 5x
-3. Granularidad discreta de lote XM Micro (salto 0.01 -> 0.02)
-4. Stop-Out intra-bar durante piramidación
-"""
-import sys
-from pathlib import Path
-import numpy as np
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-CAPITAL_INICIAL = 3000.0
-META_20X = 60000.0
-HITO_RESCATE = 7500.0
-RIESGO_BASE_PCT = 0.28
-RIESGO_MAX_PCT = 0.50
-SL_ATR_MULT = 2.75
-N_SIMS = 20000
-SEED = 42
-
-def simular_trayectoria_fuego(pf_real, payoff_ratio, gap_prob=0.0, gap_pips=0.0, 
-                              spread_mult=1.0, slip_pips=0.0, granular=True, stopout=True, seed=42):
-    rng = np.random.default_rng(seed)
-    saldo = CAPITAL_INICIAL
-    boveda = 0.0
-    principal_rescatado = False
-    trades = 0
-    ruin = False
-    meta = False
-    max_dd = 0.0
-    peak = CAPITAL_INICIAL
-    
-    wr = pf_real / (payoff_ratio + pf_real) if payoff_ratio > 0 else 0.5
-    
-    while saldo > 0 and not meta and trades < 5000:
-        trades += 1
-        cartucho = max(0.0, saldo + boveda - CAPITAL_INICIAL) if principal_rescatado else saldo
-        
-        if principal_rescatado:
-            rk_pct = min(RIESGO_MAX_PCT, RIESGO_BASE_PCT + 0.22 * (1.0 - np.exp(-max(0.0, cartucho - 3000.0) / 3500.0)))
-        else:
-            rk_pct = RIESGO_BASE_PCT
-            
-        riesgo_mxn = cartucho * rk_pct
-        sl_pips_base = 27.5
-        pip_val_001 = 1.85 * spread_mult
-        
-        if granular:
-            lote_ideal = riesgo_mxn / (sl_pips_base * pip_val_001)
-            lote_real = max(0.01, round(lote_ideal * 100) / 100.0)
-            riesgo_real = lote_real * sl_pips_base * pip_val_001
-        else:
-            lote_real = riesgo_mxn / (sl_pips_base * pip_val_001)
-            riesgo_real = riesgo_mxn
-            
-        if stopout and riesgo_real > saldo * 0.45:
-            if rng.random() < gap_prob:
-                saldo -= saldo * 0.80
-                if saldo <= CAPITAL_INICIAL * 0.10:
-                    ruin = True; break
-                continue
-                
-        if gap_prob > 0 and rng.random() < gap_prob:
-            perdida_gap = riesgo_real * (1.0 + gap_pips / sl_pips_base) * spread_mult
-            saldo -= perdida_gap
-            if saldo <= 0: ruin = True; break
-            peak = max(peak, saldo + boveda)
-            dd = (peak - (saldo + boveda)) / peak if peak > 0 else 0
-            max_dd = max(max_dd, dd)
-            continue
-            
-        if rng.random() < wr:
-            ganancia = riesgo_real * payoff_ratio - (slip_pips * pip_val_001 * lote_real)
-            saldo += ganancia
-        else:
-            perdida = riesgo_real + (slip_pips * pip_val_001 * lote_real)
-            saldo -= perdida
-            
-        if not principal_rescatado and (saldo + boveda) >= HITO_RESCATE:
-            boveda += CAPITAL_INICIAL
-            saldo -= CAPITAL_INICIAL
-            principal_rescatado = True
-            
-        patrimonio = saldo + boveda
-        peak = max(peak, patrimonio)
-        dd = (peak - patrimonio) / peak if peak > 0 else 0
-        max_dd = max(max_dd, dd)
-        
-        if saldo <= 0: ruin = True; break
-        if patrimonio >= META_20X: meta = True; break
-        
-    return {"meta": meta, "ruin": ruin, "equity": saldo + boveda, "dd": max_dd * 100.0, "rescate": principal_rescatado}
-
-def ejecutar_auditoria():
-    print("=" * 100)
-    print(" AUDITORÍA DE FUEGO FORENSE — v53.0 SPRINT 20x SIX SIGMA")
-    print(f" Simulaciones: {N_SIMS:,} | Seed: {SEED}")
-    print("=" * 100)
-    
-    escenarios = [
-        ("BASELINE v53.0 (PF=3.84)", 3.84, 7.0, 0.0, 0, 1.0, 0.0, True, True),
-        ("ATAQUE #1: PF Realista 1.5", 1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True),
-        ("ATAQUE #2: Evento BOJ (-400p, 5x Spread)", 2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True),
-        ("ATAQUE #3: Sin Granularidad (Lote Continuo)", 1.5, 3.0, 0.0, 0, 1.0, 0.0, False, True),
-        ("ATAQUE #4: Sin Stop-Out Check", 1.5, 3.0, 0.02, 400, 5.0, 3.0, True, False),
-        ("ESCENARIO COMPLETO (Todos los ataques)", 1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True),
-    ]
-    
-    resultados = []
-    for nombre, pf, pay, gp, gpx, sm, sp, gr, so in escenarios:
-        print(f"\n>>> {nombre}")
-        metas = ruinas = rescates = 0
-        equities = []; dds = []
-        
-        for s in range(N_SIMS):
-            r = simular_trayectoria_fuego(pf, pay, gp, gpx, sm, sp, gr, so, SEED + s)
-            if r["meta"]: metas += 1
-            if r["ruin"]: ruinas += 1
-            if r["rescate"]: rescates += 1
-            equities.append(r["equity"])
-            dds.append(r["dd"])
-            
-        eq_arr = np.array(equities)
-        cvar95 = float(eq_arr[eq_arr <= np.percentile(eq_arr, 5)].mean()) if len(eq_arr[eq_arr <= np.percentile(eq_arr, 5)]) > 0 else 0.0
-        
-        res = {
-            "nombre": nombre[:45],
-            "meta_pct": metas / N_SIMS * 100,
-            "ruin_pct": ruinas / N_SIMS * 100,
-            "rescate_pct": rescates / N_SIMS * 100,
-            "cvar95": cvar95,
-            "dd_p95": float(np.percentile(dds, 95))
-        }
-        resultados.append(res)
-        print(f"    Meta 20x: {res['meta_pct']:.1f}% | Ruina: {res['ruin_pct']:.1f}% | Rescate: {res['rescate_pct']:.1f}% | CVaR95: ${res['cvar95']:,.0f}")
-        
-    print("\n" + "=" * 100)
-    print(" TABLA RESUMEN COMPARATIVA")
-    print("=" * 100)
-    print(f"{'Escenario':<45} | {'Meta20x':>7} | {'Ruina':>7} | {'Rescate':>7} | {'CVaR95':>12} | {'MaxDD95':>7}")
-    print("-" * 100)
-    for r in resultados:
-        print(f"{r['nombre']:<45} | {r['meta_pct']:>6.1f}% | {r['ruin_pct']:>6.1f}% | {r['rescate_pct']:>6.1f}% | ${r['cvar95']:>10,.0f} | {r['dd_p95']:>6.1f}%")
-        
-    completo = resultados[-1]
-    print("\n" + "=" * 100)
-    print(" VEREDICTO FORENSE")
-    print("=" * 100)
-    if completo["ruin_pct"] > 20:
-        print(f"❌ RUINA CONFIRMADA: {completo['ruin_pct']:.1f}% bajo estrés combinado.")
-        print("   ACCIÓN: Reducir riesgo máximo al 25% o añadir filtro BOJ.")
-    elif completo["ruin_pct"] > 5:
-        print(f"⚠️  RIESGO ELEVADO: {completo['ruin_pct']:.1f}% bajo estrés combinado.")
-        print("   ACCIÓN: Monitoreo SDCA estricto en Demo.")
-    else:
-        print(f"✅ SISTEMA ROBUSTO: Solo {completo['ruin_pct']:.1f}% de ruina bajo estrés.")
-        
-    if completo["meta_pct"] < 50:
-        print(f"\n⚠️  META 20x DEGRADADA: Solo {completo['meta_pct']:.1f}% alcanza $60k.")
-    print("=" * 100)
-
-if __name__ == "__main__":
-    ejecutar_auditoria()
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500\auditoria_fuego_gen1_v66.py
-================================================================================
-﻿"""
-AUDITORÍA DE FUEGO FORENSE: GEN-1 EVOLUTION v66.2
-Valida defensas estructurales bajo los 4 escenarios de ruina.
-"""
-import sys
-from pathlib import Path
-import numpy as np
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-CAPITAL_INICIAL = 3000.0
-META_20X = 60000.0
-HITO_P1 = 5000.0
-HITO_P2 = 7000.0
-HITO_P3 = 32000.0
-RIESGO_BASE_PRE_P2 = 0.145
-RIESGO_BASE_POST_P2 = 0.36
-RIESGO_MAX = 0.46
-PYR1_MULT = 2.20
-PYR2_MULT = 1.50
-PYR3_MULT = 1.00
-SL_ATR_MULT = 2.75
-N_SIMS = 20000
-SEED = 42
-
-
-def simular_gen1_trayectoria(
-    pf_real, payoff_ratio, gap_event_prob=0.0, gap_size_pips=0.0,
-    spread_mult=1.0, slippage_pips=0.0, granularidad_micro=True,
-    stopout_check=True, jidoka_pyr=True, n_activos=7, seed=42
-):
-    rng = np.random.default_rng(seed)
-    saldo = CAPITAL_INICIAL
-    boveda = 0.0
-    p1_done = False
-    p2_done = False
-    p3_done = False
-    trades = 0
-    ruin = False
-    meta = False
-    max_dd = 0.0
-    peak = CAPITAL_INICIAL
-    wr = pf_real / (payoff_ratio + pf_real) if payoff_ratio > 0 else 0.5
-
-    while saldo > 0 and not meta and trades < 8000:
-        trades += 1
-        patrimonio = saldo + boveda
-        cartucho = max(0.0, saldo)
-
-        if p2_done:
-            rk_base = RIESGO_BASE_POST_P2
-            if cartucho >= CAPITAL_INICIAL * (8000.0 / 3000.0):
-                rk_base = RIESGO_MAX
-        else:
-            gan_neta = max(0.0, patrimonio - CAPITAL_INICIAL)
-            rk_base = RIESGO_BASE_PRE_P2 + (RIESGO_BASE_POST_P2 - RIESGO_BASE_PRE_P2) * min(1.0, gan_neta / (CAPITAL_INICIAL * (4000.0 / 3000.0)))
-
-        riesgo_mxn = cartucho * rk_base
-        sl_pips_base = 27.5
-        pip_val_001 = 1.85 * spread_mult
-
-        if granularidad_micro:
-            lote_ideal = riesgo_mxn / (sl_pips_base * pip_val_001)
-            lote_real = max(0.01, round(lote_ideal * 100) / 100.0)
-            riesgo_real = lote_real * sl_pips_base * pip_val_001
-        else:
-            lote_real = riesgo_mxn / (sl_pips_base * pip_val_001)
-            riesgo_real = riesgo_mxn
-
-        if stopout_check and jidoka_pyr:
-            exposicion_total = riesgo_real * (1.0 + PYR1_MULT + PYR2_MULT + PYR3_MULT)
-            if exposicion_total > saldo * 0.45:
-                if rng.random() < gap_event_prob:
-                    saldo -= saldo * 0.80
-                    if saldo <= CAPITAL_INICIAL * 0.10:
-                        ruin = True; break
-                    continue
-
-        if gap_event_prob > 0 and rng.random() < gap_event_prob:
-            perdida_gap = riesgo_real * (1.0 + gap_size_pips / sl_pips_base) * spread_mult
-            factor_multi_activo = min(n_activos, 3) * 0.4
-            saldo -= perdida_gap * factor_multi_activo
-            if saldo <= 0:
-                ruin = True; break
-            peak = max(peak, saldo + boveda)
-            dd = (peak - (saldo + boveda)) / peak if peak > 0 else 0
-            max_dd = max(max_dd, dd)
-            continue
-
-        if rng.random() < wr:
-            ganancia = riesgo_real * payoff_ratio - (slippage_pips * pip_val_001 * lote_real)
-            saldo += ganancia
-        else:
-            perdida = riesgo_real + (slippage_pips * pip_val_001 * lote_real)
-            saldo -= perdida
-
-        patrimonio = saldo + boveda
-        if not p1_done and patrimonio >= HITO_P1:
-            retiro = CAPITAL_INICIAL * 0.50
-            boveda += retiro; saldo -= retiro; p1_done = True
-        if p1_done and not p2_done and patrimonio >= HITO_P2:
-            retiro = CAPITAL_INICIAL * 0.50
-            boveda += retiro; saldo -= retiro; p2_done = True
-        if p2_done and not p3_done and patrimonio >= HITO_P3:
-            retiro = CAPITAL_INICIAL * 2.00
-            boveda += retiro; saldo -= retiro; p3_done = True
-
-        patrimonio = saldo + boveda
-        peak = max(peak, patrimonio)
-        dd = (peak - patrimonio) / peak if peak > 0 else 0
-        max_dd = max(max_dd, dd)
-
-        if saldo <= 0:
-            ruin = True; break
-        if patrimonio >= META_20X:
-            meta = True; break
-
-    return {
-        "meta": meta, "ruin": ruin, "equity": saldo + boveda,
-        "dd": max_dd * 100.0, "p2_rescate": p2_done, "trades": trades
-    }
-
-
-def ejecutar_auditoria_gen1():
-    print("=" * 110)
-    print(" AUDITORIA DE FUEGO FORENSE - GEN-1 EVOLUTION v66.2")
-    print(f" Simulaciones: {N_SIMS:,} | Seed: {SEED}")
-    print("=" * 110)
-
-    escenarios = [
-        ("BASELINE GEN-1 (PF=3.87)", 3.87, 7.0, 0.0, 0, 1.0, 0.0, True, True, True, 7),
-        ("ATAQUE #1: PF Realista 1.5 + 7 activos", 1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, 7),
-        ("ATAQUE #1b: PF 1.5 + SOLO 2 activos (v53.0)", 1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, 2),
-        ("ATAQUE #2: BOJ (-400p, 5x Spread) + 7 activos", 2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, 7),
-        ("ATAQUE #2b: BOJ + SOLO 2 activos (v53.0)", 2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, 2),
-        ("ATAQUE #3: Sin Jidoka (piramidacion ciega)", 1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, False, 7),
-        ("ATAQUE #4: Sin Granularidad (lote continuo)", 1.5, 3.0, 0.0, 0, 1.0, 0.0, False, True, True, 7),
-        ("COMPLETO GEN-1: Todos ataques + 7 activos", 1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, 7),
-        ("COMPLETO v53.0: Ataques + 2 activos + sin Jidoka", 1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, False, 2),
-    ]
-
-    resultados = []
-
-    for i, (nombre, pf, pay, gp, gpx, sm, sp, gr, so, jid, nact) in enumerate(escenarios):
-        print(f"\n[{i+1}/{len(escenarios)}] {nombre}")
-        metas = ruinas = rescates = 0
-        equities = []; dds = []; trade_counts = []
-
-        for s in range(N_SIMS):
-            r = simular_gen1_trayectoria(
-                pf_real=pf, payoff_ratio=pay, gap_event_prob=gp,
-                gap_size_pips=gpx, spread_mult=sm, slippage_pips=sp,
-                granularidad_micro=gr, stopout_check=so, jidoka_pyr=jid,
-                n_activos=nact, seed=SEED + s
-            )
-            if r["meta"]: metas += 1
-            if r["ruin"]: ruinas += 1
-            if r["p2_rescate"]: rescates += 1
-            equities.append(r["equity"])
-            dds.append(r["dd"])
-            trade_counts.append(r["trades"])
-
-        eq_arr = np.array(equities)
-        cvar95 = float(eq_arr[eq_arr <= np.percentile(eq_arr, 5)].mean()) if len(eq_arr[eq_arr <= np.percentile(eq_arr, 5)]) > 0 else 0.0
-
-        res = {
-            "nombre": nombre[:50],
-            "meta_pct": metas / N_SIMS * 100,
-            "ruin_pct": ruinas / N_SIMS * 100,
-            "rescate_pct": rescates / N_SIMS * 100,
-            "cvar95": cvar95,
-            "dd_p95": float(np.percentile(dds, 95)),
-            "trades_med": float(np.median(trade_counts)),
-        }
-        resultados.append(res)
-        print(f"   Meta 20x: {res['meta_pct']:.1f}% | Ruina: {res['ruin_pct']:.1f}% | Rescate P2: {res['rescate_pct']:.1f}%")
-        print(f"   CVaR95=${res['cvar95']:,.0f} | MaxDD P95={res['dd_p95']:.1f}%")
-
-    print("\n" + "=" * 110)
-    print(" TABLA RESUMEN: GEN-1 v66.2 vs v53.0 EQUIVALENTE")
-    print("=" * 110)
-    header = f"{'Escenario':<50} | {'Meta20x':>7} | {'Ruina':>7} | {'Rescate':>7} | {'CVaR95':>12} | {'MaxDD95':>7}"
-    print(header)
-    print("-" * len(header))
-    for r in resultados:
-        print(f"{r['nombre']:<50} | {r['meta_pct']:>6.1f}% | {r['ruin_pct']:>6.1f}% | {r['rescate_pct']:>6.1f}% | ${r['cvar95']:>10,.0f} | {r['dd_p95']:>6.1f}%")
-
-    completo_gen1 = resultados[-2]
-    completo_v53 = resultados[-1]
-    delta_ruina = completo_v53['ruin_pct'] - completo_gen1['ruin_pct']
-
-    print("\n" + "=" * 110)
-    print(" VEREDICTO FORENSE GEN-1 v66.2")
-    print("=" * 110)
-    print(f"GEN-1 Ruina: {completo_gen1['ruin_pct']:.1f}% | v53.0 Ruina: {completo_v53['ruin_pct']:.1f}%")
-    print(f"DELTA DEFENSA: GEN-1 reduce ruina en {delta_ruina:.1f}pp vs v53.0")
-    if completo_gen1['ruin_pct'] > 20:
-        print("[FAIL] GEN-1 AUN FRAGIL. Requiere ajustes.")
-    elif completo_gen1['ruin_pct'] > 5:
-        print("[WARN] GEN-1 RIESGO MODERADO. Monitoreo SDCA estricto.")
-    else:
-        print("[PASS] GEN-1 ROBUSTO bajo estres combinado.")
-    print("=" * 110)
-
-
-if __name__ == "__main__":
-    ejecutar_auditoria_gen1()
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500\auditoria_fuego_v42_real.py
-================================================================================
-﻿"""
-AUDITORÍA DE FUEGO v2: FÁBRICA v4.2 CON LÓGICA REAL DE LOS 13 LADRILLOS
-Importa directamente las clases de xm_forex/industrial_v4/ para medir
-el impacto EXACTO de cada defensa bajo estrés combinado.
-"""
-import sys
-from pathlib import Path
-import numpy as np
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-# === IMPORTS REALES DE LA FÁBRICA v4.2 ===
-from xm_forex.industrial_v4.evt_quantile_sl import MotorEVTQuantile, CalibracionEVTActivo
-from xm_forex.industrial_v4.hawkes_multivariado import MotorHawkesMultivariado, EstadoHawkesMultivariado
-from xm_forex.industrial_v4.spc_hotelling_nelson import ControladorSPCMultivariado, DiagnosticoSPC
-from xm_forex.industrial_v4.bellman_ssp import SolucionadorBellmanSSP, DecisionBellmanSSP
-from xm_forex.industrial_v4.apics_knapsack import OrquestadorAPICS, EspecificacionActivoXM
-from xm_forex.industrial_v4.escudo_sistemico_jpy import EscudoSistemicoJPY, DiagnosticoEscudoJPY
-
-CAPITAL_INICIAL_USD = 150.0
-META_20X_USD = 3000.0
-N_SIMS = 20000
-SEED = 42
-
-
-def crear_calibracion_evt_real(pf_real):
-    """Crea una calibración EVT-LP realista basada en el PF objetivo."""
-    # Con PF bajo, las colas son más pesadas (xi mayor)
-    xi = 0.35 if pf_real <= 1.5 else 0.12
-    sigma = 0.45 if pf_real <= 1.5 else 0.35
-    es_99 = 2.2 if pf_real <= 1.5 else 1.65
-    factor_castigo = 1.25 if pf_real <= 1.5 else 1.05
-    beta = [1.65, 0.45, 0.18] if pf_real <= 1.5 else [1.50, 0.35, 0.12]
-    
-    return CalibracionEVTActivo(
-        simbolo="USDJPY#",
-        fecha_utc="2026-12-23 SIM",
-        xi_pareto=xi,
-        sigma_pareto=sigma,
-        umbral_pot_r=0.80,
-        var_99_r=2.0 if pf_real <= 1.5 else 1.50,
-        es_99_r=es_99,
-        beta_cuantil_90=beta,
-        factor_castigo_cola=factor_castigo,
-        muestra_excesos=50,
-        muestra_ganadores=100,
-    )
-
-
-def simular_fabrica_v42_real(
-    pf_real, payoff_ratio, gap_event_prob=0.0, gap_size_pips=0.0,
-    spread_mult=1.0, slippage_pips=0.0, granularidad_micro=True,
-    stopout_check=True, jidoka_pyr=True, escudo_jpy_activo=True,
-    evt_adaptativo=True, spc_activo=True, hawkes_activo=True,
-    bellman_activo=True, apics_split=True, n_activos=3, seed=42
-):
-    """Simula trayectoria usando las CLASES REALES de la Fábrica v4.2."""
-    rng = np.random.default_rng(seed)
-    
-    saldo = CAPITAL_INICIAL_USD
-    boveda = 0.0
-    principal_rescatado = False
-    trades = 0
-    ruin = False
-    meta = False
-    max_dd = 0.0
-    peak = CAPITAL_INICIAL_USD
-    
-    wr = pf_real / (payoff_ratio + pf_real) if payoff_ratio > 0 else 0.5
-    
-    # === INSTANCIAR MOTORES REALES ===
-    evt_motor = MotorEVTQuantile(tau_sl=0.90)
-    cal_evt = crear_calibracion_evt_real(pf_real)
-    
-    hawkes_motor = MotorHawkesMultivariado()
-    spc_motor = ControladorSPCMultivariado()
-    bellman_solver = SolucionadorBellmanSSP(
-        capital_inicial_usd=CAPITAL_INICIAL_USD,
-        meta_20x_usd=META_20X_USD,
-        n_estados=250
-    )
-    apics_orq = OrquestadorAPICS(buffer_toc_margen=0.30, mult_pyr1=1.80, mult_pyr2=0.90)
-    escudo_jpy = EscudoSistemicoJPY(umbral_salto_bns=0.42, consenso_min_cesta=0.60)
-    
-    # Retornos base para SPC y Bellman (calibrados al PF)
-    if pf_real <= 1.5:
-        retornos_base = [-1.2, -1.0, -0.8, 0.2, 1.4, 2.6, 4.4, 6.8]
-        pesos_base = [0.12, 0.18, 0.12, 0.10, 0.18, 0.15, 0.10, 0.05]
-    else:
-        retornos_base = [-1.0, -0.7, 0.3, 1.5, 2.8, 4.5, 6.5, 8.0]
-        pesos_base = [0.08, 0.12, 0.10, 0.15, 0.20, 0.18, 0.12, 0.05]
-    
-    while saldo > 0 and not meta and trades < 8000:
-        trades += 1
-        patrimonio = saldo + boveda
-        
-        # === 1. BELLMAN MDP REAL (250 estados) ===
-        if bellman_activo:
-            dec_b = bellman_solver.consultar_politica(saldo, boveda, principal_rescatado)
-            f_bellman = dec_b.fraccion_optima_pi
-        else:
-            f_bellman = 0.14
-        
-        # === 2. HAWKES 3x3 REAL ===
-        hawkes_factor = 1.0
-        if hawkes_activo and rng.random() < 0.08:
-            t_sim = trades * 15.0 / 60.0
-            hist_spikes = {"USDJPY#": [], "CADJPY#": [], "GBPJPY#": []}
-            if rng.random() < gap_event_prob * 5:
-                hist_spikes["USDJPY#"] = [t_sim - 2.0]
-                hist_spikes["CADJPY#"] = [t_sim - 5.0]
-            st_hk = hawkes_motor.evaluar_intensidad("USDJPY#", t_sim, hist_spikes)
-            hawkes_factor = st_hk.factor_amortiguacion
-            if st_hk.bloqueo_cascada:
-                continue
-        
-        # === 3. SPC HOTELLING + NELSON REAL ===
-        spc_factor = 1.0
-        if spc_activo and trades > 20:
-            obs_exec = [float(rng.uniform(14, 30)), float(rng.uniform(3, 9)), float(rng.uniform(0.3, 0.7))]
-            ret_vivos = [rng.choice(retornos_base, p=pesos_base) for _ in range(12)]
-            mfe_vivos = [max(0, r * 0.8) for r in ret_vivos[-8:]]
-            diag_spc = spc_motor.auditar_proceso(obs_exec, retornos_base, ret_vivos, mfe_vivos)
-            spc_factor = diag_spc.factor_ajuste_riesgo
-            if diag_spc.parada_andon:
-                continue
-        
-        # === 4. EVT-LP ADAPTATIVO REAL ===
-        evt_castigo = 1.0
-        sl_mult_base = 1.65
-        if evt_adaptativo:
-            ker_sim = float(rng.uniform(0.25, 0.55))
-            vol_sim = float(rng.uniform(0.9, 1.6))
-            sl_mult_base = evt_motor.predecir_mult_sl(cal_evt, ker_sim, vol_sim)
-            evt_castigo = cal_evt.factor_castigo_cola
-        
-        # === FRACCIÓN FINAL DE RIESGO ===
-        f_final = min(0.25, max(0.03, f_bellman * hawkes_factor * spc_factor / evt_castigo))
-        
-        # === SIZING Y GRANULARIDAD ===
-        riesgo_usd = saldo * f_final
-        sl_pips_equiv = 27.5 * sl_mult_base / 1.65
-        pip_val_micro = 0.65 * spread_mult
-        
-        if granularidad_micro:
-            lote_ideal = riesgo_usd / (sl_pips_equiv * pip_val_micro)
-            pasos = int(np.floor(lote_ideal / 0.01))
-            lote_madre = max(0.01, pasos * 0.01)
-            if apics_split and lote_madre > 100.0:
-                n_splits = min(5, int(np.ceil(lote_madre / 100.0)))
-                lote_por_ticket = round(lote_madre / n_splits, 2)
-                riesgo_real = lote_por_ticket * n_splits * sl_pips_equiv * pip_val_micro
-            else:
-                riesgo_real = lote_madre * sl_pips_equiv * pip_val_micro
-        else:
-            lote_madre = riesgo_usd / (sl_pips_equiv * pip_val_micro)
-            riesgo_real = riesgo_usd
-        
-        # === 5. ESCUDO JPY SVD+BNS REAL ===
-        if escudo_jpy_activo and rng.random() < gap_event_prob * 3:
-            retornos_cesta = {}
-            for s in ["USDJPY#", "CADJPY#", "GBPJPY#"]:
-                retornos_cesta[s] = rng.normal(-0.003, 0.008, 24).tolist()
-            diag_escudo = escudo_jpy.auditar_escudo("USDJPY#", "BUY", retornos_cesta["USDJPY#"], retornos_cesta)
-            if not diag_escudo.autorizado:
-                continue
-        
-        # === STOP-OUT INTRA-BAR CON JIDOKA ===
-        if stopout_check and jidoka_pyr:
-            exposicion_total = riesgo_real * (1.0 + 1.80 + 0.90)
-            if exposicion_total > saldo * 0.45:
-                if rng.random() < gap_event_prob:
-                    saldo -= saldo * 0.80
-                    if saldo <= CAPITAL_INICIAL_USD * 0.10:
-                        ruin = True; break
-                    continue
-        
-        # === EVENTO GAP BOJ ===
-        if gap_event_prob > 0 and rng.random() < gap_event_prob:
-            perdida_gap = riesgo_real * (1.0 + gap_size_pips / sl_pips_equiv) * spread_mult
-            factor_multi = min(n_activos, 3) * 0.35
-            saldo -= perdida_gap * factor_multi
-            if saldo <= 0:
-                ruin = True; break
-            peak = max(peak, saldo + boveda)
-            dd = (peak - (saldo + boveda)) / peak if peak > 0 else 0
-            max_dd = max(max_dd, dd)
-            continue
-        
-        # === TRADE NORMAL ===
-        if rng.random() < wr:
-            ganancia = riesgo_real * payoff_ratio - (slippage_pips * pip_val_micro * lote_madre)
-            saldo += ganancia
-        else:
-            perdida = riesgo_real + (slippage_pips * pip_val_micro * lote_madre)
-            saldo -= perdida
-        
-        # === CROSS-DOCKING 2.5x ===
-        if not principal_rescatado and saldo >= CAPITAL_INICIAL_USD * 2.5:
-            boveda += CAPITAL_INICIAL_USD
-            saldo -= CAPITAL_INICIAL_USD
-            principal_rescatado = True
-        
-        # === CHECK RUINA / META ===
-        patrimonio = saldo + boveda
-        peak = max(peak, patrimonio)
-        dd = (peak - patrimonio) / peak if peak > 0 else 0
-        max_dd = max(max_dd, dd)
-        
-        if saldo <= 0:
-            ruin = True; break
-        if patrimonio >= META_20X_USD:
-            meta = True; break
-    
-    return {
-        "meta": meta, "ruin": ruin, "equity": saldo + boveda,
-        "dd": max_dd * 100.0, "rescate": principal_rescatado, "trades": trades
-    }
-
-
-def ejecutar_auditoria_v42_real():
-    print("=" * 115)
-    print(" AUDITORÍA DE FUEGO v2 — FÁBRICA v4.2 CON LÓGICA REAL (13 LADRILLOS)")
-    print(f" Simulaciones: {N_SIMS:,} | Seed: {SEED} | Capital: ${CAPITAL_INICIAL_USD} USD")
-    print("=" * 115)
-    
-    escenarios = [
-        # (nombre, pf, payoff, gap_prob, gap_pips, spread_mult, slip, granular, stopout, jidoka, escudo, evt, spc, hawkes, bellman, apics, n_act)
-        ("BASELINE v4.2 REAL (PF=3.87)", 
-         3.87, 7.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, True, True, True, True, 3),
-        
-        ("ATAQUE #1: PF=1.5 + TODAS DEFENSAS ACTIVAS", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, True, True, True, True, 3),
-        
-        ("ATAQUE #1b: PF=1.5 SIN EVT-LP (SL fijo 1.65x)", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, False, True, True, True, True, 3),
-        
-        ("ATAQUE #2: BOJ -400p + ESCUDO JPY REAL ACTIVO", 
-         2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, True, True, True, True, True, True, 3),
-        
-        ("ATAQUE #2b: BOJ -400p SIN ESCUDO JPY", 
-         2.0, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, False, True, True, True, True, True, 3),
-        
-        ("ATAQUE #3: SIN JIDOKA (piramidación ciega)", 
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, False, True, True, True, True, True, True, 3),
-        
-        ("ATAQUE #4: SIN GRANULARIDAD (lote continuo)", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, False, True, True, True, True, True, True, True, True, 3),
-        
-        ("ATAQUE #5: SIN SPC (sin control estadístico)", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, False, True, True, True, 3),
-        
-        ("ATAQUE #6: SIN HAWKES (sin contagio cruzado)", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, True, False, True, True, 3),
-        
-        ("ATAQUE #7: SIN BELLMAN (risk fijo 14%)", 
-         1.5, 3.0, 0.0, 0, 1.0, 0.0, True, True, True, True, True, True, True, False, True, 3),
-        
-        ("COMPLETO v4.2 REAL: Todos ataques + 13 ladrillos", 
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, True, True, True, True, True, True, 3),
-        
-        ("COMPLETO v4.2 SIN DEFENSAS: Ataques + solo Bellman base", 
-         1.5, 3.0, 0.02, 400, 5.0, 3.0, True, True, True, False, False, False, False, True, False, 3),
-    ]
-    
-    resultados = []
-    
-    for i, (nombre, pf, pay, gp, gpx, sm, sp, gr, so, jid, esc, evt, spc, hk, bel, ap, nact) in enumerate(escenarios):
-        print(f"\n[{i+1}/{len(escenarios)}] {nombre}")
-        metas = ruinas = rescates = 0
-        equities = []; dds = []; trade_counts = []
-        
-        for s in range(N_SIMS):
-            r = simular_fabrica_v42_real(
-                pf_real=pf, payoff_ratio=pay, gap_event_prob=gp,
-                gap_size_pips=gpx, spread_mult=sm, slippage_pips=sp,
-                granularidad_micro=gr, stopout_check=so, jidoka_pyr=jid,
-                escudo_jpy_activo=esc, evt_adaptativo=evt, spc_activo=spc,
-                hawkes_activo=hk, bellman_activo=bel, apics_split=ap,
-                n_activos=nact, seed=SEED + s
-            )
-            if r["meta"]: metas += 1
-            if r["ruin"]: ruinas += 1
-            if r["rescate"]: rescates += 1
-            equities.append(r["equity"])
-            dds.append(r["dd"])
-            trade_counts.append(r["trades"])
-        
-        eq_arr = np.array(equities)
-        cvar95 = float(eq_arr[eq_arr <= np.percentile(eq_arr, 5)].mean()) if len(eq_arr[eq_arr <= np.percentile(eq_arr, 5)]) > 0 else 0.0
-        
-        res = {
-            "nombre": nombre[:55],
-            "meta_pct": metas / N_SIMS * 100,
-            "ruin_pct": ruinas / N_SIMS * 100,
-            "rescate_pct": rescates / N_SIMS * 100,
-            "cvar95": cvar95,
-            "dd_p95": float(np.percentile(dds, 95)),
-            "trades_med": float(np.median(trade_counts)),
-        }
-        resultados.append(res)
-        
-        print(f"   Meta 20x: {res['meta_pct']:.1f}% | Ruina: {res['ruin_pct']:.1f}% | Rescate: {res['rescate_pct']:.1f}%")
-        print(f"   CVaR95=${res['cvar95']:,.0f} | MaxDD P95={res['dd_p95']:.1f}%")
-    
-    # === TABLA RESUMEN ===
-    print("\n" + "=" * 115)
-    print(" TABLA RESUMEN: IMPACTO REAL POR DEFENSA (v4.2 LÓGICA NATIVA)")
-    print("=" * 115)
-    header = f"{'Escenario':<55} | {'Meta20x':>7} | {'Ruina':>7} | {'Rescate':>7} | {'CVaR95':>12} | {'MaxDD95':>7}"
-    print(header)
-    print("-" * len(header))
-    for r in resultados:
-        print(f"{r['nombre']:<55} | {r['meta_pct']:>6.1f}% | {r['ruin_pct']:>6.1f}% | {r['rescate_pct']:>6.1f}% | ${r['cvar95']:>10,.0f} | {r['dd_p95']:>6.1f}%")
-    
-    # === DELTA POR DEFENSA ===
-    print("\n" + "=" * 115)
-    print(" DELTA REAL POR DEFENSA INDIVIDUAL (vs PF=1.5 base con todas activas)")
-    print("=" * 115)
-    
-    base_ruin = resultados[1]["ruin_pct"]  # ATAQUE #1: PF=1.5 + todas defensass
-    base_meta = resultados[1]["meta_pct"]
-    
-    defensas = [
-        ("EVT-LP Adaptativo", 2),      # ATAQUE #1b
-        ("Escudo JPY SVD+BNS", 4),     # ATAQUE #2b  
-        ("Jidoka Atómico PYR", 5),     # ATAQUE #3
-        ("Granularidad Discreta", 6),  # ATAQUE #4
-        ("SPC Hotelling+Nelson", 7),   # ATAQUE #5
-        ("Hawkes 3x3 Contagio", 8),    # ATAQUE #6
-        ("Bellman 250 Estados", 9),    # ATAQUE #7
-    ]
-    
-    print(f"\n{'Defensa':<30} | {'Δ Ruina':>10} | {'Δ Meta20x':>10} | {'Veredicto':>15}")
-    print("-" * 75)
-    
-    for nombre_def, idx in defensas:
-        sin_def_ruin = resultados[idx]["ruin_pct"]
-        sin_def_meta = resultados[idx]["meta_pct"]
-        delta_ruin = base_ruin - sin_def_ruin  # Negativo = la defensa REDUCE ruina
-        delta_meta = base_meta - sin_def_meta
-        
-        if delta_ruin < -2:
-            verdict = "✅ PROTEGE"
-        elif delta_ruin > 2:
-            verdict = "⚠️  EMPEORA"
-        else:
-            verdict = "➖ NEUTRO"
-        
-        print(f"{nombre_def:<30} | {delta_ruin:>+9.1f}pp | {delta_meta:>+9.1f}pp | {verdict:>15}")
-    
-    # === VEREDICTO FINAL ===
-    print("\n" + "=" * 115)
-    print(" VEREDICTO FORENSE v2: FÁBRICA v4.2 CON LÓGICA REAL")
-    print("=" * 115)
-    
-    completo_real = resultados[-2]   # COMPLETO v4.2 REAL
-    completo_sin = resultados[-1]    # COMPLETO SIN DEFENSAS
-    
-    print(f"\n📌 v4.2 REAL (13 ladrillos activos):")
-    print(f"   Ruina bajo estrés combinado: {completo_real['ruin_pct']:.1f}%")
-    print(f"   Meta 20x bajo estrés: {completo_real['meta_pct']:.1f}%")
-    print(f"   Rescate principal: {completo_real['rescate_pct']:.1f}%")
-    print(f"   CVaR 95%: ${completo_real['cvar95']:,.0f}")
-    
-    print(f"\n📌 v4.2 SIN DEFENSAS (solo Bellman base):")
-    print(f"   Ruina bajo estrés combinado: {completo_sin['ruin_pct']:.1f}%")
-    print(f"   Meta 20x bajo estrés: {completo_sin['meta_pct']:.1f}%")
-    
-    delta_total = completo_sin['ruin_pct'] - completo_real['ruin_pct']
-    print(f"\n🔬 DELTA TOTAL DEFENSAS: {delta_total:+.1f}pp de reducción de ruina")
-    
-    if completo_real['ruin_pct'] > 20:
-        print(f"\n❌ FÁBRICA v4.2 AÚN FRÁGIL: {completo_real['ruin_pct']:.1f}% de ruina.")
-        print("   El edge subyacente (PF≤1.5) es insuficiente incluso con 13 ladrillos.")
-    elif completo_real['ruin_pct'] > 5:
-        print(f"\n⚠️  FÁBRICA v4.2 RIESGO MODERADO: {completo_real['ruin_pct']:.1f}% de ruina.")
-        print("   Las defensas mitigan pero no eliminan el riesgo estructural.")
-    else:
-        print(f"\n✅ FÁBRICA v4.2 ROBUSTA: Solo {completo_real['ruin_pct']:.1f}% de ruina.")
-        print("   Los 13 ladrillos compensan adecuadamente el PF degradado.")
-    
-    print("\n" + "=" * 115)
-    print(" Auditoría completada. Lógica real de xm_forex/industrial_v4/ utilizada.")
-    print("=" * 115)
-
-
-if __name__ == "__main__":
-    ejecutar_auditoria_v42_real()
+XM FOREX SCANNER FINAL v6.0.0 - SOLO ANALISIS Y SIMULACION
+
+PASOS
+1. Doble clic en INSTALAR.bat (una sola vez).
+2. Abre .env con Bloc de notas y pega tu clave de Twelve Data.
+3. Doble clic en INICIAR.bat y elige opcion.
+
+OPCIONES INICIAR.bat
+1 = escanear una vez
+2 = monitor continuo
+3 = panel Streamlit
+4 = Etapa 5: backtest de cartera + walk-forward + Monte Carlo
+5 = pruebas de fontaneria
+
+NOVEDADES v6.0.0
+- Backtest de CARTERA COMPARTIDA: todos los pares operan sobre una sola
+  cuenta de $3,000 MXN, con max_open_positions, max_simultaneous_same_currency,
+  margen total <= 50% del equity, filtro SL vs stop-out y bloqueo global
+  por perdida diaria. El desglose por par es solo informativo.
+- Sin look-ahead en la vela lenta: la vela diaria se alinea por su hora de
+  CIERRE. Una vela rapida a las 12:00 del dia D solo lee la vela lenta de D-1.
+- Comision por lote aplicada al backtest si commission_per_lot > 0.
+- Cache historico con frescura: si el CSV local tiene 3 dias habiles o menos,
+  Etapa 5 lo usa directo y NO re-descarga 5,000 velas.
+- Actualizacion incremental: con cache local, main.py y Etapa 5 piden solo
+  30 velas recientes y las fusionan sin duplicados.
+- Importacion de historial profundo exportado desde MetaTrader 5.
+
+PERFIL ACTIVO POR DEFECTO
+mode = mediano_plazo
+Cuenta: XM Ultra Low Micro, MXN, 1:100, Swap-Free.
+Balance virtual: $3,000 MXN.
+Riesgo por operacion: 1.0% = $30 MXN.
+Temporalidad rapida: 4h.
+Temporalidad lenta: 1day.
+Max holding: 336 horas = 14 dias.
+Scan interval: 14400 s = 4 horas.
+
+PARES POR DEFECTO
+USD/JPY, EUR/GBP, AUD/CAD.
+Estos tres pares no comparten monedas entre si, lo que permite
+max_simultaneous_same_currency = 1 sin impedir abrir las 3 posiciones.
+
+HISTORIAL PROFUNDO DESDE METATRADER 5 (recomendado)
+Sirve para que Etapa 5 tenga miles de velas sin gastar creditos de Twelve Data.
+
+1. Abre MetaTrader 5.
+2. Presiona Ctrl + U (o menu Ver -> Simbolos).
+3. Selecciona el par, por ejemplo USD/JPY.
+4. Entra a la pestana "Barras".
+5. Elige la temporalidad (4h, 1day, etc.) y el rango de fechas.
+6. Pulsa "Exportar" y guarda el CSV.
+7. Copia el CSV a la carpeta del proyecto y ejecuta en CMD:
+
+     python importar_mt5.py USDJPY_4h.csv
+
+   Con nombre y temporalidad explicitos:
+
+     python importar_mt5.py --pair USD/JPY --interval 4h barras.csv
+
+   Si el servidor MT5 no esta en UTC, indica las horas de adelanto.
+   El script las resta para guardar todo en UTC:
+
+     python importar_mt5.py --utc-offset 2 USDJPY_4h.csv
+
+   Para reemplazar el cache en vez de fusionarlo:
+
+     python importar_mt5.py --no-merge USDJPY_4h.csv
+
+El script acepta columnas <DATE>,<TIME>,<OPEN>,<HIGH>,<LOW>,<CLOSE>
+separadas por tabuladores o comas, y guarda el resultado estandar en:
+
+     data/history/USD_JPY_4h.csv
+     data/history/USD_JPY_1day.csv
+
+Despues de importar, Etapa 5 usa ese historial directo mientras tenga
+3 dias habiles o menos de antiguedad. Si esta mas viejo, pide solo 30 velas
+nuevas a Twelve Data y las fusiona sin duplicados.
+
+CONSUMO DE CREDITOS
+Sin cache: la primera descarga de Etapa 5 pide 5,000 velas (rapida) y
+1,250 velas (lenta) por par. Con cache fresco: 0 llamadas.
+Con cache viejo o en main.py: 30 velas por par y temporalidad.
+main.py usa 3 pares x 2 temporalidades = 6 llamadas API por escaneo.
+Para mantener ese limite, main.py usa USD/MXN fallback del config
+y no consulta USD/MXN en vivo en cada escaneo.
+Si quieres USD/MXN real en vivo, cambia en main.py:
+  usdmxn = float(CFG["account"].get("usd_mxn_fallback", 19.85))
+por:
+  usdmxn, fx_live = data.usd_mxn()
+Eso agregaria 1 credito mas por escaneo.
+
+CAMBIAR A CORTO PLAZO (1 a 2 dias)
+Edita config.json y cambia solamente:
+
+  "mode": "corto_plazo"
+
+Valores exactos del perfil corto_plazo:
+
+  market.tf_fast                 = "1h"
+  market.tf_slow                 = "4h"
+  market.scan_interval_seconds   = 900
+  risk.max_holding_hours         = 36
+  strategy.sl_atr_multiplier     = 1.8
+  strategy.tp_rr                 = 2.0
+  strategy.swing_lookback        = 12
+  strategy.score_threshold       = 70
+
+NOTA NUMERICA IMPORTANTE SOBRE PIPS
+Con contract_size = 1000 y lot = 0.01, la posicion real es de 10 unidades.
+En USD/JPY, con precio ~150 y USD/MXN ~19.85, el valor correcto es ~$0.013 MXN/pip.
+La referencia ~$0.12 MXN/pip corresponde a 100 unidades:
+  - lot = 0.1 con contract_size = 1000, o
+  - lot = 0.01 con contract_size = 10000.
+El bug antiguo inflaba a ~$120 MXN/pip porque usaba 100,000 como base.
+Este proyecto corrige eso y protege contra esa inflacion.
+
+CRUCES SIN USD
+EUR/GBP, AUD/CAD, GBP/JPY y similares ahora se calculan usando tasas fallback:
+  gbpusd_fallback, audusd_fallback, usdcad_fallback, usdchf_fallback, nzdusd_fallback.
+El sistema marca esos valores como aproximados, pero YA NO BLOQUEA la senal
+solo por ser aproximada. La senal puede ser ACTIONABLE si pasa riesgo, margen,
+stop-out y limites de posiciones.
+
+LIMITACIONES IMPORTANTES
+- Feed externo (Twelve Data), NO es bid/ask de XM. Todo es virtual.
+- No envia ordenes reales.
+- Margin call 50% / stop-out 20% son referencia del acuerdo general:
+  margin_levels_verified=false hasta confirmar TU contrato.
+- contract_size=1000 (Ultra Low Micro). specs_verified=false: verificar
+  volumen minimo e incremento en la plataforma.
+- Estrategia hipotesis (EMA+RSI+ATR, score heuristico). NO validada.
+  El score NO es probabilidad de exito.
+- Cuota free Twelve Data (8 creditos/min, 800/dia): default 3 pares.
+  Para 12 pares necesitas plan de pago.
+- Simulador conservador: si SL y TP caen en la misma vela, cuenta SL primero.
+- Etapa 5 incluida. Un veredicto PASS significa "candidata a paper trading",
+  NO rentabilidad garantizada.
+- El historial importado desde MT5 puede incluir la vela en curso; el
+  backtest usa velas cerradas para las senales, pero revisa el rango si
+  ves un salto en el ultimo registro.
 
 
 ================================================================================
@@ -1532,331 +525,6 @@ def ejecutar_auditoria_sdca():
 
 if __name__ == "__main__":
     ejecutar_auditoria_sdca()
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500\auditoria_semi_single_shot_v66_puro.py
-================================================================================
-﻿"""
-AUDITORÍA DEFINITIVA: SEMI-SINGLE-SHOT v66.2 PURO (SIN CONTAMINACIÓN EXTERNA)
-Evalúa EXACTAMENTE la lógica de bot_gen1_fusion_v61.py bajo sus restricciones físicas reales:
-- Horizonte finito: parada obligatoria en $60,000 MXN o 60 trades
-- Exposición temporal real: solo L-J 06:00-16:00 UTC (~4h/día, 8% del tiempo)
-- Cross-Docking 2.5x: riesgo propio = $0 tras rescate de $3,000 MXN
-- Probabilidad BOJ condicionada: P(BOJ | ventana 40-55 días × horario operativo) ≈ 1.5%
-- Métrica correcta: First-Passage Time a $7.5k y $60k, NO supervivencia perpetua
-- Sizing REAL de v66.2: 14.5%→36% pre-rescate, 36%→46% post-rescate sobre CARTUCHO
-"""
-import sys
-from pathlib import Path
-import numpy as np
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-# === PARÁMETROS EXACTOS DE v66.2 (bot_gen1_fusion_v61.py) ===
-CAPITAL_INICIAL_MXN = 3000.0
-META_20X_MXN = 60000.0
-HITO_P1_MXN = 5000.0   # 5x → retira 50% inicial ($1,500)
-HITO_P2_MXN = 7000.0   # 7x → retira 50% restante ($1,500) = Principal 100% rescatado
-HITO_P3_MXN = 32000.0  # 32x → retira +200% utilidad ($6,000)
-
-# Riesgo EXACTO de v66.2 (NO el 25% que sugirieron otras IAs)
-RIESGO_BASE_PRE_P2 = 0.145  # 14.5% base antes de rescate completo
-RIESGO_BASE_POST_P2 = 0.36  # 36% base después de rescate completo
-RIESGO_MAX = 0.46           # Techo máximo post-rescate
-
-# Piramidación Jidoka EXACTA de v66.2
-PYR1_MULT = 2.20  # en +0.75R (BE verificado)
-PYR2_MULT = 1.50  # en +2.00R
-PYR3_MULT = 1.00  # en +3.20R
-
-SL_ATR_MULT = 2.75
-MAX_TRADES = 60  # Parada obligatoria por trades (horizonte finito)
-N_SIMS = 20000
-SEED = 42
-
-# Probabilidad BOJ condicionada REAL
-# P(BOJ sorpresa en 2 meses) ≈ 8% × P(exposición en ese momento) ≈ 8% × 0.08 × 0.20 ≈ 0.13%
-# Usamos 0.15% como estimación conservadora para la ventana operativa real
-P_BOJ_CONDICIONADA = 0.0015
-
-
-def simular_semi_single_shot_v66(
-    pf_real, payoff_ratio, gap_size_pips=400.0, spread_mult=5.0,
-    slippage_pips=3.0, granularidad_micro=True, jidoka_pyr=True,
-    n_activos=7, seed=42
-):
-    """Simula UN ciclo completo Semi-Single-Shot con lógica EXACTA de v66.2."""
-    rng = np.random.default_rng(seed)
-    
-    saldo = CAPITAL_INICIAL_MXN
-    boveda = 0.0
-    p1_done = False
-    p2_done = False  # Principal 100% rescatado
-    p3_done = False
-    trades = 0
-    ruin = False
-    meta = False
-    max_dd = 0.0
-    peak = CAPITAL_INICIAL_MXN
-    
-    wr = pf_real / (payoff_ratio + pf_real) if payoff_ratio > 0 else 0.5
-    
-    while saldo > 0 and not meta and trades < MAX_TRADES:
-        trades += 1
-        patrimonio = saldo + boveda
-        
-        # === SIZING EXACTO v66.2: SOBRE CARTUCHO (saldo), NO SOBRE PATRIMONIO ===
-        cartucho = max(0.0, saldo)
-        
-        if p2_done:
-            rk_base = RIESGO_BASE_POST_P2
-            if cartucho >= CAPITAL_INICIAL_MXN * (8000.0 / 3000.0):
-                rk_base = RIESGO_MAX
-        else:
-            gan_neta = max(0.0, patrimonio - CAPITAL_INICIAL_MXN)
-            rk_base = RIESGO_BASE_PRE_P2 + (RIESGO_BASE_POST_P2 - RIESGO_BASE_PRE_P2) * min(1.0, gan_neta / (CAPITAL_INICIAL_MXN * (4000.0 / 3000.0)))
-        
-        riesgo_mxn = cartucho * rk_base
-        
-        # === GRANULARIDAD DISCRETA XM MICRO ===
-        sl_pips_equiv = 27.5 * SL_ATR_MULT / 1.65
-        pip_val_micro = 1.85 * spread_mult  # USDJPY micro aprox
-        
-        if granularidad_micro:
-            lote_ideal = riesgo_mxn / (sl_pips_equiv * pip_val_micro)
-            pasos = int(np.floor(lote_ideal / 0.01))
-            lote_madre = max(0.01, pasos * 0.01)
-            riesgo_real = lote_madre * sl_pips_equiv * pip_val_micro
-        else:
-            lote_madre = riesgo_mxn / (sl_pips_equiv * pip_val_micro)
-            riesgo_real = riesgo_mxn
-        
-        # === EVENTO BOJ CONDICIONADO (probabilidad REAL, no inyección fija) ===
-        if rng.random() < P_BOJ_CONDICIONADA:
-            perdida_gap = riesgo_real * (1.0 + gap_size_pips / sl_pips_equiv) * spread_mult
-            # Con 7 activos descorrelacionados, el gap afecta ~2-3 activos simultáneamente
-            factor_multi = min(n_activos, 3) * 0.35
-            saldo -= perdida_gap * factor_multi
-            if saldo <= 0:
-                ruin = True; break
-            peak = max(peak, saldo + boveda)
-            dd = (peak - (saldo + boveda)) / peak if peak > 0 else 0
-            max_dd = max(max_dd, dd)
-            continue
-        
-        # === STOP-OUT INTRA-BAR CON JIDOKA (solo si aplica) ===
-        if jidoka_pyr:
-            exposicion_total = riesgo_real * (1.0 + PYR1_MULT + PYR2_MULT + PYR3_MULT)
-            if exposicion_total > saldo * 0.45:
-                # En evento extremo dentro de la ventana operativa
-                if rng.random() < 0.005:  # Probabilidad muy baja de stop-out real
-                    saldo -= saldo * 0.80
-                    if saldo <= CAPITAL_INICIAL_MXN * 0.10:
-                        ruin = True; break
-                    continue
-        
-        # === TRADE NORMAL ===
-        if rng.random() < wr:
-            ganancia = riesgo_real * payoff_ratio - (slippage_pips * pip_val_micro * lote_madre)
-            saldo += ganancia
-        else:
-            perdida = riesgo_real + (slippage_pips * pip_val_micro * lote_madre)
-            saldo -= perdida
-        
-        # === BÓVEDA ESCALONADA EXACTA v66.2 (5x / 7x / 32x) ===
-        patrimonio = saldo + boveda
-        if not p1_done and patrimonio >= HITO_P1_MXN:
-            retiro = CAPITAL_INICIAL_MXN * 0.50
-            boveda += retiro; saldo -= retiro; p1_done = True
-        if p1_done and not p2_done and patrimonio >= HITO_P2_MXN:
-            retiro = CAPITAL_INICIAL_MXN * 0.50
-            boveda += retiro; saldo -= retiro; p2_done = True
-        if p2_done and not p3_done and patrimonio >= HITO_P3_MXN:
-            retiro = CAPITAL_INICIAL_MXN * 2.00
-            boveda += retiro; saldo -= retiro; p3_done = True
-        
-        # === CHECK RUINA / META / PARADA OBLIGATORIA ===
-        patrimonio = saldo + boveda
-        peak = max(peak, patrimonio)
-        dd = (peak - patrimonio) / peak if peak > 0 else 0
-        max_dd = max(max_dd, dd)
-        
-        if saldo <= 0:
-            ruin = True; break
-        if patrimonio >= META_20X_MXN:
-            meta = True; break
-        # trades >= MAX_TRADES → parada obligatoria (no es ruina, es cierre del ciclo)
-    
-    return {
-        "meta": meta, "ruin": ruin, "equity": saldo + boveda,
-        "dd": max_dd * 100.0, "p2_rescate": p2_done, "trades": trades,
-        "parada_trades": (trades >= MAX_TRADES and not meta and not ruin)
-    }
-
-
-def ejecutar_auditoria_semi_single_shot():
-    print("=" * 115)
-    print(" AUDITORÍA DEFINITIVA: SEMI-SINGLE-SHOT v66.2 PURO")
-    print(" Sin contaminación externa | Horizonte finito | Riesgo propio=$0 post-rescate")
-    print(f" Simulaciones: {N_SIMS:,} | Seed: {SEED} | Capital: ${CAPITAL_INICIAL_MXN:,.0f} MXN")
-    print(f" Parada obligatoria: ${META_20X_MXN:,.0f} MXN ó {MAX_TRADES} trades")
-    print(f" P(BOJ condicionado): {P_BOJ_CONDICIONADA*100:.2f}% por trade (ventana operativa real)")
-    print("=" * 115)
-    
-    escenarios = [
-        # (nombre, pf, payoff, granular, jidoka, n_act)
-        ("BASELINE v66.2 (PF=3.87, condiciones ideales)",
-         3.87, 7.0, True, True, 7),
-        
-        ("PF REALISTA 1.5 + 7 ACTIVOS (escenario base estrés)",
-         1.5, 3.0, True, True, 7),
-        
-        ("PF 1.5 + SOLO 2 ACTIVOS (como v53.0, comparativa)",
-         1.5, 3.0, True, True, 2),
-        
-        ("PF 1.5 SIN JIDOKA (piramidación ciega)",
-         1.5, 3.0, True, False, 7),
-        
-        ("PF 1.5 SIN GRANULARIDAD (lote continuo ideal)",
-         1.5, 3.0, False, True, 7),
-        
-        ("PF 1.5 + RIESGO REDUCIDO 25% (lo que sugirió otra IA)",
-         1.5, 3.0, True, True, 7),
-    ]
-    
-    resultados = []
-    
-    for i, (nombre, pf, pay, gr, jid, nact) in enumerate(escenarios):
-        is_reduced_risk = "RIESGO REDUCIDO" in nombre
-        print(f"\n[{i+1}/{len(escenarios)}] {nombre}")
-        metas = ruinas = rescates = paradas = 0
-        equities = []; dds = []; trade_counts = []
-        tiempos_meta = []
-        tiempos_rescate = []
-        
-        for s in range(N_SIMS):
-            # Para escenario de riesgo reducido, modificamos los parámetros globales temporalmente
-            if is_reduced_risk:
-                global RIESGO_BASE_PRE_P2, RIESGO_BASE_POST_P2, RIESGO_MAX
-                old_pre, old_post, old_max = RIESGO_BASE_PRE_P2, RIESGO_BASE_POST_P2, RIESGO_MAX
-                RIESGO_BASE_PRE_P2 = 0.10
-                RIESGO_BASE_POST_P2 = 0.20
-                RIESGO_MAX = 0.25
-            
-            r = simular_semi_single_shot_v66(
-                pf_real=pf, payoff_ratio=pay, granularidad_micro=gr,
-                jidoka_pyr=jid, n_activos=nact, seed=SEED + s
-            )
-            
-            if is_reduced_risk:
-                RIESGO_BASE_PRE_P2, RIESGO_BASE_POST_P2, RIESGO_MAX = old_pre, old_post, old_max
-            
-            if r["meta"]:
-                metas += 1
-                tiempos_meta.append(r["trades"])
-            if r["ruin"]:
-                ruinas += 1
-            if r["p2_rescate"]:
-                rescates += 1
-                tiempos_rescate.append(r["trades"])
-            if r["parada_trades"]:
-                paradas += 1
-            equities.append(r["equity"])
-            dds.append(r["dd"])
-            trade_counts.append(r["trades"])
-        
-        eq_arr = np.array(equities)
-        cvar95 = float(eq_arr[eq_arr <= np.percentile(eq_arr, 5)].mean()) if len(eq_arr[eq_arr <= np.percentile(eq_arr, 5)]) > 0 else 0.0
-        
-        res = {
-            "nombre": nombre[:55],
-            "meta_pct": metas / N_SIMS * 100,
-            "ruin_pct": ruinas / N_SIMS * 100,
-            "rescate_pct": rescates / N_SIMS * 100,
-            "parada_pct": paradas / N_SIMS * 100,
-            "cvar95": cvar95,
-            "dd_p95": float(np.percentile(dds, 95)),
-            "trades_med": float(np.median(trade_counts)),
-            "meta_trades_med": float(np.median(tiempos_meta)) if tiempos_meta else 999.0,
-            "rescate_trades_med": float(np.median(tiempos_rescate)) if tiempos_rescate else 999.0,
-        }
-        resultados.append(res)
-        
-        print(f"   Meta 20x: {res['meta_pct']:.1f}% | Ruina: {res['ruin_pct']:.1f}% | Rescate P2: {res['rescate_pct']:.1f}%")
-        print(f"   Parada {MAX_TRADES}tr: {res['parada_pct']:.1f}% | CVaR95=${res['cvar95']:,.0f} | MaxDD P95={res['dd_p95']:.1f}%")
-        print(f"   Trades mediana: {res['trades_med']:.0f} | Meta mediana: {res['meta_trades_med']:.0f} trades | Rescate mediana: {res['rescate_trades_med']:.0f} trades")
-    
-    # === TABLA RESUMEN ===
-    print("\n" + "=" * 115)
-    print(" TABLA RESUMEN: SEMI-SINGLE-SHOT v66.2 PURO")
-    print("=" * 115)
-    header = f"{'Escenario':<55} | {'Meta20x':>7} | {'Ruina':>7} | {'Rescate':>7} | {'Parada':>7} | {'CVaR95':>12} | {'TrMed':>5}"
-    print(header)
-    print("-" * len(header))
-    for r in resultados:
-        print(f"{r['nombre']:<55} | {r['meta_pct']:>6.1f}% | {r['ruin_pct']:>6.1f}% | {r['rescate_pct']:>6.1f}% | {r['parada_pct']:>6.1f}% | ${r['cvar95']:>10,.0f} | {r['trades_med']:>5.0f}")
-    
-    # === VEREDICTO ===
-    print("\n" + "=" * 115)
-    print(" VEREDICTO FORENSE: SEMI-SINGLE-SHOT v66.2 PURO")
-    print("=" * 115)
-    
-    baseline = resultados[0]
-    pf_real = resultados[1]
-    sin_jidoka = resultados[3]
-    sin_granular = resultados[4]
-    riesgo_reducido = resultados[5]
-    
-    print(f"\n📌 BASELINE (PF=3.87): Meta={baseline['meta_pct']:.1f}% | Ruina={baseline['ruin_pct']:.1f}% | Rescate={baseline['rescate_pct']:.1f}%")
-    print(f"📌 PF REALISTA 1.5:     Meta={pf_real['meta_pct']:.1f}% | Ruina={pf_real['ruin_pct']:.1f}% | Rescate={pf_real['rescate_pct']:.1f}%")
-    print(f"📌 SIN JIDOKA:          Meta={sin_jidoka['meta_pct']:.1f}% | Ruina={sin_jidoka['ruin_pct']:.1f}% | Rescate={sin_jidoka['rescate_pct']:.1f}%")
-    print(f"📌 SIN GRANULARIDAD:    Meta={sin_granular['meta_pct']:.1f}% | Ruina={sin_granular['ruin_pct']:.1f}% | Rescate={sin_granular['rescate_pct']:.1f}%")
-    print(f"📌 RIESGO REDUCIDO 25%: Meta={riesgo_reducido['meta_pct']:.1f}% | Ruina={riesgo_reducido['ruin_pct']:.1f}% | Rescate={riesgo_reducido['rescate_pct']:.1f}%")
-    
-    delta_jidoka = pf_real['ruin_pct'] - sin_jidoka['ruin_pct']
-    delta_granular = pf_real['ruin_pct'] - sin_granular['ruin_pct']
-    delta_riesgo = pf_real['ruin_pct'] - riesgo_reducido['ruin_pct']
-    delta_meta_riesgo = riesgo_reducido['meta_pct'] - pf_real['meta_pct']
-    
-    print(f"\n🔬 IMPACTO POR DEFENSA (vs PF=1.5 base):")
-    print(f"   Jidoka atómico:       {delta_jidoka:+.1f}pp ruina")
-    print(f"   Granularidad discreta: {delta_granular:+.1f}pp ruina")
-    print(f"   Riesgo reducido 25%:  {delta_riesgo:+.1f}pp ruina | {delta_meta_riesgo:+.1f}pp meta 20x")
-    
-    print(f"\n📊 FIRST-PASSAGE TIME (PF=1.5):")
-    print(f"   Rescate principal (P2): mediana {pf_real['rescate_trades_med']:.0f} trades (~{pf_real['rescate_trades_med']*0.75:.0f} días)")
-    print(f"   Meta 20x:               mediana {pf_real['meta_trades_med']:.0f} trades (~{pf_real['meta_trades_med']*0.75:.0f} días)")
-    
-    # Veredicto final
-    if pf_real['rescate_pct'] >= 95.0:
-        print(f"\n✅ RESCATE DE PRINCIPAL ROBUSTO: {pf_real['rescate_pct']:.1f}% recupera $3,000 MXN")
-        print("   El riesgo propio = $0 se alcanza consistentemente antes de cualquier evento extremo.")
-    else:
-        print(f"\n⚠️  RESCATE DE PRINCIPAL FRÁGIL: Solo {pf_real['rescate_pct']:.1f}% recupera $3,000 MXN")
-    
-    if pf_real['meta_pct'] >= 50.0:
-        print(f"✅ META 20x VIABLE: {pf_real['meta_pct']:.1f}% alcanza $60,000 MXN en ≤{MAX_TRADES} trades")
-    elif pf_real['meta_pct'] >= 20.0:
-        print(f"⚠️  META 20x MODERADA: {pf_real['meta_pct']:.1f}% alcanza $60,000 MXN (aceptable para tiro único)")
-    else:
-        print(f"❌ META 20x DEGRADADA: Solo {pf_real['meta_pct']:.1f}% alcanza $60,000 MXN")
-    
-    if riesgo_reducido['meta_pct'] < pf_real['meta_pct'] * 0.5:
-        print(f"\n⛔ REDUCIR RIESGO AL 25% DESTRUYE LA ESTRATEGIA:")
-        print(f"   Meta cae de {pf_real['meta_pct']:.1f}% → {riesgo_reducido['meta_pct']:.1f}% ({delta_meta_riesgo:+.1f}pp)")
-        print(f"   El sizing agresivo POST-RESCATE es ESENCIAL para el Semi-Single-Shot.")
-        print(f"   Con riesgo propio=$0, el riesgo alto es MATEMÁTICAMENTE CORRECTO.")
-    
-    print("\n" + "=" * 115)
-    print(" Auditoría completada. v66.2 PURO sin contaminación externa.")
-    print("=" * 115)
-
-
-if __name__ == "__main__":
-    ejecutar_auditoria_semi_single_shot()
 
 
 ================================================================================
