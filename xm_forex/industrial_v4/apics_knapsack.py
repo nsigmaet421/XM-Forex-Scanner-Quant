@@ -21,7 +21,8 @@ class EspecificacionActivoXM:
     apalancamiento: int = 100
 
     def margen_por_lote(self) -> float:
-        return (self.contract_size * self.precio_actual) / max(float(self.apalancamiento), 1.0)
+        valor_nocional_usd = self.contract_size if self.simbolo.startswith('USD') else (self.contract_size * self.precio_actual if self.simbolo.startswith(('GOLD','SILVER','EUR','GBP')) else self.contract_size)
+        return valor_nocional_usd / max(float(self.apalancamiento), 1.0)
 
     def valor_tick_moneda_cuenta(self) -> float:
         return max(self.tick_value, 1e-6)
@@ -157,7 +158,7 @@ class OrquestadorAPICS:
         lote_p2 = round(math.floor(((min(lote_madre_real * self.mult_pyr2, techo_fisico)) + 1e-9) / spec.vol_step) * spec.vol_step, decimales)
 
         margen_madre = lote_madre_real * margen_unit
-        margen_total = (lote_madre_real + l_p1 + l_p2) * margen_unit
+        margen_total = (lote_madre_real + lote_p1 + lote_p2) * margen_unit
 
         return OrdenPlanificadaMRP(
             autorizada=True,
@@ -185,3 +186,4 @@ class OrquestadorAPICS:
             key=lambda c: (c["snr"] * c["ker"] * math.log1p(max(c["f_stat"], 0.0))) / max(c["margen_unitario"], 1e-3),
         )
         return mejor
+
