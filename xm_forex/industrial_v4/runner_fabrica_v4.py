@@ -197,3 +197,4 @@ class RunnerFabricaV4:
 if __name__ == "__main__":
     print("=== CICLO UNICO RUNNER FABRICA CUANTITATIVA v4.0 ===")
     print(RunnerFabricaV4().ejecutar_ciclo_m15(forzar_fuera_killzone=True))
+
