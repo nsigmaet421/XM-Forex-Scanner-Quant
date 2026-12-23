@@ -41,11 +41,11 @@
 
 ## 8. Estadisticas Oficiales Auditadas (Hito v50.0 — 169 Iteraciones Kaizen-M15)
 - **Capital Inicial -> Meta 20x:** $3,000.00 MXN -> $60,000.00 MXN (Parada Terminal al coronar 20x).
-- **Recuperacion del Principal ($3,000 MXN a salvo en banco al cruzar 2.5x = $7,500 MXN):** 100.0% (Mediana: 1.2 meses = ~36 dias -> Riesgo de bolsillo = $0.00 MXN).
+- **Recuperacion del Principal ($3,000 MXN a salvo en banco al cruzar 2.5x = $7,500 MXN):** 100.0% (Mediana: ~7 a 12 dias (en v66.2 activo) -> Riesgo de bolsillo = $0.00 MXN).
 - **Probabilidad de Completar Meta 20x ($60,000 MXN):** 99.9%.
 - **Valor Esperado Neto (EV promedio):** +$115,205.21 MXN.
 - **Peor Escenario (CVaR 95% — promedio del peor 5% de rutas):** +$57,055.27 MXN de ganancia neta.
-- **Plazos de Escalado:** Percentil Rapido (P25) = 2.0 meses (~60 dias) | Mediana (P50) = 3.1 meses (~93 dias).
+- **Plazos de Escalado:** CORONACION META 20x (,000 MXN) en v66.2 activo: P25 = 19 dias (~0.6m) | Mediana P50 = 37 dias (~1.2m) | P75 = 65 dias (~2.2m).
 - **Calidad del Motor (Profit Factor):** 3.84 Out-of-Sample (OOS) / 3.13 en muestra inicial.
 
 ## 9. Linea de Tiempo de Evolucion Kaizen (169 Experimentos Empiricos)
@@ -77,3 +77,4 @@
   - **Metricas Oficiales Vigentes (`N = 10,000`):** Profit Factor = **3.87** | Meta `20x` (`$60,000 MXN`) = **99.6%** | **Plazo Rapido (`P25`) = 19 dias (~0.6 meses)** | **Mediana (`P50`) = 37 dias (~1.2 meses)** | `P75` = 65 dias | `CVaR 95%` = **+$53,401 MXN**.
 - **HITO HISTORICO ANTERIOR (`v50.0 / v52.0` — Celula Dual 2 Activos):**
   - Precedente de 176 iteraciones M15 (`P25 = 2.0 meses`, `Mediana = 3.1 meses`, `CVaR 95% = +$57,664 MXN`). **No usar estas cifras como si fueran las de `v66.2`.**
+
