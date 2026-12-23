@@ -58,7 +58,8 @@ class ControladorSPCMultivariado:
             s_emp = np.cov(X, rowvar=False)
             # Contraccion Ledoit-Wolf hacia matriz diagonal para estabilidad en muestras pequenas
             diag_target = np.diag(np.diag(s_emp))
-            self.cov_exec = 0.80 * s_emp + 0.20 * diag_target + np.eye(3) * 1e-3
+            piso_var = np.diag([9.0, 6.25, 0.0625])
+            self.cov_exec = np.maximum(0.80 * s_emp + 0.20 * diag_target, piso_var)
             self.cov_inv = np.linalg.inv(self.cov_exec)
 
         r_arr = np.asarray(retornos_hist_r, dtype=float)
@@ -202,3 +203,4 @@ class ControladorSPCMultivariado:
             factor_ajuste_riesgo=round(max(0.0, factor), 3),
             parada_andon=parada,
         )
+
