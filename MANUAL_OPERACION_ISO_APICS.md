@@ -42,3 +42,15 @@
 - **Posicion Huerfana sin SL:** Mitigado por guardian de SL obligatorio cada `10s` (inyecta SL `2.75 * ATR` o cierra de emergencia).
 - **Piramidacion Desprotegida:** Mitigado por `piramidar_atomico_jidoka()` que exige confirmacion de `TRADE_RETCODE_DONE` en el SL madre antes de enviar `PYR1/2/3`.
 - **Infiltracion de Trading Tradicional:** Mitigado por [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md), Lista Roja y separacion de historial en [`HISTORIAL_EVOLUCION_KAIZEN.md`](HISTORIAL_EVOLUCION_KAIZEN.md).
+
+---
+
+## 5. Plan de Reaccion en Vivo del Operador (ISO 9001 Cláusula 8.5.1)
+1. **Hito Boveda `2.5x` (`[BOVEDA PASO 2]` — `$7,500 MXN` alcanzados):**
+   - *Accion del Bot:* Resta `$3,000 MXN` del cartucho activo y los bloquea en `boveda_mxn` (`gen1_fusion_state.json`) para no volver a arriesgarlos.
+   - *Accion del Operador:* Fuera de ventana operativa (`17:00-05:00 UTC`) y sin ordenes abiertas, retirar `$3,000 MXN` desde el portal de XM Global hacia cuenta bancaria (**riesgo propio = `$0.00 MXN`**).
+2. **Hito Terminal `20x` (`[META 20x CORONADA]` — `$60,000 MXN` alcanzados):**
+   - *Accion del Bot:* Aborta el ciclo (`break`) y suspende toda operativa nueva (`Stopping Time`).
+   - *Accion del Operador:* Confirmar `0` posiciones abiertas en MT5, ejecutar retiro total del saldo restante y cerrar el ciclo.
+3. **Alarma `[JIDOKA - DETENER LINEA]` (`racha >= 4` o `CUSUM >= 4.0`):**
+   - *Accion del Operador:* Auditar `bitacora_gen1_evolution_v66.csv` y `logs/andon_quality.json` para aislar causa raiz (friccion/slippage XM vs. regimen de mercado) sin alterar parametros durante la fase SDCA.
