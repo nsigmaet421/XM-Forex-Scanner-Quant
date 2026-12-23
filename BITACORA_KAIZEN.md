@@ -1,6 +1,6 @@
 ﻿# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
 
-Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:1000`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
+Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:100`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
 
 ---
 
@@ -36,4 +36,5 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 
 | **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
 | **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |
+
 

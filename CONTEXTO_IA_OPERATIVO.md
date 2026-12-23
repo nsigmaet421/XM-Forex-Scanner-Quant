@@ -42,3 +42,4 @@
   1. Ejecutar `python3 cierre_viernes.py` para empaquetar bitácoras reales de ejecución MT5.
   2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:100`).
 
+

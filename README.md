@@ -161,3 +161,4 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 
 
 
+

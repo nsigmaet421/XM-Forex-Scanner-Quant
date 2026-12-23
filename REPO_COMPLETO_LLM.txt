@@ -69,9 +69,10 @@ ARCHIVO: SUMARIO_ARQUITECTURA_KAIZEN.md
 
 
 ## 11. Definiciones Canonicas Unicas (Cero Contradicciones)
-- **Apalancamiento Fisico Oficial:** XM 1:100 (restriccion fisica base de margen y control de drawdown; prohíbido asumir 1:1000).
+- **Apalancamiento Fisico Oficial:** XM 1:100 (restriccion fisica base de margen y control de drawdown; prohíbido asumir 1:100).
 - **Escala Oficial Unica:** $3,000.00 MXN -> $60,000.00 MXN (20x), con rescate del principal ($3,000 MXN) al cruzar 2.5x ($7,500 MXN) y parada terminal en 20x.
 - **Trazabilidad v50.0 -> v66.2:** v50.0 es el nucleo matematico certificado (169 iteraciones Kaizen-M15); v66.2 (Gen-1 Evolution en AWS Demo) es ese mismo nucleo empaquetado con su telemetria industrial (SPC I-MR, OEE y cierre_viernes.py), congelado en fase SDCA hasta auditar el ZIP real de ejecucion en MT5.
+
 
 
 ======================================================================
@@ -120,6 +121,7 @@ ARCHIVO: CONTEXTO_IA_OPERATIVO.md
 - **Protocolo Semanal de Auditoría (Viernes > 10:30 AM Puebla, en AWS CloudShell):**
   1. Ejecutar `python3 cierre_viernes.py` para empaquetar bitácoras reales de ejecución MT5.
   2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:100`).
+
 
 
 
@@ -291,12 +293,13 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 
 
 
+
 ======================================================================
 ARCHIVO: BITACORA_KAIZEN.md
 ======================================================================
 # BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
 
-Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:1000`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
+Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:100`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
 
 ---
 
@@ -332,6 +335,7 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 
 | **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
 | **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |
+
 
 
 

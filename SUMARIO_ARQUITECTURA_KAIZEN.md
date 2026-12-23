@@ -66,6 +66,7 @@
 
 
 ## 11. Definiciones Canonicas Unicas (Cero Contradicciones)
-- **Apalancamiento Fisico Oficial:** XM 1:100 (restriccion fisica base de margen y control de drawdown; prohíbido asumir 1:1000).
+- **Apalancamiento Fisico Oficial:** XM 1:100 (restriccion fisica base de margen y control de drawdown; prohíbido asumir 1:100).
 - **Escala Oficial Unica:** $3,000.00 MXN -> $60,000.00 MXN (20x), con rescate del principal ($3,000 MXN) al cruzar 2.5x ($7,500 MXN) y parada terminal en 20x.
 - **Trazabilidad v50.0 -> v66.2:** v50.0 es el nucleo matematico certificado (169 iteraciones Kaizen-M15); v66.2 (Gen-1 Evolution en AWS Demo) es ese mismo nucleo empaquetado con su telemetria industrial (SPC I-MR, OEE y cierre_viernes.py), congelado en fase SDCA hasta auditar el ZIP real de ejecucion en MT5.
+
