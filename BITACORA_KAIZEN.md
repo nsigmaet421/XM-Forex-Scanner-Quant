@@ -1,4 +1,4 @@
-# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
+﻿# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
 
 Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:1000`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
 
@@ -37,7 +37,3 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 | **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
 | **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |
 
-## [2026-12-23] Cierre de Construccion Industrial: Fabrica Cuantitativa v4.2 (`13/13 Ladrillos Reales Certificados`)
-- **Hito:** Construccion, calibracion econometrica sobre velas M15+H1 de MT5 y certificacion mediante 13 suites automatizadas (`tests/test_ladrillo1..13.py`) de `xm_forex/industrial_v4/`.
-- **Modulos incorporados:** `apics_knapsack.py`, `evt_quantile_sl.py`, `hawkes_multivariado.py`, `spc_hotelling_nelson.py`, `bellman_ssp.py`, `orquestador_fabrica_v4.py`, `calibrador_maestro_v4.py`, `runner_fabrica_v4.py`, `escudo_sistemico_jpy.py`, `ejecutor_mt5_v4.py`, `soviet_guard.py`, `sobol_qmc_audit.py`.
-- **Estado Operativo:** Servidor Demo AWS (`i-01616ca1ab4159717`) permanece intacto y congelado en fase SDCA (`Gen-1 Evolution v66.2`) hasta la auditoria del viernes 25 de diciembre.

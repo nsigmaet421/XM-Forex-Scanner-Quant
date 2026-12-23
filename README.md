@@ -1,4 +1,4 @@
-# Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
+﻿# Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
 
 Repositorio de investigaci?n algor?tmica, simulaci?n Monte Carlo y ejecuci?n en MetaTrader 5 (XM Global) dedicado **exclusivamente a resolver el problema de escalado de capital minorista peque?o (`$1,000.00 MXN` ? `$20,000.00 MXN`, `20x`) en corto plazo** mediante **Ingenier?a Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)**.
 
@@ -154,26 +154,3 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 
 ---
 
-## PLANTA DE MANUFACTURA CUANTITATIVA v4.2 (`xm_forex/industrial_v4/` — 13 LADRILLOS CERTIFICADOS)
-
-Evolucion arquitectonica hacia una planta industrial completa con **13 modulos matematicos y de control de calidad certificados mediante pruebas unitarias e integrales (`tests/test_ladrillo1..13.py`)** sobre velas reales M15+H1 de MetaTrader 5:
-
-| Ladrillo | Modulo (`xm_forex/industrial_v4/`) | Fundamento Cientifico e Industrial | Prueba Certificada |
-| :--- | :--- | :--- | :--- |
-| **1** | `apics_knapsack.py` | **APICS MPC (`S&OP / MPS / MRP-CRP`)** + `mt5.order_calc_margin()` en vivo + Mochila Entera en pasos `vol_step` + *Split-Orders* + **TOC *Drum-Buffer-Rope***. | `test_ladrillo1_apics.py` |
-| **2** | `evt_quantile_sl.py` | **Regresion Cuantilica Exacta LP** (`scipy.optimize.linprog` HiGHS, $\tau=0.90$) + **EVT-GPD** (*Peaks Over Threshold*, $\text{VaR}_{0.99}$, $\text{ES}_{0.99}$). | `test_ladrillo2_evt.py` |
-| **3** | `hawkes_multivariado.py` | **Proceso Puntual de Hawkes Multivariado $3\times 3$** (`USDJPY#`, `CADJPY#`, `GBPJPY#`) con MLE conjunto de Ogata y control espectral $\rho(\Gamma) < 1$. | `test_ladrillo3_hawkes.py` |
-| **4** | `spc_hotelling_nelson.py` | **SPC Multivariado:** Carta $T^2$ de Hotelling con contraccion Ledoit-Wolf + **8 Reglas de Nelson** + **CUSUM FIR** + **Divergencia KL** + **$C_{pm}$ Taguchi**. | `test_ladrillo4_spc.py` |
-| **5** | `bellman_ssp.py` | **Iteracion de Valores de Bellman (250 estados)** sobre retornos empiricos con colas `EVT` + **Stochastic Shortest Path (`SSP`)** + **Cross-Docking 2.5x**. | `test_ladrillo5_bellman.py` |
-| **6** | `orquestador_fabrica_v4.py` | Ensamblaje en serie de la planta + **Test F de Fisher** ($\sigma_{12}^2/\sigma_{60}^2 \ge 1.75$) + **Concordancia M15/H1** + filtro `KER >= 0.28`. | `test_ladrillo6_integracion.py` |
-| **7** | `calibrador_maestro_v4.py` | Pipeline S&OP periodico que extrae velas M15+H1 de MT5 y actualiza simultaneamente los 4 archivos JSON de calibracion en `logs/`. | `test_ladrillo7_calibrador.py` |
-| **8** | `runner_fabrica_v4.py` | Ejecutor operativo con lectura nativa XM (`Micro` / `Standard`), despacho *TOC DBR*, *Cross-Docking 2.5x* y bitacora `fabrica_v4_operaciones.jsonl`. | `test_ladrillo8_runner.py` |
-| **9** | `escudo_sistemico_jpy.py` | **Escudo Sistemico JPY:** Fuerza Ortogonal (`SVD` Canasta 5 pares) + **Saltos Barndorff-Nielsen & Shephard** ($J_t/RV_t$) + **Espectro Marchenko-Pastur** ($\lambda_{\max}$ vs $\lambda_+$). | `test_ladrillo9_escudo.py` |
-| **10** | `ejecutor_mt5_v4.py` | **Ejecutor Atomico MT5** (`magic=88202604`) + **Control por Modos Deslizantes (`Sliding Mode Trailing Stop` de Emelyanov & Utkin)**. | `test_ladrillo10_ejecutor.py` |
-| **11** | `orquestador_fabrica_v4.py` (v4.1) | Acoplamiento en linea de los primeros 10 ladrillos reales con verificacion de margen y piramidacion `PYR1/PYR2`. | `test_ladrillo11_ensamblaje_total.py` |
-| **12** | `soviet_guard.py` | **Soviet Guard:** **OTK Metrologia** + **Detector Secuencial Shiryaev-Roberts** + **Conjunto Viable de Krasovskii** + **Balance Material Gosplan/SPU**. | `test_ladrillo12_soviet_guard.py` |
-| **13** | `sobol_qmc_audit.py` + `v4.2` | **Cuasi-Monte Carlo de Sobol** (`4,096` secuencias de baja discrepancia) + cierre integral de los **13 modulos** en produccion. | `test_ladrillo13_cierre_v42.py` |
-
-### Resultados Auditados en RAM (`$3,000 -> $60,000 MXN` | `13/13 Ladrillos Reales`)
-- **XM Real Ultra Low Micro `1:100` (Block-Bootstrap 3,000 rutas):** Prob. Ruina = **`0.00%`** | Max Drawdown = **`9.2%`** | Rescate Principal (`$3,000 MXN` en `2.5x`) = **`88.5%`** (Trade `#35`, ~1.8 meses) | Horizonte a `20x` = ~145 trades (~7.5 meses).
-- **XM Real Ultra Low `1:1000` (Block-Bootstrap 5,000 rutas / Sobol QMC 4,096 rutas):** Prob. Ruina = **`0.00%–0.04%`** | Rescate Principal (`$3,000 MXN`) = **`100.0%`** (Mediana: 6–10 trades, ~2–3 semanas) | Meta `20x` (`$60,000 MXN`) = **`94.4%–99.4%`** (Mediana `P50`: **23 trades = ~1.1 meses**).
