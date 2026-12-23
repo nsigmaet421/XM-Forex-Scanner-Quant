@@ -1,14 +1,28 @@
 ﻿"""
-SPRINT 3: PROCESO DE HAWKES MULTIVARIADO AUTOEXCITABLE (3x3 PARES JPY)
------------------------------------------------------------------------
-Modela el contagio cruzado de rachas adversas y spikes entre USDJPY#, CADJPY#
-y GBPJPY# mediante intensidades acopladas y radio espectral de ramificacion.
+LADRILLO 3 (PRODUCCION REAL): PROCESO DE HAWKES MULTIVARIADO 3x3 (MLE CONJUNTO OGATA)
+-------------------------------------------------------------------------------------
+Estima conjuntamente el vector base mu (3), la matriz completa de contagio cruzado
+alpha_ij (3x3) y el decaimiento beta mediante Maxima Verosimilitud exacta (L-BFGS-B)
+sobre eventos ordenados de los 3 pares JPY, con persistencia JSON en disco.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+import json
 import math
-from typing import Dict, List, Tuple
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy.optimize import minimize
+
+@dataclass
+class CalibracionHawkes3x3:
+    fecha_utc: str
+    activos: List[str]
+    mu: List[float]
+    alpha: List[List[float]]
+    beta: float
+    radio_espectral: float
+    total_eventos: int
 
 @dataclass
 class EstadoHawkesMultivariado:
@@ -20,67 +34,91 @@ class EstadoHawkesMultivariado:
     bloqueo_cascada: bool
 
 class MotorHawkesMultivariado:
-    """Proceso puntual multivariado de Hawkes con calibracion MLE y control espectral."""
+    """Proceso puntual multivariado 3x3 con estimacion MLE conjunta y persistencia."""
 
-    def __init__(self, activos: Tuple[str, ...] = ("USDJPY#", "CADJPY#", "GBPJPY#")):
-        self.activos = activos
-        self.n = len(activos)
-        self.idx_map = {s: i for i, s in enumerate(activos)}
-        # Parametros iniciales fisicamente calibrados (minutos^-1)
-        self.mu = np.array([0.008, 0.009, 0.010], dtype=float)
-        # Matriz alpha_ij: contagio propio (diagonal) y cruzado entre pares JPY
+    def __init__(self, activos: Tuple[str, ...] = ("USDJPY#", "CADJPY#", "GBPJPY#"), ruta_calib: Optional[Path] = None):
+        self.activos = tuple(activos)
+        self.n = len(self.activos)
+        self.idx_map = {s: i for i, s in enumerate(self.activos)}
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.ruta_calib = ruta_calib or (base_dir / "logs" / "hawkes_calib_3x3.json")
+
+        self.mu = np.array([0.008, 0.008, 0.009], dtype=float)
         self.alpha = np.array([
             [0.018, 0.010, 0.009],
             [0.010, 0.019, 0.010],
             [0.009, 0.010, 0.020],
         ], dtype=float)
-        self.beta = np.full((self.n, self.n), 0.065, dtype=float)
+        self.beta = 0.065
 
-    def radio_espectral(self) -> float:
-        """Calcula el radio espectral rho(Gamma) de la matriz de ramificacion Gamma_ij = alpha_ij / beta_ij."""
-        gamma = self.alpha / np.maximum(self.beta, 1e-6)
-        eigvals = np.linalg.eigvals(gamma)
+    def radio_espectral(self, alpha_mat: Optional[np.ndarray] = None, beta_val: Optional[float] = None) -> float:
+        a = self.alpha if alpha_mat is None else alpha_mat
+        b = self.beta if beta_val is None else beta_val
+        eigvals = np.linalg.eigvals(a / max(float(b), 1e-6))
         return float(np.max(np.abs(eigvals)))
 
-    def calibrar_mle_univariado(self, tiempos_eventos_min: List[float], horizonte_min: float) -> Tuple[float, float, float]:
-        """Ajusta (mu, alpha, beta) por Maxima Verosimilitud exacta sobre eventos reales."""
-        t = np.sort(np.asarray(tiempos_eventos_min, dtype=float))
-        if len(t) < 6 or horizonte_min <= t[-1]:
-            return 0.008, 0.045, 0.065
-
-        def neg_loglik(params: np.ndarray) -> float:
-            mu_v, al_v, be_v = params
-            if mu_v <= 1e-5 or al_v <= 1e-5 or be_v <= al_v * 1.05:
-                return 1e9
-            # Recursion O(N) de Ogata para log-verosimilitud exacta de Hawkes
-            r_rec = 0.0
-            ll = math.log(mu_v)
-            for k in range(1, len(t)):
-                dt = t[k] - t[k - 1]
-                r_rec = math.exp(-be_v * dt) * (1.0 + r_rec)
-                lam_k = mu_v + al_v * r_rec
-                ll += math.log(max(lam_k, 1e-12))
-            integral = mu_v * horizonte_min + (al_v / be_v) * float(np.sum(1.0 - np.exp(-be_v * (horizonte_min - t))))
-            return -(ll - integral)
-
-        opt = minimize(neg_loglik, np.array([0.008, 0.040, 0.065]), method="Nelder-Mead", options={"maxiter": 500})
-        if opt.success and opt.x[2] > opt.x[1] * 1.05:
-            return float(opt.x[0]), float(opt.x[1]), float(opt.x[2])
-        return 0.008, 0.045, 0.065
-
-    def calibrar_desde_historial(self, eventos_por_activo: Dict[str, List[float]], horizonte_min: float) -> None:
-        """Calibra tasas base y excitacion propia por activo manteniendo acoplamiento cruzado JPY."""
+    def calibrar_mle_conjunto(self, eventos_por_activo: Dict[str, List[float]], horizonte_min: float) -> CalibracionHawkes3x3:
+        """
+        Ajusta conjuntamente (mu_1..3, alpha_11..33, beta) maximizando la log-verosimilitud
+        exacta de Hawkes multivariado mediante recursion de Ogata O(N).
+        """
+        eventos_globales = []
         for s, idx in self.idx_map.items():
-            evs = eventos_por_activo.get(s, [])
-            if len(evs) >= 6:
-                mu_i, al_i, be_i = self.calibrar_mle_univariado(evs, horizonte_min)
-                self.mu[idx] = mu_i
-                self.alpha[idx, idx] = al_i
-                self.beta[idx, :] = max(be_i, 0.03)
-                # Escalar contagio cruzado proporcionalmente a la excitacion propia calibrada
-                for j in range(self.n):
-                    if j != idx:
-                        self.alpha[idx, j] = round(al_i * 0.58, 5)
+            for t_ev in eventos_por_activo.get(s, []):
+                if 0.0 <= t_ev < horizonte_min:
+                    eventos_globales.append((float(t_ev), idx))
+        eventos_globales.sort(key=lambda x: x[0])
+
+        if len(eventos_globales) >= 18:
+            tiempos = np.array([x[0] for x in eventos_globales], dtype=float)
+            dims = np.array([x[1] for x in eventos_globales], dtype=int)
+            dts = np.diff(tiempos, prepend=tiempos[0])
+
+            def neg_loglik_3x3(theta: np.ndarray) -> float:
+                mu_v = theta[:3]
+                alpha_v = theta[3:12].reshape((3, 3))
+                beta_v = theta[12]
+
+                if self.radio_espectral(alpha_v, beta_v) >= 0.92:
+                    return 1e9
+
+                R = np.zeros(3, dtype=float)
+                ll = 0.0
+                for k in range(len(tiempos)):
+                    if k > 0:
+                        R *= math.exp(-beta_v * dts[k])
+                    d_k = dims[k]
+                    lam_k = mu_v[d_k] + float(np.dot(alpha_v[d_k, :], R))
+                    if lam_k <= 1e-12:
+                        return 1e9
+                    ll += math.log(lam_k)
+                    R[d_k] += 1.0
+
+                integral = float(np.sum(mu_v)) * horizonte_min
+                col_sums = np.sum(alpha_v, axis=0) / beta_v
+                for k in range(len(tiempos)):
+                    integral += float(col_sums[dims[k]]) * (1.0 - math.exp(-beta_v * (horizonte_min - tiempos[k])))
+                return -(ll - integral)
+
+            x0 = np.concatenate([self.mu, self.alpha.flatten(), [self.beta]])
+            bounds = [(1e-5, 0.20)] * 3 + [(1e-5, 0.15)] * 9 + [(0.015, 0.50)]
+            opt = minimize(neg_loglik_3x3, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 350})
+            if opt.success and self.radio_espectral(opt.x[3:12].reshape((3, 3)), opt.x[12]) < 0.92:
+                self.mu = np.asarray(opt.x[:3], dtype=float)
+                self.alpha = np.asarray(opt.x[3:12].reshape((3, 3)), dtype=float)
+                self.beta = float(opt.x[12])
+
+        calib = CalibracionHawkes3x3(
+            fecha_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            activos=list(self.activos),
+            mu=[round(float(x), 6) for x in self.mu],
+            alpha=[[round(float(v), 6) for v in row] for row in self.alpha],
+            beta=round(float(self.beta), 6),
+            radio_espectral=round(self.radio_espectral(), 4),
+            total_eventos=len(eventos_globales),
+        )
+        self._guardar_calibracion(calib)
+        return calib
 
     def evaluar_intensidad(
         self,
@@ -88,19 +126,16 @@ class MotorHawkesMultivariado:
         t_actual_min: float,
         historial_eventos_min: Dict[str, List[float]],
     ) -> EstadoHawkesMultivariado:
-        """Calcula lambda_i(t) acoplado y determina el factor de amortiguacion de riesgo."""
         i = self.idx_map.get(simbolo, 0)
         lam = float(self.mu[i])
         for s_j, j in self.idx_map.items():
             for t_ev in historial_eventos_min.get(s_j, []):
                 dt = t_actual_min - t_ev
                 if 0.0 <= dt <= 720.0:
-                    lam += float(self.alpha[i, j]) * math.exp(-float(self.beta[i, j]) * dt)
+                    lam += float(self.alpha[i, j]) * math.exp(-float(self.beta) * dt)
 
         ratio = lam / max(float(self.mu[i]), 1e-6)
         rho = self.radio_espectral()
-
-        # Si la intensidad supera 3.2x su nivel basal o rho >= 0.92, bloqueo Jidoka temporal
         bloqueo = (ratio >= 3.5) or (rho >= 0.95)
         if bloqueo:
             factor = 0.0
@@ -120,3 +155,18 @@ class MotorHawkesMultivariado:
             bloqueo_cascada=bloqueo,
         )
 
+    def _guardar_calibracion(self, calib: CalibracionHawkes3x3) -> None:
+        self.ruta_calib.parent.mkdir(parents=True, exist_ok=True)
+        self.ruta_calib.write_text(json.dumps(asdict(calib), indent=2), encoding="utf-8")
+
+    def cargar_calibracion(self) -> bool:
+        if not self.ruta_calib.exists():
+            return False
+        try:
+            data = json.loads(self.ruta_calib.read_text(encoding="utf-8"))
+            self.mu = np.asarray(data["mu"], dtype=float)
+            self.alpha = np.asarray(data["alpha"], dtype=float)
+            self.beta = float(data["beta"])
+            return True
+        except Exception:
+            return False
