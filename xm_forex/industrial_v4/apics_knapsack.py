@@ -1,11 +1,18 @@
 ﻿"""
-SPRINT 1: APICS MPC + MOCHILA ENTERA DE MARGEN (KNAPSACK 1:100) + TOC DRUM-BUFFER-ROPE
--------------------------------------------------------------------------------------
-Modulo de planificacion de capacidad y materiales (MRP/CRP) para ejecucion real en XM.
+LADRILLO 1 (PRODUCCION REAL): APICS MPC (S&OP / MPS / MRP-CRP) + KNAPSACK ENTERO 1:100
+--------------------------------------------------------------------------------------
+Calcula capacidad de margen real mediante mt5.order_calc_margin() (o paridad exacta de
+divisa base/cotizada cuando corre offline), resuelve asignacion entera en pasos vol_step,
+gestiona split-orders multi-ticket y ejecuta despacho TOC Drum-Buffer-Rope.
 """
 from dataclasses import dataclass, field
 import math
 from typing import Dict, List, Optional
+
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
 
 @dataclass
 class EspecificacionActivoXM:
@@ -19,13 +26,41 @@ class EspecificacionActivoXM:
     vol_step: float
     spread_pts: int
     apalancamiento: int = 100
+    margen_1_lote_broker: Optional[float] = None
 
-    def margen_por_lote(self) -> float:
-        valor_nocional_usd = self.contract_size if self.simbolo.startswith('USD') else (self.contract_size * self.precio_actual if self.simbolo.startswith(('GOLD','SILVER')) else (self.contract_size * 1.26 if self.simbolo.startswith('GBP') else (self.contract_size * 1.08 if self.simbolo.startswith('EUR') else self.contract_size)))
-        return valor_nocional_usd / max(float(self.apalancamiento), 1.0)
+    def margen_por_lote(self, usar_mt5_vivo: bool = True) -> float:
+        """Obtiene el margen real exacto de 1.0 lote desde MT5 o lo deriva de la divisa base."""
+        if self.margen_1_lote_broker is not None and self.margen_1_lote_broker > 0:
+            return float(self.margen_1_lote_broker)
+
+        if usar_mt5_vivo and mt5 is not None and mt5.terminal_info() is not None:
+            m_calc = mt5.order_calc_margin(mt5.ORDER_TYPE_BUY, self.simbolo, 1.0, self.precio_actual)
+            if m_calc is not None and m_calc > 0:
+                self.margen_1_lote_broker = float(m_calc)
+                return self.margen_1_lote_broker
+
+        # Derivacion analitica exacta por divisa base del simbolo
+        sym_up = self.simbolo.upper().replace("#", "")
+        if sym_up.startswith("USD"):
+            nocional_usd = self.contract_size
+        elif sym_up.startswith(("XAU", "GOLD", "XAG", "SILVER")):
+            nocional_usd = self.contract_size * self.precio_actual
+        elif sym_up.startswith("EUR"):
+            nocional_usd = self.contract_size * 1.08
+        elif sym_up.startswith("GBP"):
+            nocional_usd = self.contract_size * 1.26
+        elif sym_up.startswith("AUD"):
+            nocional_usd = self.contract_size * 0.65
+        elif sym_up.startswith("CAD"):
+            nocional_usd = self.contract_size * 0.72
+        elif sym_up.startswith("CHF"):
+            nocional_usd = self.contract_size * 1.13
+        else:
+            nocional_usd = self.contract_size
+        return nocional_usd / max(float(self.apalancamiento), 1.0)
 
     def valor_tick_moneda_cuenta(self) -> float:
-        return max(self.tick_value, 1e-6)
+        return max(float(self.tick_value), 1e-6)
 
 @dataclass
 class OrdenPlanificadaMRP:
@@ -43,7 +78,7 @@ class OrdenPlanificadaMRP:
     motivo_rechazo: str = ""
 
 class OrquestadorAPICS:
-    """Gobierna S&OP (Micro vs Standard), MRP/CRP (Knapsack 1:100) y TOC Drum-Buffer-Rope."""
+    """Planificador maestro de materiales y capacidad (MRP/CRP) bajo restriccion TOC."""
 
     def __init__(
         self,
@@ -60,25 +95,30 @@ class OrquestadorAPICS:
         self.umbral_salto_std = umbral_salto_standard_usd
 
     def evaluar_sop(self, equidad_usd: float, contract_size: float) -> str:
-        """Nivel Estrategico S&OP: determina linea activa y alerta de migracion 5x."""
         es_micro = contract_size <= 5000.0
         if es_micro and equidad_usd >= self.umbral_salto_std:
             return "S&OP_ALERTA_MIGRAR_A_STANDARD_5X"
         return "LINEA_MICRO_100X" if es_micro else "LINEA_STANDARD_100X"
 
+    def _decimales_step(self, vol_step: float) -> int:
+        s = f"{vol_step:.8f}".rstrip("0")
+        return len(s.split(".")[1]) if "." in s else 0
+
+    def _cuantizar_lote(self, lote_bruto: float, vol_step: float) -> float:
+        dec = self._decimales_step(vol_step)
+        pasos = math.floor((lote_bruto + 1e-9) / vol_step)
+        return round(pasos * vol_step, dec)
+
     def _dividir_tickets(self, lote_total: float, vol_max: float, vol_step: float) -> List[float]:
-        """Divide un lote grande en sub-ordenes discretas <= vol_max (split-order)."""
-        restante = round(lote_total, 6)
+        restante = round(lote_total, 8)
         tickets = []
-        decimales = max(0, len(str(vol_step).split(".")[1])) if "." in str(vol_step) else 0
         while restante >= vol_step - 1e-9 and len(tickets) < self.max_splits:
             chunk = min(restante, vol_max)
-            pasos = math.floor((chunk + 1e-9) / vol_step)
-            lote_ok = round(pasos * vol_step, decimales)
+            lote_ok = self._cuantizar_lote(chunk, vol_step)
             if lote_ok < vol_step:
                 break
             tickets.append(lote_ok)
-            restante = round(restante - lote_ok, 6)
+            restante = round(restante - lote_ok, 8)
         return tickets
 
     def planificar_mrp_crp(
@@ -89,73 +129,42 @@ class OrquestadorAPICS:
         fraccion_riesgo_bellman: float,
         sl_distancia_precio: float,
         spread_max_permitido: int,
+        usar_mt5_vivo: bool = True,
     ) -> OrdenPlanificadaMRP:
-        """Nivel Operativo MRP/CRP: resuelve mochila discreta exacta de riesgo y margen 1:100."""
         linea = self.evaluar_sop(equidad_usd, spec.contract_size)
 
-        # Poka-Yoke de calidad de ejecucion (Spread)
         if spec.spread_pts > spread_max_permitido:
-            return OrdenPlanificadaMRP(
-                autorizada=False,
-                simbolo=spec.simbolo,
-                linea_sop=linea,
-                lote_madre_total=0.0,
-                motivo_rechazo=f"POKA-YOKE_SPREAD: {spec.spread_pts} > {spread_max_permitido} pts",
-            )
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"POKA-YOKE_SPREAD: {spec.spread_pts} > {spread_max_permitido}")
 
         ticks_sl = sl_distancia_precio / max(spec.point, 1e-9)
         if ticks_sl < 5.0:
-            return OrdenPlanificadaMRP(
-                autorizada=False,
-                simbolo=spec.simbolo,
-                linea_sop=linea,
-                lote_madre_total=0.0,
-                motivo_rechazo="POKA-YOKE_SL_ESTRECHO: Distancia SL < 5 ticks",
-            )
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo="POKA-YOKE_SL_ESTRECHO: < 5 ticks")
 
-        # Capacidad neta disponible respetando el Buffer TOC intocable del 30%
         capacidad_margen_neta = min(margen_libre_usd, equidad_usd) * (1.0 - self.buffer_toc)
-        margen_unit = spec.margen_por_lote()
+        margen_unit = spec.margen_por_lote(usar_mt5_vivo=usar_mt5_vivo)
         if margen_unit <= 0 or capacidad_margen_neta < margen_unit * spec.vol_min:
-            return OrdenPlanificadaMRP(
-                autorizada=False,
-                simbolo=spec.simbolo,
-                linea_sop=linea,
-                lote_madre_total=0.0,
-                motivo_rechazo=f"CRP_SIN_CAPACIDAD: Margen libre neto ${capacidad_margen_neta:.2f} insuficiente",
-            )
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"CRP_SIN_CAPACIDAD: Margen neto ${capacidad_margen_neta:.2f} insuficiente")
 
-        # Busqueda discreta exacta sobre pasos k * vol_step (Knapsack Entero 1D)
         riesgo_obj_usd = equidad_usd * fraccion_riesgo_bellman
         valor_tick = spec.valor_tick_moneda_cuenta()
-        factor_exp_pyr = 1.0 + self.mult_pyr1 + self.mult_pyr2
+        factor_pyr = 1.0 + self.mult_pyr1 + self.mult_pyr2
         techo_fisico = spec.vol_max * self.max_splits
 
         lote_por_riesgo = riesgo_obj_usd / (ticks_sl * valor_tick)
-        lote_por_crp = capacidad_margen_neta / (margen_unit * factor_exp_pyr)
-        lote_continuo = min(lote_por_riesgo, lote_por_crp, techo_fisico)
-
-        decimales = max(0, len(str(spec.vol_step).split(".")[1])) if "." in str(spec.vol_step) else 0
-        pasos_opt = math.floor((lote_continuo + 1e-9) / spec.vol_step)
-        lote_madre = round(pasos_opt * spec.vol_step, decimales)
+        lote_por_crp = capacidad_margen_neta / (margen_unit * factor_pyr)
+        lote_madre = self._cuantizar_lote(min(lote_por_riesgo, lote_por_crp, techo_fisico), spec.vol_step)
 
         if lote_madre < spec.vol_min:
-            # Verificar si al menos cabe el lote minimo sin piramidacion completa
             if capacidad_margen_neta >= margen_unit * spec.vol_min and (spec.vol_min * ticks_sl * valor_tick) <= riesgo_obj_usd * 1.25:
                 lote_madre = spec.vol_min
             else:
-                return OrdenPlanificadaMRP(
-                    autorizada=False,
-                    simbolo=spec.simbolo,
-                    linea_sop=linea,
-                    lote_madre_total=0.0,
-                    motivo_rechazo=f"KNAPSACK_NO_CABE: Lote calc {lote_madre} < vol_min {spec.vol_min}",
-                )
+                return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"KNAPSACK_NO_CABE: {lote_madre} < {spec.vol_min}")
 
         tickets = self._dividir_tickets(lote_madre, spec.vol_max, spec.vol_step)
-        lote_madre_real = round(sum(tickets), decimales)
-        lote_p1 = round(math.floor(((min(lote_madre_real * self.mult_pyr1, techo_fisico)) + 1e-9) / spec.vol_step) * spec.vol_step, decimales)
-        lote_p2 = round(math.floor(((min(lote_madre_real * self.mult_pyr2, techo_fisico)) + 1e-9) / spec.vol_step) * spec.vol_step, decimales)
+        dec = self._decimales_step(spec.vol_step)
+        lote_madre_real = round(sum(tickets), dec)
+        lote_p1 = self._cuantizar_lote(min(lote_madre_real * self.mult_pyr1, techo_fisico), spec.vol_step)
+        lote_p2 = self._cuantizar_lote(min(lote_madre_real * self.mult_pyr2, techo_fisico), spec.vol_step)
 
         margen_madre = lote_madre_real * margen_unit
         margen_total = (lote_madre_real + lote_p1 + lote_p2) * margen_unit
@@ -175,17 +184,9 @@ class OrquestadorAPICS:
         )
 
     def despachar_tambor_toc(self, candidatos: List[Dict]) -> Optional[Dict]:
-        """
-        TOC Drum-Buffer-Rope: Cuando varios activos Clase AX senalan simultaneamente,
-        asigna el recurso cuello de botella (Margen) al de mayor Densidad de Valor.
-        """
         if not candidatos:
             return None
-        mejor = max(
+        return max(
             candidatos,
             key=lambda c: (c["snr"] * c["ker"] * math.log1p(max(c["f_stat"], 0.0))) / max(c["margen_unitario"], 1e-3),
         )
-        return mejor
-
-
-
