@@ -15,3 +15,4 @@ Sistema de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN -> $60,000.
 - `experimento_tiro_unico_500/auditoria_sdca_control.py`: Tablero de control estadistico (`SPC I-MR`, `EWMA`, `CUSUM` y `OEE`).
 - `SUMARIO_ARQUITECTURA_KAIZEN.md`: Arquitectura completa, Silos, Gates, Columnas Fisicas y Lista Roja.
 - `HISTORIAL_EVOLUCION_KAIZEN.md`: Registro completo de las iteraciones anteriores (`v1.0 -> v52.0`).
+
