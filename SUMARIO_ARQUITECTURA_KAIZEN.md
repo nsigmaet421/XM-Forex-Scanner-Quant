@@ -70,3 +70,10 @@
 - **Escala Oficial Unica:** $3,000.00 MXN -> $60,000.00 MXN (20x), con rescate del principal ($3,000 MXN) al cruzar 2.5x ($7,500 MXN) y parada terminal en 20x.
 - **Trazabilidad v50.0 -> v66.2:** v50.0 es el nucleo matematico certificado (169 iteraciones Kaizen-M15); v66.2 (Gen-1 Evolution en AWS Demo) es ese mismo nucleo empaquetado con su telemetria industrial (SPC I-MR, OEE y cierre_viernes.py), congelado en fase SDCA hasta auditar el ZIP real de ejecucion en MT5.
 
+
+## 12. Jerarquia Oficial de Versiones (Cero Mezcla de Estadisticas)
+- **UNICA VERSION EN PRODUCCION ACTIVA (`Gen-1 Evolution v66.2` — Demo AWS):**
+  - Motor multi-clase descorrelacionado (`bot_gen1_fusion_v61.py`, 60 Kaizen + 12 Poka-Yokes nube).
+  - **Metricas Oficiales Vigentes (`N = 10,000`):** Profit Factor = **3.87** | Meta `20x` (`$60,000 MXN`) = **99.6%** | **Plazo Rapido (`P25`) = 19 dias (~0.6 meses)** | **Mediana (`P50`) = 37 dias (~1.2 meses)** | `P75` = 65 dias | `CVaR 95%` = **+$53,401 MXN**.
+- **HITO HISTORICO ANTERIOR (`v50.0 / v52.0` — Celula Dual 2 Activos):**
+  - Precedente de 176 iteraciones M15 (`P25 = 2.0 meses`, `Mediana = 3.1 meses`, `CVaR 95% = +$57,664 MXN`). **No usar estas cifras como si fueran las de `v66.2`.**
