@@ -140,7 +140,7 @@ class SovietGuardIndustrial:
             )
 
         # 2. OTK Metrologia
-        otk_ok, msg_otk = self.auditar_otk_metrologia(edad_tick_seg, deltas_velas_seg or, spread_pts, spread_max_pts)
+        otk_ok, msg_otk = self.auditar_otk_metrologia(edad_tick_seg, deltas_velas_seg or [], spread_pts, spread_max_pts)
         if not otk_ok:
             return DiagnosticoSovietGuard(
                 False, 0.0, False, False, 0.0, exposicion_jpy_actual_usd, latencia_ciclo_ms, 0.0,
@@ -185,3 +185,4 @@ class SovietGuardIndustrial:
             autorizado=True,
             motivo=f"SOVIET_GUARD_OK (SR={r_sr} | FactorSR={factor_sr} | LoteMaxKrasovskii={lote_max_k})",
         )
+
