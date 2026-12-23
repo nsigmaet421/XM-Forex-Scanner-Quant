@@ -20,7 +20,7 @@ except ImportError:
     mt5 = None
 
 from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM
-from xm_forex.industrial_v4.orquestador_fabrica_v4 import ACTIVOS_CLASE_AX if False else None
+# import limpio
 from xm_forex.industrial_v4.orquestador_fabrica_v4 import CLASE_AX_CONFIG, FabricaCuantitativaV4
 
 MAGIC_FABRICA_V4 = 88202604
@@ -197,4 +197,5 @@ class RunnerFabricaV4:
 if __name__ == "__main__":
     print("=== CICLO UNICO RUNNER FABRICA CUANTITATIVA v4.0 ===")
     print(RunnerFabricaV4().ejecutar_ciclo_m15(forzar_fuera_killzone=True))
+
 
