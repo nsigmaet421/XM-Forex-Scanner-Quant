@@ -1,4 +1,6 @@
-﻿> **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [CONTEXTO_IA_OPERATIVO.md](CONTEXTO_IA_OPERATIVO.md). Este proyecto es un sistema de **Escalada Minorista con Bóveda Pareto y Parada Terminal ($3,000 -> ,000 MXN, 20x)** congelado en fase **SDCA**; no es trading institucional perpetuo.
+﻿- **Sumario Completo:** Ver [SUMARIO_ARQUITECTURA_KAIZEN.md](SUMARIO_ARQUITECTURA_KAIZEN.md).
+
+> **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [CONTEXTO_IA_OPERATIVO.md](CONTEXTO_IA_OPERATIVO.md). Este proyecto es un sistema de **Escalada Minorista con Bóveda Pareto y Parada Terminal ($3,000 -> ,000 MXN, 20x)** congelado en fase **SDCA**; no es trading institucional perpetuo.
 
 # Investigaci?n Cuantitativa: Escalada R?pida 20x ($1,000 ? $20,000 MXN) bajo Filosof?a Pareto 80/20
 
@@ -155,5 +157,6 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
   * **EV Neto:** **`+$115,205.21 MXN`** | **CVaR 95% (peor 5%):** **`+$57,055.27 MXN`** | **Plazo Rapido (`P25`):** **`2.0 meses` (`60 dias`)** | **Mediana:** **`3.1 meses` (`93 dias`)**.
 
 ---
+
 
 

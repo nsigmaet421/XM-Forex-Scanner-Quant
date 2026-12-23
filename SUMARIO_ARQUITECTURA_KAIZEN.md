@@ -1,0 +1,17 @@
+﻿# SUMARIO ARQUITECTONICO: ESCALADA INDUSTRIAL 20x (169 ITERACIONES KAIZEN)
+
+## 1. Identidad del Sistema y Fisica del Capital Minorista
+- **Proposito:** Escalar capital minorista ($3,000 a $60,000 MXN, 20x) en ~2 a 3 meses mediante Ingenieria Industrial (Pareto, Six Sigma, Lean, TOC, APICS/SCOR), con extraccion temprana en 2.5x ($7,500 MXN) y parada obligatoria al llegar a 20x.
+- **Diferencia frente a la Banca:** Un fondo institucional mueve millones y rompe la liquidez si arriesga mas de 0.5%; una orden minorista en nano-lotes (0.001) en XM 1:1000 tiene impacto de mercado cero y permite explotar asimetria acelerada.
+- **Solucion a la Paradoja 80/20:** El 80% de rutas escalan rapido y el 20% tiene cola adversa. Al retirar los $3,000 MXN iniciales al cruzar 2.5x ($7,500 MXN), el riesgo de bolsillo cae a $0.00 MXN.
+
+## 2. Anatomia Real del Motor (5 Subsistemas)
+1. **Celula Dual Secuencial (M15, Hora Puebla):** Turno Londres en Oro (madrugada) y Turno Nueva York en Dolar-Yen (manana), mas turno elite de viernes solo bajo ruptura confirmada.
+2. **Aduana Six Sigma y Taguchi:** Exige alineacion de eficiencia direccional, separacion real entre medias, baja entropia, expansion de volatilidad, bajo costo de entrada y filtro anti-persecucion, con Stop Loss calibrado contra barridos de liquidez.
+3. **Curva de Bellman y Aceleradores:** Ajusta el tamano de posicion dinamicamente segun el patrimonio total (vivo + retirado), acelerando solo con catalizadores claros y frenando tras dos golpes diarios o rachas adversas.
+4. **Triple Piramidacion y Gestion Activa:** Proteccion rapida en Break-Even, tres escalones progresivos de refuerzo, trailing stop en tres velocidades y cierre por tiempo si se estanca 3 horas en negativo.
+5. **Boveda Pareto y Vigilancia SDCA:** Rescate del principal en 2.5x y control estadistico continuo de ejecucion real.
+
+## 3. Los 4 Silos Operativos y 6 Gates Secuenciales
+- **Silos:** (1) Metrologia y datos MT5, (2) Inteligencia Six Sigma, (3) Capital y Boveda Pareto, (4) Ejecucion OMS Jidoka y auditoria SDCA.
+- **Gates:** (1) Ventana horaria Pareto, (2) Friccion y liquidez, (3) Calidad estadistica Six Sigma, (4) Anti-persecucion Taguchi, (5) Frenos diarios y estadisticos, (6) Margen fisico 1:1000 y extraccion en 2.5x.
