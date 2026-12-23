@@ -26,7 +26,7 @@ class ResultadoEjecucionMT5:
 class ControladorModosDeslizantes:
     """Sliding Mode Control (SMC) para Trailing Stop no lineal."""
 
-    def __init__(self, pendiente_c: float = 0.35, r_activacion: float = 2.0):
+    def __init__(self, pendiente_c: float = 0.22, r_activacion: float = 2.0):
         self.c = pendiente_c
         self.r_act = r_activacion
 
@@ -47,7 +47,7 @@ class EjecutorMT5V4:
 
     def __init__(self, magic: int = MAGIC_FABRICA_V4):
         self.magic = magic
-        self.smc = ControladorModosDeslizantes(pendiente_c=0.35, r_activacion=2.0)
+        self.smc = ControladorModosDeslizantes(pendiente_c=0.22, r_activacion=2.0)
 
     def _filling_mode(self, sym: str) -> int:
         info = mt5.symbol_info(sym)
@@ -157,3 +157,4 @@ class EjecutorMT5V4:
                 accion = f"SMC_TRAILING_{mult_smc}xATR"
 
         return nuevo_sl, accion
+
