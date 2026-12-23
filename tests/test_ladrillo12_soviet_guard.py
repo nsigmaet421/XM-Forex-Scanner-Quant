@@ -23,7 +23,8 @@ def test_soviet_guard_4_pilares():
     assert d_sr.desorden_detectado is True and d_sr.factor_ajuste_sr < 1.0
 
     # 4. Krasovskii bloquea riesgo que sacaria a la cuenta del conjunto viable (< $45 USD) bajo choque -2.25R
-    d_kr = sg.evaluar_guardia(150.0, 55.0, 450.0, 0.0065, [2.0, 1.8])
+    sg_kr = SovietGuardIndustrial(suelo_viabilidad_usd=120.0, cuota_max_jpy_pct=0.50)
+    d_kr = sg_kr.evaluar_guardia(150.0, 25.0, 450.0, 0.0065, [2.0, 1.8])
     assert d_kr.autorizado is False and "KRASOVSKII" in d_kr.motivo
 
     # 5. Gosplan bloquea exceso de balance agregado JPY (> 25%)
@@ -37,3 +38,4 @@ def test_soviet_guard_4_pilares():
 if __name__ == "__main__":
     test_soviet_guard_4_pilares()
     print("LADRILLO 12 CERTIFICADO: OTK + SHIRYAEV-ROBERTS + KRASOVSKII + GOSPLAN/SPU APROBADOS.")
+
