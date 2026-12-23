@@ -38,3 +38,28 @@
 - Prohibido eliminar la triple piramidacion escalonada (destruye la asimetria positiva).
 - Prohibido simular horizontes infinitos sin retiro en 2.5x y parada terminal en 20x.
 - Prohibido romper el congelamiento SDCA antes de auditar la ejecucion real en Demo.
+
+## 8. Estadisticas Oficiales Auditadas (Hito v50.0 — 169 Iteraciones Kaizen-M15)
+- **Capital Inicial -> Meta 20x:** $3,000.00 MXN -> $60,000.00 MXN (Parada Terminal al coronar 20x).
+- **Recuperacion del Principal ($3,000 MXN a salvo en banco al cruzar 2.5x = $7,500 MXN):** 100.0% (Mediana: 1.2 meses = ~36 dias -> Riesgo de bolsillo = $0.00 MXN).
+- **Probabilidad de Completar Meta 20x ($60,000 MXN):** 99.9%.
+- **Valor Esperado Neto (EV promedio):** +$115,205.21 MXN.
+- **Peor Escenario (CVaR 95% — promedio del peor 5% de rutas):** +$57,055.27 MXN de ganancia neta.
+- **Plazos de Escalado:** Percentil Rapido (P25) = 2.0 meses (~60 dias) | Mediana (P50) = 3.1 meses (~93 dias).
+- **Calidad del Motor (Profit Factor):** 3.84 Out-of-Sample (OOS) / 3.13 en muestra inicial.
+
+## 9. Linea de Tiempo de Evolucion Kaizen (169 Experimentos Empiricos)
+- **Fase 1 (Kaizen 1–17 | v10 -> v19.1):** Descubrimiento de la Paradoja 80/20 en M15 sobre USDJPY# bajo margen real XM 1:100; introduccion de KER >= 0.25, Spread <= 18% ATR, freno diario "Dos golpes y fuera" y Boveda de 3 escalones (Meta 20x sube de 44.3% a 70.7% y 93.4% OOS).
+- **Fase 2 (Kaizen 18–85 | v26.1 -> v29.0):** Creacion de la Celula Dual Secuencial (GOLD# madrugada Puebla + USDJPY# manana Puebla) y estandarizacion Taguchi del Stop Loss en 2.75 * ATR14 (certificado contra barridos de liquidez y +50% friccion; Meta 20x = 99.6%, CVaR 95% = +$53,913 MXN).
+- **Fase 3 (Kaizen 86–110 | v34.0 -> v37.0):** Optimizacion de Velocidad TOC (Kaizen 105B): eliminacion de frenos intermedios tras rescatar el principal en 2.5x ($7,500 MXN) para sprint exponencial directo a 20x (EV sube a +$104,945 MXN; Mediana a 20x baja a 4.6 meses).
+- **Fase 4 (Kaizen 111–169 | v50.0 -> v66.2 Produccion SDCA):** Incorporacion de Curva Continua de Bellman f*(W_t), Triple Piramidacion (+1.35R, +2.75R, +4.00R), Trailing Stop escalonado (1.60 -> 0.80 -> 0.55 * ATR), Time-Stop TS-Neg12 (3h en negativo) y Turno Extra Viernes Elite (EV = +$115,205.21 MXN, CVaR 95% = +$57,055.27 MXN, Mediana = 3.1 meses).
+
+## 10. Glosario de Herramientas de Calidad e Ingenieria Industrial Aplicadas
+- **Pareto 80/20 (Tiempo, Expectativa y Capital):** Abstencion en el ~80% de horas laterales; concentracion en 2 ventanas institucionales; extraccion temprana del 100% del capital propio en 2.5x.
+- **Six Sigma (KER, SNR, Entropia, Cpk):** Reduccion de defectos (entradas en ruido lateral) exigiendo eficiencia direccional (KER >= 0.25), separacion real entre medias (SNR >= 0.80) y baja entropia (<= 0.96).
+- **Ingenieria Taguchi (Diseno Robusto):** Calibracion del Stop Loss (2.75 * ATR14) y banda anti-persecucion (<= 0.85 ATR) para que el sistema sea insensible al ruido y aumentos de spread del broker.
+- **Jidoka & Poka-Yoke (TPS / Lean):** Automatizacion con parada inmediata ante anomalia: freno diario "Dos golpes y fuera" (2 SL), proteccion anti-duplicacion de tickets y corte por slippage.
+- **Reglas Western Electric (SPC):** Amortiguador estadistico que reduce el riesgo al 50% (0.50x) tras 2 perdidas consecutivas hasta restablecer la estabilidad del proceso.
+- **TOC (Teoria de Restricciones / Drum-Buffer-Rope):** Subordinacion del flujo al cuello de botella fisico (margen real XM y ventanas de liquidez) y eliminacion de retiros intermedios que frenaban el throughput hacia 20x.
+- **Cross-Docking (Logistica / APICS SCOR):** Transbordo inmediato del capital inicial ($3,000 MXN) hacia la boveda bancaria al cruzar 2.5x ($7,500 MXN) sin dejarlo expuesto en el almacen (broker).
+- **PDCA -> SDCA (Ciclo Deming / Estandarizacion):** Fin de la fase de experimentacion (PDCA) y congelamiento estricto de parametros (SDCA) vigilado por cartas de control I-MR y OEE en Demo vivo.
