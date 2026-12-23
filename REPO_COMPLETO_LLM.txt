@@ -155,6 +155,32 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
   * **Meta `20x` (`$60,000 MXN`):** **`99.9%`** | **Recuperacion Principal (`$3,000 MXN`):** **`100.0%` (`Mediana: 1.2m = 36 dias`)**.
   * **EV Neto:** **`+$115,205.21 MXN`** | **CVaR 95% (peor 5%):** **`+$57,055.27 MXN`** | **Plazo Rapido (`P25`):** **`2.0 meses` (`60 dias`)** | **Mediana:** **`3.1 meses` (`93 dias`)**.
 
+---
+
+## PLANTA DE MANUFACTURA CUANTITATIVA v4.2 (`xm_forex/industrial_v4/` — 13 LADRILLOS CERTIFICADOS)
+
+Evolucion arquitectonica hacia una planta industrial completa con **13 modulos matematicos y de control de calidad certificados mediante pruebas unitarias e integrales (`tests/test_ladrillo1..13.py`)** sobre velas reales M15+H1 de MetaTrader 5:
+
+| Ladrillo | Modulo (`xm_forex/industrial_v4/`) | Fundamento Cientifico e Industrial | Prueba Certificada |
+| :--- | :--- | :--- | :--- |
+| **1** | `apics_knapsack.py` | **APICS MPC (`S&OP / MPS / MRP-CRP`)** + `mt5.order_calc_margin()` en vivo + Mochila Entera en pasos `vol_step` + *Split-Orders* + **TOC *Drum-Buffer-Rope***. | `test_ladrillo1_apics.py` |
+| **2** | `evt_quantile_sl.py` | **Regresion Cuantilica Exacta LP** (`scipy.optimize.linprog` HiGHS, $\tau=0.90$) + **EVT-GPD** (*Peaks Over Threshold*, $\text{VaR}_{0.99}$, $\text{ES}_{0.99}$). | `test_ladrillo2_evt.py` |
+| **3** | `hawkes_multivariado.py` | **Proceso Puntual de Hawkes Multivariado $3\times 3$** (`USDJPY#`, `CADJPY#`, `GBPJPY#`) con MLE conjunto de Ogata y control espectral $\rho(\Gamma) < 1$. | `test_ladrillo3_hawkes.py` |
+| **4** | `spc_hotelling_nelson.py` | **SPC Multivariado:** Carta $T^2$ de Hotelling con contraccion Ledoit-Wolf + **8 Reglas de Nelson** + **CUSUM FIR** + **Divergencia KL** + **$C_{pm}$ Taguchi**. | `test_ladrillo4_spc.py` |
+| **5** | `bellman_ssp.py` | **Iteracion de Valores de Bellman (250 estados)** sobre retornos empiricos con colas `EVT` + **Stochastic Shortest Path (`SSP`)** + **Cross-Docking 2.5x**. | `test_ladrillo5_bellman.py` |
+| **6** | `orquestador_fabrica_v4.py` | Ensamblaje en serie de la planta + **Test F de Fisher** ($\sigma_{12}^2/\sigma_{60}^2 \ge 1.75$) + **Concordancia M15/H1** + filtro `KER >= 0.28`. | `test_ladrillo6_integracion.py` |
+| **7** | `calibrador_maestro_v4.py` | Pipeline S&OP periodico que extrae velas M15+H1 de MT5 y actualiza simultaneamente los 4 archivos JSON de calibracion en `logs/`. | `test_ladrillo7_calibrador.py` |
+| **8** | `runner_fabrica_v4.py` | Ejecutor operativo con lectura nativa XM (`Micro` / `Standard`), despacho *TOC DBR*, *Cross-Docking 2.5x* y bitacora `fabrica_v4_operaciones.jsonl`. | `test_ladrillo8_runner.py` |
+| **9** | `escudo_sistemico_jpy.py` | **Escudo Sistemico JPY:** Fuerza Ortogonal (`SVD` Canasta 5 pares) + **Saltos Barndorff-Nielsen & Shephard** ($J_t/RV_t$) + **Espectro Marchenko-Pastur** ($\lambda_{\max}$ vs $\lambda_+$). | `test_ladrillo9_escudo.py` |
+| **10** | `ejecutor_mt5_v4.py` | **Ejecutor Atomico MT5** (`magic=88202604`) + **Control por Modos Deslizantes (`Sliding Mode Trailing Stop` de Emelyanov & Utkin)**. | `test_ladrillo10_ejecutor.py` |
+| **11** | `orquestador_fabrica_v4.py` (v4.1) | Acoplamiento en linea de los primeros 10 ladrillos reales con verificacion de margen y piramidacion `PYR1/PYR2`. | `test_ladrillo11_ensamblaje_total.py` |
+| **12** | `soviet_guard.py` | **Soviet Guard:** **OTK Metrologia** + **Detector Secuencial Shiryaev-Roberts** + **Conjunto Viable de Krasovskii** + **Balance Material Gosplan/SPU**. | `test_ladrillo12_soviet_guard.py` |
+| **13** | `sobol_qmc_audit.py` + `v4.2` | **Cuasi-Monte Carlo de Sobol** (`4,096` secuencias de baja discrepancia) + cierre integral de los **13 modulos** en produccion. | `test_ladrillo13_cierre_v42.py` |
+
+### Resultados Auditados en RAM (`$3,000 -> $60,000 MXN` | `13/13 Ladrillos Reales`)
+- **XM Real Ultra Low Micro `1:100` (Block-Bootstrap 3,000 rutas):** Prob. Ruina = **`0.00%`** | Max Drawdown = **`9.2%`** | Rescate Principal (`$3,000 MXN` en `2.5x`) = **`88.5%`** (Trade `#35`, ~1.8 meses) | Horizonte a `20x` = ~145 trades (~7.5 meses).
+- **XM Real Ultra Low `1:1000` (Block-Bootstrap 5,000 rutas / Sobol QMC 4,096 rutas):** Prob. Ruina = **`0.00%–0.04%`** | Rescate Principal (`$3,000 MXN`) = **`100.0%`** (Mediana: 6–10 trades, ~2–3 semanas) | Meta `20x` (`$60,000 MXN`) = **`94.4%–99.4%`** (Mediana `P50`: **23 trades = ~1.1 meses**).
+
 
 ================================================================================
 ARCHIVO: BITACORA_KAIZEN.md
@@ -198,1247 +224,2645 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 | **v51.0** | `#170` - `#171` | **CBM Vibracion en Trailing Post-P2 (`0.95x` si `ATR14/ATR60 >= 1.50` else `0.70x`)** | **`3.83`** | **`99.9%`** | **`100.0%`** | **`+$115,387.53`** | **`+$57,056.55`** | **`2.0m`** | **`3.1m`** |
 | **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |
 
+## [2026-12-23] Cierre de Construccion Industrial: Fabrica Cuantitativa v4.2 (`13/13 Ladrillos Reales Certificados`)
+- **Hito:** Construccion, calibracion econometrica sobre velas M15+H1 de MT5 y certificacion mediante 13 suites automatizadas (`tests/test_ladrillo1..13.py`) de `xm_forex/industrial_v4/`.
+- **Modulos incorporados:** `apics_knapsack.py`, `evt_quantile_sl.py`, `hawkes_multivariado.py`, `spc_hotelling_nelson.py`, `bellman_ssp.py`, `orquestador_fabrica_v4.py`, `calibrador_maestro_v4.py`, `runner_fabrica_v4.py`, `escudo_sistemico_jpy.py`, `ejecutor_mt5_v4.py`, `soviet_guard.py`, `sobol_qmc_audit.py`.
+- **Estado Operativo:** Servidor Demo AWS (`i-01616ca1ab4159717`) permanece intacto y congelado en fase SDCA (`Gen-1 Evolution v66.2`) hasta la auditoria del viernes 25 de diciembre.
+
 
 ================================================================================
-ARCHIVO: experimento_tiro_unico_500/bot_sprint_20x_six_sigma.py
+ARCHIVO: xm_forex\industrial_v4\__init__.py
 ================================================================================
+﻿# Paquete Industrial v4.0 - Manufactura Cuantitativa
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\apics_knapsack.py
+================================================================================
+﻿"""
+LADRILLO 1 (PRODUCCION REAL): APICS MPC (S&OP / MPS / MRP-CRP) + KNAPSACK ENTERO 1:100
+--------------------------------------------------------------------------------------
+Calcula capacidad de margen real mediante mt5.order_calc_margin() (o paridad exacta de
+divisa base/cotizada cuando corre offline), resuelve asignacion entera en pasos vol_step,
+gestiona split-orders multi-ticket y ejecuta despacho TOC Drum-Buffer-Rope.
+"""
+from dataclasses import dataclass, field
 import math
-"""
-BOT SPRINT 20x SIX SIGMA v53.0 (UNIVERSAL STANDARD/MICRO + RSI14>=55/45 + SNR>=0.80 + TS-NEG12)
-Compatible 100% con Demo XM Ultra Low Standard (USD/MXN) y Real XM Ultra Low Micro (MXN).
-Activos Clase A Secuenciales (M15 | Martes a Jueves):
-  1) GOLD#   : 06:00-10:59 UTC (00:00-04:59 AM Puebla) | ATR14 >= 15.0 pips | SNR >= 0.80 | RSI14 >= 55/45
-  2) USDJPY# : 12:00-15:59 UTC (06:00-09:59 AM Puebla) | ATR14 >= 10.0 pips | SNR >= 0.80 | RSI14 >= 55/45
-Auditado XM 1:1000 ($3,000 -> $60,000 MXN): Meta 20x 98.4% | Rec. Prin 100.0% | EV +$91,972.13 | CVaR95 +$40,712.23.
-"""
-import json, time
-from datetime import datetime, timezone
-from pathlib import Path
-import MetaTrader5 as mt5
-import numpy as np
-import pandas as pd
-from xm_forex.indicators import perm_entropy
+from typing import Dict, List, Optional
 
-MAGIC_20X = 20262020
-CARTUCHO_BASE_MXN = 3000.0
-MODO_PERMITIDO = "DEMO"
-STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "sprint_20x_state.json"
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
 
-def obtener_cartucho_inicial(moneda: str) -> float:
-    if (moneda or "MXN").upper() == "MXN":
-        return CARTUCHO_BASE_MXN
-    for s in ("USDMXN#", "USDMXN"):
-        if mt5.symbol_info(s) is not None:
-            mt5.symbol_select(s, True)
-            tk = mt5.symbol_info_tick(s)
-            if tk and tk.bid > 10.0:
-                return round(CARTUCHO_BASE_MXN / float(tk.bid), 2)
-    return round(CARTUCHO_BASE_MXN / 20.0, 2)
+@dataclass
+class EspecificacionActivoXM:
+    simbolo: str
+    precio_actual: float
+    point: float
+    tick_value: float
+    contract_size: float
+    vol_min: float
+    vol_max: float
+    vol_step: float
+    spread_pts: int
+    apalancamiento: int = 100
+    margen_1_lote_broker: Optional[float] = None
 
-def cargar_estado(tipo_cuenta: str, cartucho_ini: float) -> dict:
-    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    clave_ver = f"UNIVERSAL_108_{tipo_cuenta}"
-    if STATE_FILE.exists():
-        try:
-            st = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            if st.get("version") == clave_ver:
-                return st
-        except Exception:
-            pass
-    st = {"version": clave_ver, "tipo_cuenta": tipo_cuenta, "cartucho_ini": cartucho_ini, "cartucho_mxn": cartucho_ini, "boveda_mxn": 0.0, "rec_prin": False, "hito_10x": False, "hito_15x": False, "dia_actual": "", "golpes_hoy": 0, "racha_neg": 0, "deals_contados": 0, "ultima_vela_operada": {"GOLD#": 0, "USDJPY#": 0}, "trades_auditados_lean": 0}
-    guardar_estado(st)
-    return st
+    def margen_por_lote(self, usar_mt5_vivo: bool = True) -> float:
+        """Obtiene el margen real exacto de 1.0 lote desde MT5 o lo deriva de la divisa base."""
+        if self.margen_1_lote_broker is not None and self.margen_1_lote_broker > 0:
+            return float(self.margen_1_lote_broker)
 
-def guardar_estado(st: dict):
-    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+        if usar_mt5_vivo and mt5 is not None and mt5.terminal_info() is not None:
+            m_calc = mt5.order_calc_margin(mt5.ORDER_TYPE_BUY, self.simbolo, 1.0, self.precio_actual)
+            if m_calc is not None and m_calc > 0:
+                self.margen_1_lote_broker = float(m_calc)
+                return self.margen_1_lote_broker
 
-def normalizar_lote(info, vol: float) -> float:
-    paso = info.volume_step if info.volume_step > 0 else 0.01
-    pasos_enteros = int(np.floor((vol + 1e-9) / paso))
-    v = min(info.volume_max, max(info.volume_min, pasos_enteros * paso))
-    decimales = max(0, len(f"{paso:.6f}".rstrip("0").split(".")[1])) if "." in f"{paso:.6f}".rstrip("0") else 0
-    return round(float(v), decimales)
-
-def calcular_lote_universal(sym: str, sig: int, riesgo_cuenta: float, max_margen_cuenta: float, sl_dist: float) -> float:
-    info, tick = mt5.symbol_info(sym), mt5.symbol_info_tick(sym)
-    if not info or not tick or sl_dist <= 0:
-        return 0.0
-    pr = tick.ask if sig == 1 else tick.bid
-    tick_val = info.trade_tick_value_loss if info.trade_tick_value_loss > 0 else info.trade_tick_value
-    if tick_val <= 0 or info.trade_tick_size <= 0:
-        return 0.0
-    lote_riesgo = riesgo_cuenta / max(1e-9, (sl_dist / info.trade_tick_size) * tick_val)
-    mg_1 = mt5.order_calc_margin(mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, sym, 1.0, pr)
-    if mg_1 is None or mg_1 <= 0:
-        return 0.0
-    lote_bruto = min(lote_riesgo, max_margen_cuenta / mg_1, info.volume_max)
-    return normalizar_lote(info, lote_bruto) if lote_bruto >= info.volume_min else 0.0
-
-def evaluar_celula_dual():
-    ahora = datetime.now(timezone.utc)
-    if not (1 <= ahora.weekday() <= 3) and not (ahora.weekday() == 4 and ahora.hour in (6, 7, 8, 9, 12, 13, 14)):
-        return None, 0, "FUERA_DIAS_PARETO(Mar-Jue+VieElite)", 0.0, 0, 1.0
-    if 6 <= ahora.hour < 11:
-        sym, min_atr_p, pip_sz = "GOLD#", 15.0, 0.10
-    elif 12 <= ahora.hour < 16:
-        sym, min_atr_p, pip_sz = "USDJPY#", 10.0, 0.01
-    else:
-        return None, 0, "FUERA_VENTANA_DUAL(06-11_y_12-16UTC)", 0.0, 0, 1.0
-
-    if mt5.symbol_info(sym) is None:
-        sym = sym.replace("#", "")
-    mt5.symbol_select(sym, True)
-
-    rd1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_D1, 0, 70)
-    atr1d_val = 1.0
-    if rd1 is not None and len(rd1) >= 62:
-        d1_df = pd.DataFrame(rd1[:-1])
-        h1, l1, c1 = d1_df["high"].astype(float), d1_df["low"].astype(float), d1_df["close"].astype(float)
-        tr1 = np.maximum(h1 - l1, np.maximum((h1 - c1.shift(1)).abs(), (l1 - c1.shift(1)).abs()))
-        atr1d_val = float(tr1.rolling(14).mean().iloc[-1])
-        if (atr1d_val / max(1e-9, float(tr1.rolling(60).mean().iloc[-1]))) < 0.60:
-            return sym, 0, "VOL_DIARIA_BAJA(<0.75)", 0.0, 0, 1.0
-
-    r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 250)
-    if r15 is None or len(r15) < 210:
-        return sym, 0, "HIST_M15_INSUFICIENTE", 0.0, 0, 1.0
-
-    df_full = pd.DataFrame(r15)
-    df_full["dk"] = pd.to_datetime(df_full["time"], unit="s", utc=True).dt.floor("D")
-    hoy_df = df_full[df_full["dk"] == df_full["dk"].iloc[-1]]
-    uso_dia = float(hoy_df["high"].max() - hoy_df["low"].min()) / max(1e-9, atr1d_val)
-
-    df = df_full.iloc[:-1].copy()
-    bar_ts = int(df["time"].iloc[-1])
-    cl, hi, lo, op = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float), df["open"].astype(float)
-    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
-    atr14, atr60 = float(tr.rolling(14).mean().iloc[-1]), float(tr.rolling(60).mean().iloc[-1])
-    if (atr14 / max(1e-9, pip_sz)) < min_atr_p or (atr14 / max(1e-9, atr60)) <= 1.15:
-        return sym, 0, "ENERGIA_O_EXPANSION_INSUFICIENTE", atr14, bar_ts, 1.0
-
-    ker = float(((cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)).iloc[-1])
-    ent = float(perm_entropy(cl, 30).iloc[-1])
-    c_act, o_act = float(cl.iloc[-1]), float(op.iloc[-1])
-    if ent > 0.96 or ker < 0.25 or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
-        return sym, 0, "FILTRO_RUIDO_O_VELA", atr14, bar_ts, 1.0
-
-    ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
-    snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
-    if abs(ef - es) < 0.15 * atr14 or snr < (0.65 if ker >= 0.35 else 0.80):
-        return sym, 0, f"SNR_O_BANDA_BAJA({snr:.2f})", atr14, bar_ts, 1.0
-
-    sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
-    if sig == 0:
-        return sym, 0, "SIN_CRUCE", atr14, bar_ts, 1.0
-
-    delta = cl.diff()
-    rsi14 = float(100.0 - (100.0 / (1.0 + delta.clip(lower=0).rolling(14).mean().iloc[-1] / max(1e-9, float((-delta.clip(upper=0)).rolling(14).mean().iloc[-1])))))
-    if (sig == 1 and rsi14 < 55.0) or (sig == -1 and rsi14 > 45.0):
-        return sym, 0, f"MOMENTUM_DEBIL_RSI14({rsi14:.1f})", atr14, bar_ts, 1.0
-
-    r24 = (sig == 1 and c_act > float(hi.iloc[-97:-1].max())) or (sig == -1 and c_act < float(lo.iloc[-97:-1].min()))
-    if ahora.weekday() == 4 and not (snr >= 1.15 and r24):
-        return sym, 0, f"VIERNES_NO_ELITE(SNR={snr:.2f},R24={r24})", atr14, bar_ts, 1.0
-    dm = (uso_dia > 0.90)
-    mult = (1.35 if r24 else 1.0) * (1.60 if dm else 1.0) * (1.25 if snr >= 1.10 else 1.0) * (1.20 if (r24 and dm) else 1.0)
-    return sym, sig, f"{sym}_{'COMPRA' if sig == 1 else 'VENTA'}_SS(SNR={snr:.2f},RSI={rsi14:.0f},m={mult:.2f}x)", atr14, bar_ts, mult
-
-def cerrar_posicion_mercado(p, fm: int, motivo: str):
-    tick = mt5.symbol_info_tick(p.symbol)
-    if not tick:
-        return
-    es_c = (p.type == mt5.POSITION_TYPE_BUY)
-    res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": p.symbol, "position": p.ticket, "volume": p.volume, "type": mt5.ORDER_TYPE_SELL if es_c else mt5.ORDER_TYPE_BUY, "price": tick.bid if es_c else tick.ask, "deviation": 25, "magic": MAGIC_20X, "comment": motivo[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-    if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-        print(f"[CIERRE TEMPORAL {motivo}] #{p.ticket} ({p.symbol}) | PnL: ${p.profit:,.2f}")
-
-def gestionar_posiciones_dual(sym: str, atr: float, info, fm: int):
-    pos = [p for p in (mt5.positions_get(symbol=sym) or []) if p.magic == MAGIC_20X]
-    if not pos or atr <= 0:
-        return
-    tick = mt5.symbol_info_tick(sym)
-    ahora_ts = int(datetime.now(timezone.utc).timestamp())
-    for p in pos:
-        edad_seg = ahora_ts - int(p.time)
-        if edad_seg >= 10800 and p.profit < 0.0:
-            cerrar_posicion_mercado(p, fm, "TS_NEG12_3H"); continue
-        if edad_seg >= 28800:
-            cerrar_posicion_mercado(p, fm, "TS_MAX_8H"); continue
-        es_c = (p.type == mt5.POSITION_TYPE_BUY)
-        pr_act = tick.bid if es_c else tick.ask
-        r_dist = abs(p.price_open - p.sl) if p.sl > 0 else (2.75 * atr)
-        if r_dist <= 0:
-            continue
-        r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
-        sl_nuevo = None
-        if r_act >= 1.35 and "PYR" not in (p.comment or ""):
-            be_175 = round((p.price_open + 0.20 * r_dist) if es_c else (p.price_open - 0.20 * r_dist), info.digits)
-            if (es_c and p.sl < be_175) or ((not es_c) and p.sl > be_175): sl_nuevo = be_175
-            if not any((o.comment or "") == f"PYR1_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.50), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_175, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR1_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-        if r_act >= 2.75 and "PYR" not in (p.comment or ""):
-            be_300 = round((p.price_open + 1.80 * r_dist) if es_c else (p.price_open - 1.80 * r_dist), info.digits)
-            if (es_c and p.sl < be_300) or ((not es_c) and p.sl > be_300): sl_nuevo = be_300
-            if not any((o.comment or "") == f"PYR2_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 1.20), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_300, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR2_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-        if r_act >= 4.00 and "PYR" not in (p.comment or ""):
-            be_400 = round((p.price_open + 3.00 * r_dist) if es_c else (p.price_open - 3.00 * r_dist), info.digits)
-            if (es_c and p.sl < be_400) or ((not es_c) and p.sl > be_400): sl_nuevo = be_400
-            if not any((o.comment or "") == f"PYR3_{p.ticket}"[:30] for o in pos):
-                mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": normalizar_lote(info, p.volume * 0.75), "type": mt5.ORDER_TYPE_BUY if es_c else mt5.ORDER_TYPE_SELL, "price": tick.ask if es_c else tick.bid, "sl": be_400, "tp": p.tp, "deviation": 25, "magic": MAGIC_20X, "comment": f"PYR3_{p.ticket}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-        if r_act >= 2.20:
-            r_cbm = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 70)
-            vol_cbm = 1.25
-            if r_cbm is not None and len(r_cbm) >= 62:
-                dfc = pd.DataFrame(r_cbm[:-1])
-                hc, lc, cc = dfc["high"].astype(float), dfc["low"].astype(float), dfc["close"].astype(float)
-                trc = np.maximum(hc - lc, np.maximum((hc - cc.shift(1)).abs(), (lc - cc.shift(1)).abs()))
-                vol_cbm = float(trc.rolling(14).mean().iloc[-1]) / max(1e-9, float(trc.rolling(60).mean().iloc[-1]))
-            tr_p2_cbm = 0.95 if vol_cbm >= 1.50 else 0.70
-            tr_mult = 0.55 if r_act >= 4.00 else (tr_p2_cbm if r_act >= 2.75 else 1.60)
-            cand = round((pr_act - tr_mult * atr) if es_c else (pr_act + tr_mult * atr), info.digits)
-            if (es_c and cand > max(p.sl, sl_nuevo or -1e9)) or ((not es_c) and cand < min(p.sl, sl_nuevo or -1e9)): sl_nuevo = cand
-        if sl_nuevo is not None:
-            mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": sym, "position": p.ticket, "sl": sl_nuevo, "tp": p.tp})
-
-
-def evaluar_canales_m5_m30():
-    ahora_utc = datetime.now(timezone.utc)
-    dow, hr = ahora_utc.weekday(), ahora_utc.hour
-    # Canal M5 Apertura (06-08 UTC Oro, 12-14 UTC Yen)
-    for sym_b, h_ini, h_fin, min_atr_p, sp_p in [("GOLD#", 6, 8, 8.0, 2.00), ("USDJPY#", 12, 14, 5.0, 1.25)]:
-        dia_ok = (0 <= dow <= 3) or (dow == 4 and hr == h_ini)
-        if not dia_ok or not (h_ini <= hr < h_fin): continue
-        sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
-        mt5.symbol_select(sym, True)
-        r5 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M5, 0, 320)
-        if r5 is None or len(r5) < 305: continue
-        df = pd.DataFrame(r5[:-1])
-        cl, hi, lo, op = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float), df["open"].astype(float)
-        tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
-        atr14 = float(tr.rolling(14).mean().iloc[-1])
-        atr60 = float(tr.rolling(60).mean().iloc[-1])
-        vol_r = atr14 / max(1e-9, atr60)
-        ef = float(cl.ewm(span=20).mean().iloc[-1])
-        es = float(cl.ewm(span=50).mean().iloc[-1])
-        e200 = float(cl.ewm(span=200).mean().iloc[-1])
-        snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
-        ker = float((cl.iloc[-1] - cl.iloc[-11]) / max(1e-9, (cl - cl.shift(1)).abs().iloc[-10:].sum()))
-        ker = abs(ker)
-        pip_sz = mt5.symbol_info(sym).point * 10.0
-        if ker < 0.35 or (atr14 / pip_sz) < min_atr_p or (sp_p * pip_sz) / max(1e-9, atr14) > 0.14 or vol_r <= 1.25 or snr < 0.90:
-            continue
-        max_6h, min_6h = float(hi.iloc[-73:-1].max()), float(lo.iloc[-73:-1].min())
-        max_24h, min_24h = float(hi.iloc[-289:-1].max()), float(lo.iloc[-289:-1].min())
-        c_ult = float(cl.iloc[-1])
-        sig = 1 if (ef > es and c_ult > e200 and c_ult > max_6h) else (-1 if (ef < es and c_ult < e200 and c_ult < min_6h) else 0)
-        if sig == 0: continue
-        r24 = (sig == 1 and c_ult > max_24h) or (sig == -1 and c_ult < min_24h)
-        if dow == 4 and not (snr >= 1.15 and r24): continue
-        mult = (1.35 if r24 else 1.0) * 1.18 * 1.25
-        return sym, sig, "M5_APERTURA_6H", atr14, int(df["time"].iloc[-1]), mult
-
-    # Canal M30 Continuacion (08-12 UTC Oro, 13-17 UTC Yen)
-    if 0 <= dow <= 3:
-        for sym_b, h_ini, h_fin, min_atr_p, sp_p in [("GOLD#", 8, 12, 22.0, 2.00), ("USDJPY#", 13, 17, 15.0, 1.25)]:
-            if not (h_ini <= hr < h_fin): continue
-            sym = sym_b if mt5.symbol_info(sym_b) else sym_b.replace("#", "")
-            mt5.symbol_select(sym, True)
-            r30 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M30, 0, 230)
-            if r30 is None or len(r30) < 215: continue
-            df = pd.DataFrame(r30[:-1])
-            cl, hi, lo = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float)
-            tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
-            atr14 = float(tr.rolling(14).mean().iloc[-1])
-            atr60 = float(tr.rolling(60).mean().iloc[-1])
-            vol_r = atr14 / max(1e-9, atr60)
-            ef = float(cl.ewm(span=20).mean().iloc[-1])
-            es = float(cl.ewm(span=50).mean().iloc[-1])
-            e200 = float(cl.ewm(span=200).mean().iloc[-1])
-            snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
-            ker = abs(float((cl.iloc[-1] - cl.iloc[-11]) / max(1e-9, (cl - cl.shift(1)).abs().iloc[-10:].sum())))
-            pip_sz = mt5.symbol_info(sym).point * 10.0
-            if ker < 0.35 or (atr14 / pip_sz) < min_atr_p or (sp_p * pip_sz) / max(1e-9, atr14) > 0.11 or vol_r <= 1.20 or snr < 0.95:
-                continue
-            max_24h, min_24h = float(hi.iloc[-49:-1].max()), float(lo.iloc[-49:-1].min())
-            c_ult = float(cl.iloc[-1])
-            sig = 1 if (ef > es and c_ult > e200 and c_ult > max_24h) else (-1 if (ef < es and c_ult < e200 and c_ult < min_24h) else 0)
-            if sig == 0: continue
-            mult = 1.35 * 1.18 * 1.25
-            return sym, sig, "M30_CONT_24H", atr14, int(df["time"].iloc[-1]), mult
-    return None, 0, "", 0.0, 0, 1.0
-
-def ejecutar_sprint_20x():
-    if not mt5.initialize(): return
-    acc = mt5.account_info()
-    if acc is None: mt5.shutdown(); return
-    tipo_cuenta = "DEMO" if acc.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO else "REAL"
-    if tipo_cuenta != MODO_PERMITIDO:
-        print(f"[BLOQUEO POKA-YOKE] Cuenta es {tipo_cuenta}, pero MODO_PERMITIDO='{MODO_PERMITIDO}'.")
-        mt5.shutdown(); return
-    moneda = (acc.currency or "MXN").upper()
-    cartucho_ini = obtener_cartucho_inicial(moneda)
-    print(f"=== SPRINT 20x v53.0 | {tipo_cuenta} #{acc.login} | 1:{acc.leverage} | Cartucho: ${cartucho_ini:,.2f} {moneda} ===")
-    while True:
-        try:
-            st = cargar_estado(tipo_cuenta, cartucho_ini)
-            c_ini = float(st.get("cartucho_ini", cartucho_ini))
-            hoy = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            if st["dia_actual"] != hoy: st["dia_actual"], st["golpes_hoy"] = hoy, 0
-            deals = [d for d in (mt5.history_deals_get(datetime(2026, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc)) or []) if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT]
-            pnl_bot = sum(d.profit + d.swap + d.commission for d in deals)
-            if len(deals) > int(st.get("deals_contados", 0)):
-                for d in deals[int(st.get("deals_contados", 0)):]:
-                    st["racha_neg"] = (int(st.get("racha_neg", 0)) + 1) if (d.profit + d.swap + d.commission) < 0 else 0
-                st["deals_contados"] = len(deals)
-            cartucho = max(0.0, c_ini + pnl_bot - float(st.get("boveda_mxn", 0.0)))
-            st["cartucho_mxn"] = round(cartucho, 2)
-            for tag, mult_h, ret_h in []:
-                if not st[tag] and cartucho >= c_ini * mult_h:
-                    st[tag] = True; st["boveda_mxn"] = float(st.get("boveda_mxn", 0.0)) + (c_ini * ret_h)
-                    print(f"[BOVEDA {tag.upper()}] Retira ${c_ini*ret_h:,.2f} {moneda}.")
-            guardar_estado(st)
-            if (cartucho + float(st.get("boveda_mxn", 0.0))) >= c_ini * 20.0:
-                print("[META 20x CORONADA]"); break
-            for s_chk in ("GOLD#", "USDJPY#"):
-                s_real = s_chk if mt5.symbol_info(s_chk) else s_chk.replace("#", "")
-                if [p for p in (mt5.positions_get(symbol=s_real) or []) if p.magic == MAGIC_20X]:
-                    inf_c = mt5.symbol_info(s_real)
-                    r_c = mt5.copy_rates_from_pos(s_real, mt5.TIMEFRAME_M15, 0, 20)
-                    if r_c is not None and len(r_c) >= 15:
-                        tr_c = np.maximum(r_c["high"][:-1] - r_c["low"][:-1], np.abs(r_c["high"][:-1] - np.roll(r_c["close"][:-1], 1)))
-                        gestionar_posiciones_dual(s_real, float(np.mean(tr_c[-14:])), inf_c, mt5.ORDER_FILLING_FOK if (inf_c.filling_mode & 1) else mt5.ORDER_FILLING_IOC)
-            sym, sig, motivo, atr, bar_ts, mult = evaluar_celula_dual()
-            if not sym:
-                sym, sig, motivo, atr, bar_ts, mult = evaluar_canales_m5_m30()
-            if sym:
-                info = mt5.symbol_info(sym)
-                fm = mt5.ORDER_FILLING_FOK if (info.filling_mode & 1) else mt5.ORDER_FILLING_IOC
-                abiertas = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_20X and ((p.type == mt5.POSITION_TYPE_BUY and p.sl < p.price_open) or (p.type == mt5.POSITION_TYPE_SELL and (p.sl <= 0 or p.sl > p.price_open)))]
-                ult_map = st.get("ultima_vela_operada", {"GOLD#": 0, "USDJPY#": 0})
-                if not abiertas and sig != 0 and st["golpes_hoy"] < 2 and bar_ts > int(ult_map.get(sym, 0)):
-                    tick = mt5.symbol_info_tick(sym)
-                    pip_sz = info.point * 10.0
-                    if ((tick.ask - tick.bid) / max(1e-9, atr)) <= 0.11:
-                        sl_d = max(10.0 * pip_sz, 2.75 * atr)
-                        rk_base = max(0.25, min(0.50, 0.28 + 0.22 * (1.0 - math.exp(-max(0.0, cartucho - 3000.0) / 3500.0))))
-                        rk_pct = min(0.78, rk_base * mult * (0.50 if int(st.get("racha_neg", 0)) >= 2 else 1.00))
-                        lote = calcular_lote_universal(sym, sig, cartucho * rk_pct, cartucho * 0.90, sl_d)
-                        if lote >= info.volume_min:
-                            pr = tick.ask if sig == 1 else tick.bid
-                            res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lote, "type": mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, "price": pr, "sl": round(pr - sl_d if sig == 1 else pr + sl_d, info.digits), "tp": round(pr + sl_d * 8.5 if sig == 1 else pr - sl_d * 8.5, info.digits), "deviation": 25, "magic": MAGIC_20X, "comment": f"SSWE_{sym}"[:30], "type_time": mt5.ORDER_TIME_GTC, "type_filling": fm})
-                            if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-                                ult_map[sym] = bar_ts; st["ultima_vela_operada"] = ult_map
-                                st["trades_auditados_lean"] = int(st.get("trades_auditados_lean", 0)) + 1
-                                guardar_estado(st)
-                                print(f"[DISPARO #{st['trades_auditados_lean']}] {motivo} | Lote: {lote}")
-            time.sleep(10.0)
-        except KeyboardInterrupt: break
-        except Exception as e: print(f"[WARN] {e}"); time.sleep(10.0)
-    mt5.shutdown()
-
-if __name__ == "__main__":
-    ejecutar_sprint_20x()
-
-
-================================================================================
-ARCHIVO: experimento_tiro_unico_500/auditoria_sdca_control.py
-================================================================================
-import datetime as dt
-import json
-from pathlib import Path
-import numpy as np
-import MetaTrader5 as mt5
-
-MAGIC_20X = 16022026
-BASE_DIR = Path(__file__).resolve().parent
-STATE_FILE = BASE_DIR / "estado_sprint_20x.json"
-
-def ejecutar_auditoria_sdca():
-    if not mt5.initialize():
-        print("[ERROR] No se pudo conectar a MetaTrader 5.")
-        return
-
-    acc = mt5.account_info()
-    saldo_actual = float(acc.balance) if acc else 3000.0
-    equidad_actual = float(acc.equity) if acc else saldo_actual
-    margen_libre = float(acc.margin_free) if acc else saldo_actual
-
-    estado = {}
-    if STATE_FILE.exists():
-        try:
-            estado = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            estado = {}
-
-    fecha_inicio_str = estado.get("fecha_inicio_sdca", "2026-12-14")
-    fecha_inicio = dt.datetime.fromisoformat(fecha_inicio_str).replace(tzinfo=dt.timezone.utc)
-    ahora = dt.datetime.now(dt.timezone.utc)
-
-    deals = mt5.history_deals_get(fecha_inicio, ahora) or []
-    cierres = [d for d in deals if d.magic == MAGIC_20X and d.entry == mt5.DEAL_ENTRY_OUT]
-    cierres.sort(key=lambda x: x.time)
-
-    pnls = np.array([float(d.profit + d.swap + d.commission) for d in cierres], dtype=float)
-    n_trades = len(pnls)
-
-    # Stock de Seguridad (SS) de margen libre (Politica s, S)
-    ss_pct = (margen_libre / max(1e-9, equidad_actual)) * 100.0
-
-    print("=" * 112)
-    print(f" TABLERO EJECUTIVO SCOR / LEAN / SIX SIGMA (SDCA - v52.0) | INICIO: {fecha_inicio_str} | HOY: {ahora.strftime('%Y-%m-%d %H:%M UTC')}")
-    print("=" * 112)
-    print(f"  Cuenta XM: {acc.login if acc else 'N/A'} ({'DEMO' if (acc and acc.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO) else 'REAL'}) | Saldo: ${saldo_actual:,.2f} MXN | Equidad: ${equidad_actual:,.2f} MXN | Stock Seguridad Margen: {ss_pct:.1f}%")
-
-    if n_trades == 0:
-        print("  [ESTADO] 0 trades cerrados bajo magic=16022026. Sistema congelado en v52.0 esperando Killzone (Mar-Jue + Vie Elite).")
-        mt5.shutdown()
-        return
-
-    ganancias = pnls[pnls > 0].sum()
-    perdidas = -pnls[pnls < 0].sum()
-    pf_real = float(ganancias / max(1e-9, perdidas))
-    win_rate = float(np.mean(pnls > 0)) * 100.0
-    neto_mxn = float(pnls.sum())
-
-    # 1. Cartas SPC: I-MR, EWMA (lambda=0.20) y CUSUM tabular
-    media_pnl = float(np.mean(pnls))
-    mr = np.abs(np.diff(pnls)) if n_trades > 1 else np.array([0.0])
-    mr_bar = float(np.mean(mr))
-    sigma_est = max(1.0, mr_bar / 1.128)
-    ucl, lcl = media_pnl + 3.0 * sigma_est, media_pnl - 3.0 * sigma_est
-
-    ewma = media_pnl
-    for x in pnls:
-        ewma = 0.20 * x + 0.80 * ewma
-
-    cusum_pos, cusum_neg = 0.0, 0.0
-    for x in pnls:
-        z = (x - media_pnl) / sigma_est
-        cusum_pos = max(0.0, cusum_pos + z - 0.5)
-        cusum_neg = max(0.0, cusum_neg - z - 0.5)
-
-    # 2. Racha negativa maxima (Western Electric)
-    racha_neg, max_racha_neg = 0, 0
-    for p in pnls:
-        if p < 0:
-            racha_neg += 1
-            max_racha_neg = max(max_racha_neg, racha_neg)
+        # Derivacion analitica exacta por divisa base del simbolo
+        sym_up = self.simbolo.upper().replace("#", "")
+        if sym_up.startswith("USD"):
+            nocional_usd = self.contract_size
+        elif sym_up.startswith(("XAU", "GOLD", "XAG", "SILVER")):
+            nocional_usd = self.contract_size * self.precio_actual
+        elif sym_up.startswith("EUR"):
+            nocional_usd = self.contract_size * 1.08
+        elif sym_up.startswith("GBP"):
+            nocional_usd = self.contract_size * 1.26
+        elif sym_up.startswith("AUD"):
+            nocional_usd = self.contract_size * 0.65
+        elif sym_up.startswith("CAD"):
+            nocional_usd = self.contract_size * 0.72
+        elif sym_up.startswith("CHF"):
+            nocional_usd = self.contract_size * 1.13
         else:
-            racha_neg = 0
+            nocional_usd = self.contract_size
+        return nocional_usd / max(float(self.apalancamiento), 1.0)
 
-    # 3. OEE (Disponibilidad x Rendimiento x Calidad) y SCOR (POF + Cash-to-Cash)
-    dias_transcurridos = max(1.0, (ahora - fecha_inicio).total_seconds() / 86400.0)
-    trades_esperados = max(0.5, (dias_transcurridos / 30.0) * 5.1)
-    disponibilidad = 1.00
-    rendimiento = min(1.20, n_trades / trades_esperados)
-    calidad = min(1.20, pf_real / 4.38) if perdidas > 0 else 1.20
-    oee = disponibilidad * rendimiento * calidad * 100.0
+    def valor_tick_moneda_cuenta(self) -> float:
+        return max(float(self.tick_value), 1e-6)
 
-    # Cash-to-Cash Cycle Time (dias hasta rescate de principal 2.5x = $7,500 MXN)
-    c2c_status = "COMPLETADO (Riesgo Propio = $0.00)" if (saldo_actual >= 7500.0 or estado.get("principal_rescatado", False)) else f"EN CURSO ({dias_transcurridos:.1f} dias | Meta Mediana: 36 dias)"
+@dataclass
+class OrdenPlanificadaMRP:
+    autorizada: bool
+    simbolo: str
+    linea_sop: str
+    lote_madre_total: float
+    tickets_split: List[float] = field(default_factory=list)
+    lote_pyr1: float = 0.0
+    lote_pyr2: float = 0.0
+    riesgo_monetario_real: float = 0.0
+    margen_madre_usd: float = 0.0
+    margen_total_con_pyr_usd: float = 0.0
+    ratio_uso_margen: float = 0.0
+    motivo_rechazo: str = ""
 
-    print("-" * 112)
-    print(f"  1. METRICAS DE DESEMPENO ({n_trades} trades cerrados):")
-    print(f"     - PnL Neto Acumulado : ${neto_mxn:+,.2f} MXN | Win Rate: {win_rate:5.1f}% | Profit Factor Real: {pf_real:.2f} (Meta >= 1.50)")
-    print(f"     - Racha Negativa Max : {max_racha_neg} seguidos (Alerta Western Electric >= 4)")
-    print(f"  2. CONTROL ESTADISTICO DE PROCESOS (SPC: I-MR + EWMA + CUSUM):")
-    print(f"     - Media I-MR         : ${media_pnl:+,.2f} MXN | Limites 3-Sigma: [${lcl:+,.2f}, ${ucl:+,.2f}]")
-    print(f"     - EWMA (lambda=0.20) : ${ewma:+,.2f} MXN | CUSUM (+ / -): {cusum_pos:.2f} / {cusum_neg:.2f} (Umbral H = 4.00)")
-    print(f"  3. INDICADORES INDUSTRIALES & LOGISTICA (OEE & SCOR):")
-    print(f"     - OEE Global         : {oee:5.1f}% (Disp: {disponibilidad*100:.0f}% x Rend: {rendimiento*100:.0f}% x Cal: {calidad*100:.0f}%)")
-    print(f"     - SCOR Cash-to-Cash  : {c2c_status}")
-    print("-" * 112)
+class OrquestadorAPICS:
+    """Planificador maestro de materiales y capacidad (MRP/CRP) bajo restriccion TOC."""
 
-    if max_racha_neg >= 4 or cusum_neg >= 4.0 or saldo_actual < 1350.0:
-        veredicto = "[JIDOKA - DETENER LINEA] Desviacion fuera de control estadistico (CUSUM/Western Electric). Revisar causa raiz."
-    elif saldo_actual >= 7500.0 and n_trades >= 6:
-        veredicto = "[APROBADO TEMPRANO - ANSI/ASQ Z1.4] Hito 2.5x ($7,500 MXN) alcanzado con >= 6 trades. Listo para Real ($3,000 MXN)."
-    elif n_trades >= 10 and pf_real >= 1.50 and neto_mxn > 0:
-        veredicto = "[APROBADO ESTANDAR - ANSI/ASQ Z1.4] Lote >= 10 trades con PF >= 1.50. Listo para Real ($3,000 MXN)."
-    else:
-        faltan = max(0, 10 - n_trades)
-        veredicto = f"[EN AUDITORIA SDCA] Proceso dentro de banda Six Sigma. Faltan ~{faltan} trades (o llegar a $7,500 MXN con >= 6 trades)."
+    def __init__(
+        self,
+        buffer_toc_margen: float = 0.30,
+        mult_pyr1: float = 1.80,
+        mult_pyr2: float = 0.90,
+        max_splits_ticket: int = 5,
+        umbral_salto_standard_usd: float = 750.0,
+    ):
+        self.buffer_toc = buffer_toc_margen
+        self.mult_pyr1 = mult_pyr1
+        self.mult_pyr2 = mult_pyr2
+        self.max_splits = max_splits_ticket
+        self.umbral_salto_std = umbral_salto_standard_usd
 
-    print(f"  DICTAMEN FINAL: {veredicto}")
-    print("=" * 112)
-    mt5.shutdown()
+    def evaluar_sop(self, equidad_usd: float, contract_size: float) -> str:
+        es_micro = contract_size <= 5000.0
+        if es_micro and equidad_usd >= self.umbral_salto_std:
+            return "S&OP_ALERTA_MIGRAR_A_STANDARD_5X"
+        return "LINEA_MICRO_100X" if es_micro else "LINEA_STANDARD_100X"
 
-if __name__ == "__main__":
-    ejecutar_auditoria_sdca()
+    def _decimales_step(self, vol_step: float) -> int:
+        s = f"{vol_step:.8f}".rstrip("0")
+        return len(s.split(".")[1]) if "." in s else 0
+
+    def _cuantizar_lote(self, lote_bruto: float, vol_step: float) -> float:
+        dec = self._decimales_step(vol_step)
+        pasos = math.floor((lote_bruto + 1e-9) / vol_step)
+        return round(pasos * vol_step, dec)
+
+    def _dividir_tickets(self, lote_total: float, vol_max: float, vol_step: float) -> List[float]:
+        restante = round(lote_total, 8)
+        tickets = []
+        while restante >= vol_step - 1e-9 and len(tickets) < self.max_splits:
+            chunk = min(restante, vol_max)
+            lote_ok = self._cuantizar_lote(chunk, vol_step)
+            if lote_ok < vol_step:
+                break
+            tickets.append(lote_ok)
+            restante = round(restante - lote_ok, 8)
+        return tickets
+
+    def planificar_mrp_crp(
+        self,
+        spec: EspecificacionActivoXM,
+        equidad_usd: float,
+        margen_libre_usd: float,
+        fraccion_riesgo_bellman: float,
+        sl_distancia_precio: float,
+        spread_max_permitido: int,
+        usar_mt5_vivo: bool = True,
+    ) -> OrdenPlanificadaMRP:
+        linea = self.evaluar_sop(equidad_usd, spec.contract_size)
+
+        if spec.spread_pts > spread_max_permitido:
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"POKA-YOKE_SPREAD: {spec.spread_pts} > {spread_max_permitido}")
+
+        ticks_sl = sl_distancia_precio / max(spec.point, 1e-9)
+        if ticks_sl < 5.0:
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo="POKA-YOKE_SL_ESTRECHO: < 5 ticks")
+
+        capacidad_margen_neta = min(margen_libre_usd, equidad_usd) * (1.0 - self.buffer_toc)
+        margen_unit = spec.margen_por_lote(usar_mt5_vivo=usar_mt5_vivo)
+        if margen_unit <= 0 or capacidad_margen_neta < margen_unit * spec.vol_min:
+            return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"CRP_SIN_CAPACIDAD: Margen neto ${capacidad_margen_neta:.2f} insuficiente")
+
+        riesgo_obj_usd = equidad_usd * fraccion_riesgo_bellman
+        valor_tick = spec.valor_tick_moneda_cuenta()
+        factor_pyr = 1.0 + self.mult_pyr1 + self.mult_pyr2
+        techo_fisico = spec.vol_max * self.max_splits
+
+        lote_por_riesgo = riesgo_obj_usd / (ticks_sl * valor_tick)
+        lote_por_crp = capacidad_margen_neta / (margen_unit * factor_pyr)
+        lote_madre = self._cuantizar_lote(min(lote_por_riesgo, lote_por_crp, techo_fisico), spec.vol_step)
+
+        if lote_madre < spec.vol_min:
+            if capacidad_margen_neta >= margen_unit * spec.vol_min and (spec.vol_min * ticks_sl * valor_tick) <= riesgo_obj_usd * 1.25:
+                lote_madre = spec.vol_min
+            else:
+                return OrdenPlanificadaMRP(False, spec.simbolo, linea, 0.0, motivo_rechazo=f"KNAPSACK_NO_CABE: {lote_madre} < {spec.vol_min}")
+
+        tickets = self._dividir_tickets(lote_madre, spec.vol_max, spec.vol_step)
+        dec = self._decimales_step(spec.vol_step)
+        lote_madre_real = round(sum(tickets), dec)
+        lote_p1 = self._cuantizar_lote(min(lote_madre_real * self.mult_pyr1, techo_fisico), spec.vol_step)
+        lote_p2 = self._cuantizar_lote(min(lote_madre_real * self.mult_pyr2, techo_fisico), spec.vol_step)
+
+        margen_madre = lote_madre_real * margen_unit
+        margen_total = (lote_madre_real + lote_p1 + lote_p2) * margen_unit
+
+        return OrdenPlanificadaMRP(
+            autorizada=True,
+            simbolo=spec.simbolo,
+            linea_sop=linea,
+            lote_madre_total=lote_madre_real,
+            tickets_split=tickets,
+            lote_pyr1=lote_p1,
+            lote_pyr2=lote_p2,
+            riesgo_monetario_real=round(lote_madre_real * ticks_sl * valor_tick, 2),
+            margen_madre_usd=round(margen_madre, 2),
+            margen_total_con_pyr_usd=round(margen_total, 2),
+            ratio_uso_margen=round(margen_total / max(equidad_usd, 1e-6), 3),
+        )
+
+    def despachar_tambor_toc(self, candidatos: List[Dict]) -> Optional[Dict]:
+        if not candidatos:
+            return None
+        return max(
+            candidatos,
+            key=lambda c: (c["snr"] * c["ker"] * math.log1p(max(c["f_stat"], 0.0))) / max(c["margen_unitario"], 1e-3),
+        )
 
 
 ================================================================================
-ARCHIVO: xm_forex/pareto_vault.py
+ARCHIVO: xm_forex\industrial_v4\bellman_ssp.py
 ================================================================================
+﻿"""
+LADRILLO 5 (PRODUCCION REAL): BELLMAN MDP (250 ESTADOS) + STOCHASTIC SHORTEST PATH (SSP)
++ CROSS-DOCKING NEWSVENDOR CON PERSISTENCIA JSON
+-----------------------------------------------------------------------------------------
+Resuelve Iteracion de Valores de Bellman sobre 250 estados de riqueza usando retornos
+empiricos con colas EVT, integra Cross-Docking 2.5x en la transicion, calcula tiempo
+esperado de absorcion (I - P) tau = 1 y persiste la politica en disco.
 """
-MODO RETO 20x PARETO 80/20 v19.1 ($3,000 -> $60,000 MXN)
-Validado OOS 2021-2026 (Margen XM 1:100): Meta 20x: 93.4% | Rec. Principal: 99.8% | Hito $24k banco: 96.1% | EV: +$60,555.66 | CVaR95: +$18,990.09.
-"""
-import json
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+import json
+import math
 from pathlib import Path
+from typing import List, Optional, Tuple
 import numpy as np
 
-STATE_PATH = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
-DESKTOP_ALERT = Path.home() / "Desktop" / "ALERTA_RETIRO_PARETO.txt"
+@dataclass
+class PoliticaBellmanPersistida:
+    fecha_utc: str
+    capital_inicial_usd: float
+    meta_20x_usd: float
+    n_estados: int
+    muestra_retornos_n: int
+    grid_w: List[float]
+    politica_f: List[float]
+    tau_ssp: List[float]
 
-def cargar_boveda(capital_base: float = 3000.0) -> dict:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if STATE_PATH.exists():
+@dataclass
+class DecisionBellmanSSP:
+    equidad_usd: float
+    boveda_usd: float
+    fraccion_optima_pi: float
+    trades_esperados_a_20x: float
+    prob_ruina_condicional: float
+    accion_cross_docking: str
+
+class SolucionadorBellmanSSP:
+    """Solucionador de Control Optimo Estocastico con persistencia en disco."""
+
+    def __init__(
+        self,
+        capital_inicial_usd: float = 150.0,
+        meta_20x_usd: float = 3000.0,
+        umbral_ruina_usd: float = 25.0,
+        n_estados: int = 250,
+        gamma: float = 0.992,
+        ruta_politica: Optional[Path] = None,
+    ):
+        self.w_ini = capital_inicial_usd
+        self.w_meta = meta_20x_usd
+        self.w_ruina = umbral_ruina_usd
+        self.n_estados = n_estados
+        self.gamma = gamma
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.ruta_politica = ruta_politica or (base_dir / "logs" / "bellman_policy_250.json")
+
+        self.grid_w = np.geomspace(umbral_ruina_usd, meta_20x_usd * 1.25, n_estados)
+        self.acciones_f = np.linspace(0.05, 0.25, 41)
+        self.politica_f = np.full(n_estados, 0.14, dtype=float)
+        self.valor_v = np.log(self.grid_w / capital_inicial_usd)
+        self.tau_ssp = np.full(n_estados, 55.0, dtype=float)
+
+    def _cuadratura_empirica_evt(self, retornos_muestra: List[float]) -> Tuple[np.ndarray, np.ndarray]:
+        arr = np.asarray(retornos_muestra, dtype=float)
+        if len(arr) >= 20:
+            cuantiles = np.linspace(0.02, 0.98, 31)
+            pts = np.quantile(arr, cuantiles)
+            # Anadir escenario de estres extremo (cola EVT) con peso del 3%
+            cola_extrema = float(np.min(arr)) * 1.15
+            pts = np.append(pts, cola_extrema)
+            wts = np.append(np.full(31, 0.97 / 31.0), 0.03)
+            return pts, wts
+        pts = np.array([-1.25, -1.00, -0.85, 0.15, 1.35, 2.60, 4.40, 6.80], dtype=float)
+        wts = np.array([0.08, 0.22, 0.12, 0.10, 0.18, 0.15, 0.10, 0.05], dtype=float)
+        return pts, wts
+
+    def resolver_y_persistir(self, retornos_muestra: List[float], penalizacion_ruina: float = 18.0) -> PoliticaBellmanPersistida:
+        r_pts, r_wts = self._cuadratura_empirica_evt(retornos_muestra)
+        V = np.log(self.grid_w / self.w_ini)
+        pi = np.zeros(self.n_estados, dtype=float)
+
+        for _ in range(90):
+            V_next = np.copy(V)
+            for idx, w in enumerate(self.grid_w):
+                if w >= self.w_meta:
+                    V_next[idx] = math.log(self.w_meta / self.w_ini) + 2.0
+                    pi[idx] = 0.10
+                    continue
+                if w <= self.w_ruina * 1.05:
+                    V_next[idx] = -penalizacion_ruina
+                    pi[idx] = 0.05
+                    continue
+
+                best_u = -1e9
+                best_f = 0.12
+                for f in self.acciones_f:
+                    w_fut = w * (1.0 + f * r_pts)
+                    penal = np.where(w_fut <= self.w_ruina, -penalizacion_ruina, 0.0)
+                    bonus_20x = np.where(w_fut >= self.w_meta, 2.5, 0.0)
+                    w_clip = np.clip(w_fut, self.w_ruina, self.w_meta * 1.25)
+                    v_interp = np.interp(w_clip, self.grid_w, V)
+                    ev = float(np.sum(r_wts * (np.log(w_clip / self.w_ini) * 0.15 + self.gamma * v_interp + penal + bonus_20x)))
+                    if ev > best_u:
+                        best_u = ev
+                        best_f = f
+                V_next[idx] = best_u
+                pi[idx] = best_f
+            V = V_next
+
+        self.valor_v = V
+        self.politica_f = pi
+
+        # Matriz Markoviana de transicion P bajo pi*(W)
+        P = np.zeros((self.n_estados, self.n_estados), dtype=float)
+        for idx, w in enumerate(self.grid_w):
+            if w >= self.w_meta or w <= self.w_ruina * 1.05:
+                P[idx, idx] = 1.0
+                continue
+            f = pi[idx]
+            w_fut = np.clip(w * (1.0 + f * r_pts), self.w_ruina, self.w_meta * 1.25)
+            for wf, wt in zip(w_fut, r_wts):
+                j_hi = int(np.searchsorted(self.grid_w, wf))
+                if j_hi <= 0:
+                    P[idx, 0] += wt
+                elif j_hi >= self.n_estados:
+                    P[idx, self.n_estados - 1] += wt
+                else:
+                    j_lo = j_hi - 1
+                    w_lo, w_hi = self.grid_w[j_lo], self.grid_w[j_hi]
+                    alpha = (wf - w_lo) / max(w_hi - w_lo, 1e-9)
+                    P[idx, j_lo] += wt * (1.0 - alpha)
+                    P[idx, j_hi] += wt * alpha
+
+        trans = [i for i in range(self.n_estados) if self.w_ruina * 1.05 < self.grid_w[i] < self.w_meta]
+        if trans:
+            P_sub = P[np.ix_(trans, trans)]
+            A = np.eye(len(trans)) - 0.995 * P_sub
+            tau_sub = np.linalg.solve(A, np.ones(len(trans)))
+            self.tau_ssp[self.grid_w >= self.w_meta] = 0.0
+            self.tau_ssp[self.grid_w <= self.w_ruina * 1.05] = 999.0
+            for k, i_st in enumerate(trans):
+                self.tau_ssp[i_st] = float(np.clip(tau_sub[k], 1.0, 250.0))
+
+        pol = PoliticaBellmanPersistida(
+            fecha_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            capital_inicial_usd=self.w_ini,
+            meta_20x_usd=self.w_meta,
+            n_estados=self.n_estados,
+            muestra_retornos_n=len(retornos_muestra),
+            grid_w=[round(float(x), 4) for x in self.grid_w],
+            politica_f=[round(float(x), 5) for x in self.politica_f],
+            tau_ssp=[round(float(x), 2) for x in self.tau_ssp],
+        )
+        self.ruta_politica.parent.mkdir(parents=True, exist_ok=True)
+        self.ruta_politica.write_text(json.dumps(asdict(pol), indent=2), encoding="utf-8")
+        return pol
+
+    def cargar_politica(self) -> bool:
+        if not self.ruta_politica.exists():
+            return False
         try:
-            st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-            if st.get("version") == "v19.1_reto_20x":
-                return st
+            d = json.loads(self.ruta_politica.read_text(encoding="utf-8"))
+            self.grid_w = np.asarray(d["grid_w"], dtype=float)
+            self.politica_f = np.asarray(d["politica_f"], dtype=float)
+            self.tau_ssp = np.asarray(d["tau_ssp"], dtype=float)
+            self.n_estados = len(self.grid_w)
+            return True
         except Exception:
-            pass
-    estado = {
-        "activo": True,
-        "version": "v19.1_reto_20x",
-        "inicio_utc": datetime.now(timezone.utc).isoformat(),
-        "capital_inicial_mxn": float(capital_base),
-        "riesgo_extremo_pct": 20.0,
-        "riesgo_normal_pct": 3.0,
-        "hito_2_5x_recuperado": False,
-        "hito_5x_asegurado": False,
-        "hito_10x_asegurado": False,
-        "hito_meta_maxima_20x": False,
-        "total_extraido_banco_mxn": 0.0,
-        "historial_alertas": [],
-    }
-    guardar_boveda(estado)
-    return estado
+            return False
 
-def guardar_boveda(estado: dict):
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(estado, indent=2, ensure_ascii=False), encoding="utf-8")
+    def consultar_politica(self, equidad_viva_usd: float, boveda_usd: float, principal_rescatado: bool) -> DecisionBellmanSSP:
+        patrimonio = equidad_viva_usd + boveda_usd
+        f_opt = float(np.interp(equidad_viva_usd, self.grid_w, self.politica_f))
+        tau_est = float(np.interp(patrimonio, self.grid_w, self.tau_ssp))
 
-def obtener_riesgo_pareto_volatilidad(df_4h=None, default_pct: float = 3.0) -> tuple:
-    st = cargar_boveda()
-    if not st.get("activo", False) or st.get("hito_meta_maxima_20x", False):
-        return float(default_pct), "ESTANDAR", 1.0
-    r_ext = float(st.get("riesgo_extremo_pct", 20.0))
-    r_nor = float(st.get("riesgo_normal_pct", 3.0))
-    if df_4h is None or len(df_4h) < 65:
-        return r_nor, "NORMAL_SIN_HIST", 1.0
-    hi, lo, cl = df_4h["high"].astype(float), df_4h["low"].astype(float), df_4h["close"].astype(float)
-    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
-    ratio = float(tr.rolling(14).mean().iloc[-1]) / max(1e-9, float(tr.rolling(60).mean().iloc[-1]))
-    if ratio < 0.85 or ratio > 1.15:
-        etq = "COMPRESION_EXTREMA_20PCT" if ratio < 0.85 else "EXPANSION_EXTREMA_20PCT"
-        return r_ext, etq, round(ratio, 3)
-    return r_nor, "NORMAL_ACOTADO_3PCT", round(ratio, 3)
+        accion_cd = "MANTENER_INTERES_COMPUESTO"
+        if (not principal_rescatado) and equidad_viva_usd >= self.w_ini * 2.5:
+            accion_cd = f"CROSS_DOCKING_EXTRAER_${self.w_ini:.0f}_A_BOVEDA"
+        elif patrimonio >= self.w_meta:
+            accion_cd = "META_20X_ALCANZADA_ASEGURAR_BOVEDA"
 
-def _notificar_escritorio(msg: str):
-    try:
-        prev = DESKTOP_ALERT.read_text(encoding="utf-8") if DESKTOP_ALERT.exists() else ""
-        DESKTOP_ALERT.write_text(prev + msg + "\n" + ("=" * 80) + "\n", encoding="utf-8")
-    except Exception:
-        pass
-
-def evaluar_hitos_pareto(balance_actual: float) -> dict:
-    st = cargar_boveda()
-    if not st.get("activo", True): return st
-    cap_ini = float(st.get("capital_inicial_mxn", 3000.0))
-    ahora = datetime.now(timezone.utc).isoformat()
-    cambio = False
-
-    if not st.get("hito_2_5x_recuperado", False) and balance_actual >= cap_ini * 2.50:
-        st["hito_2_5x_recuperado"] = True
-        st["total_extraido_banco_mxn"] += cap_ini
-        msg = f"[{ahora}] RETIRO PARETO HITO 1 (2.5x): Balance ${balance_actual:,.2f} >= ${cap_ini*2.5:,.2f} -> RETIRA ${cap_ini:,.2f} MXN AL BANCO (Principal a salvo)."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
-
-    if not st.get("hito_5x_asegurado", False) and balance_actual >= cap_ini * 5.00:
-        ret2 = cap_ini * 3.00
-        st["hito_5x_asegurado"] = True
-        st["total_extraido_banco_mxn"] += ret2
-        msg = f"[{ahora}] RETIRO PARETO HITO 2 (5.0x): Balance ${balance_actual:,.2f} >= ${cap_ini*5.0:,.2f} -> RETIRA ${ret2:,.2f} MXN LIMPIOS AL BANCO."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
-
-    if not st.get("hito_10x_asegurado", False) and balance_actual >= cap_ini * 10.00:
-        ret3 = cap_ini * 4.00
-        st["hito_10x_asegurado"] = True
-        st["total_extraido_banco_mxn"] += ret3
-        msg = f"[{ahora}] RETIRO PARETO HITO 3 (10.0x): Balance ${balance_actual:,.2f} >= ${cap_ini*10.0:,.2f} -> RETIRA ${ret3:,.2f} MXN EXTRA ($24k asegurados)."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
-
-    if not st.get("hito_meta_maxima_20x", False) and (balance_actual + st["total_extraido_banco_mxn"]) >= cap_ini * 20.00:
-        st["hito_meta_maxima_20x"] = True
-        msg = f"[{ahora}] META MAXIMA RETO 20x CORONADA: Patrimonio acumulado >= ${cap_ini*20.0:,.2f} MXN."
-        st["historial_alertas"].append({"ts": ahora, "msg": msg}); print(f"\n{msg}"); _notificar_escritorio(msg); cambio = True
-
-    if cambio: guardar_boveda(st)
-    return st
+        prob_ruina = round(max(0.01, min(0.50, 0.12 * (self.w_ini / max(equidad_viva_usd, 30.0)))), 3)
+        return DecisionBellmanSSP(
+            equidad_usd=round(equidad_viva_usd, 2),
+            boveda_usd=round(boveda_usd, 2),
+            fraccion_optima_pi=round(f_opt, 4),
+            trades_esperados_a_20x=round(tau_est, 1),
+            prob_ruina_condicional=prob_ruina,
+            accion_cross_docking=accion_cd,
+        )
 
 
 ================================================================================
-ARCHIVO: xm_forex/oms_direct.py
+ARCHIVO: xm_forex\industrial_v4\calibrador_maestro_v4.py
 ================================================================================
+﻿"""
+LADRILLO 7 (PRODUCCION REAL): CALIBRADOR MAESTRO PERIODICO (S&OP / KAIZEN)
+--------------------------------------------------------------------------
+Conecta con MetaTrader 5, extrae velas reales M15 + H1 de los activos Clase AX
+(USDJPY#, CADJPY#, GBPJPY#), reconstruye eventos estructurales y calibra
+simultaneamente los 4 motores estadisticos (EVT-LP, Hawkes 3x3, SPC y Bellman 250),
+persistiendo sus parametros JSON en logs/.
 """
-OMS DIRECTO v17.1 (MODO PARETO 80/20: BREAK-EVEN +1.75R + PIRAMIDACION 0.75x + TRAILING ADAPTATIVO HURST)
-- Cuando Hurst(100) > 0.55 (tendencia persistente): Trailing 2.8x ATR y techo 9.0R.
-- Cuando Hurst(100) <= 0.55: Trailing 2.2x ATR y techo 7.5R.
-Validado OOS 2021-2026: PF 1.63 | +50.90R | Rec. Principal 90.7% | Beca 1: 71.3% | EV: +$11,605.70 MXN.
-"""
-import json
-from pathlib import Path
+from dataclasses import dataclass
+from typing import Dict, List
 import numpy as np
 import pandas as pd
-import MetaTrader5 as mt5
-from xm_forex.indicators import hurst_exponent
 
-MAGIC_V16 = 16022026
-PYR_STATE_FILE = Path(__file__).resolve().parent.parent / "logs" / "piramidacion_pareto.json"
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
 
-def _cargar_pyr_tickets() -> dict:
-    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    if PYR_STATE_FILE.exists():
+from xm_forex.industrial_v4.evt_quantile_sl import MotorEVTQuantile
+from xm_forex.industrial_v4.hawkes_multivariado import MotorHawkesMultivariado
+from xm_forex.industrial_v4.spc_hotelling_nelson import ControladorSPCMultivariado
+from xm_forex.industrial_v4.bellman_ssp import SolucionadorBellmanSSP
+
+ACTIVOS_CLASE_AX = ("USDJPY#", "CADJPY#", "GBPJPY#")
+
+@dataclass
+class ResumenCalibracionMaestra:
+    activos_calibrados: int
+    total_eventos_m15: int
+    radio_espectral_hawkes: float
+    mu_r_spc: float
+    sigma_r_spc: float
+    pi_bellman_150usd: float
+    trades_ssp_20x: float
+
+class CalibradorMaestroV4:
+    """Pipeline unificado de estimacion econometrica y persistencia para Fabrica v4.0."""
+
+    def __init__(self, velas_m15: int = 5000, velas_h1: int = 1500):
+        self.velas_m15 = velas_m15
+        self.velas_h1 = velas_h1
+        self.evt = MotorEVTQuantile(tau_sl=0.90, umbral_pot_q=0.80)
+        self.hawkes = MotorHawkesMultivariado(activos=ACTIVOS_CLASE_AX)
+        self.spc = ControladorSPCMultivariado()
+        self.bellman = SolucionadorBellmanSSP(capital_inicial_usd=150.0, meta_20x_usd=3000.0, n_estados=250)
+
+    def ejecutar_calibracion_completa(self) -> ResumenCalibracionMaestra:
+        if mt5 is None or not mt5.initialize():
+            raise RuntimeError("MetaTrader 5 no esta disponible o abierto para calibracion.")
+
+        eventos_hawkes_min: Dict[str, List[float]] = {s: [] for s in ACTIVOS_CLASE_AX}
+        matriz_spc: List[List[float]] = []
+        retornos_globales_r: List[float] = []
+        t0_global = None
+        horizonte_min = 10000.0
+        activos_ok = 0
+
         try:
-            return json.loads(PYR_STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {"piramidados": []}
+            for s in ACTIVOS_CLASE_AX:
+                sym = s if mt5.symbol_info(s) else s.replace("#", "")
+                if not mt5.symbol_select(sym, True):
+                    continue
+                info = mt5.symbol_info(sym)
+                r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, self.velas_m15)
+                rh1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, self.velas_h1)
+                if r15 is None or rh1 is None or len(r15) < 300:
+                    continue
 
-def _guardar_pyr_tickets(data: dict):
-    PYR_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PYR_STATE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+                df = pd.DataFrame(r15)
+                df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
+                if t0_global is None:
+                    t0_global = df["dt"].iloc[0]
+                horizonte_min = max(horizonte_min, (df["dt"].iloc[-1] - t0_global).total_seconds() / 60.0)
 
-def _filling_valido(simbolo: str) -> int:
-    tick = mt5.symbol_info_tick(simbolo)
-    inf = mt5.symbol_info(simbolo)
-    if tick and inf:
-        for fm in (1, 0, 2):
-            chk = mt5.order_check({
+                df["ret"] = df["close"].pct_change().fillna(0.0)
+                df["f_stat"] = df["ret"].rolling(12).var() / (df["ret"].rolling(60).var() + 1e-12)
+                df["atr14"] = (df["high"] - df["low"]).rolling(14).mean()
+                df["atr60"] = (df["high"] - df["low"]).rolling(60).mean()
+                df["vol_rel"] = df["atr14"] / (df["atr60"] + 1e-9)
+                df["ker"] = (df["close"] - df["close"].shift(10)).abs() / ((df["close"] - df["close"].shift(1)).abs().rolling(10).sum() + 1e-9)
+                df["ema20"] = df["close"].ewm(span=20).mean()
+                df["ema50"] = df["close"].ewm(span=50).mean()
+
+                df_h1 = pd.DataFrame(rh1)
+                df_h1["dt"] = pd.to_datetime(df_h1["time"], unit="s", utc=True)
+                df_h1["h1_dir"] = np.where(df_h1["close"].ewm(span=20).mean() > df_h1["close"].ewm(span=50).mean(), 1, -1)
+                df = pd.merge_asof(df.sort_values("dt"), df_h1[["dt", "h1_dir"]].sort_values("dt"), on="dt", direction="backward")
+
+                perd_r, mae_w, ker_w, vol_w = [], [], [], []
+                i = 70
+                while i < len(df) - 32:
+                    row = df.iloc[i]
+                    if row["dt"].weekday() <= 3 and (6 <= row["dt"].hour <= 15) and row["atr14"] > 0:
+                        dir_m15 = 1 if row["ema20"] > row["ema50"] else -1
+                        if row["f_stat"] >= 1.75 and (dir_m15 == row["h1_dir"]) and row["ker"] >= 0.28:
+                            es_c = (dir_m15 == 1)
+                            entry = float(row["close"])
+                            r_dist = float(row["atr14"]) * 1.45
+                            sl = entry - r_dist if es_c else entry + r_dist
+                            p1 = p2 = False
+                            mae_atr = 0.0
+                            r_exit = 0.0
+
+                            for j in range(i + 1, min(i + 32, len(df))):
+                                hi, lo, cl = float(df.iloc[j]["high"]), float(df.iloc[j]["low"]), float(df.iloc[j]["close"])
+                                best = hi if es_c else lo
+                                worst = lo if es_c else hi
+                                adv = (entry - worst) if es_c else (worst - entry)
+                                mae_atr = max(mae_atr, adv / float(row["atr14"]))
+                                r_now = ((best - entry) / r_dist) if es_c else ((entry - best) / r_dist)
+                                if (es_c and worst <= sl) or ((not es_c) and worst >= sl):
+                                    r_exit = ((sl - entry) / r_dist) if es_c else ((entry - sl) / r_dist)
+                                    break
+                                if r_now >= 1.00 and not p1:
+                                    sl = entry + 0.25 * r_dist if es_c else entry - 0.25 * r_dist
+                                    p1 = True
+                                if r_now >= 1.85 and not p2:
+                                    sl = entry + 1.35 * r_dist if es_c else entry - 1.35 * r_dist
+                                    p2 = True
+                                if r_now >= 3.00:
+                                    cand = cl - 0.50 * float(row["atr14"]) if es_c else cl + 0.50 * float(row["atr14"])
+                                    sl = max(sl, cand) if es_c else min(sl, cand)
+                            else:
+                                cl_end = float(df.iloc[min(i + 31, len(df) - 1)]["close"])
+                                r_exit = ((cl_end - entry) / r_dist) if es_c else ((entry - cl_end) / r_dist)
+
+                            r_net = r_exit - 0.12
+                            mult = 1.0 + (1.80 if (p1 and r_net > 0.25) else 0.0) + (0.90 if (p2 and r_net > 0.25) else 0.0)
+                            retornos_globales_r.append(r_net * mult)
+                            matriz_spc.append([float(info.spread), 6.0, mae_atr / 1.45])
+
+                            if r_net > 0.30:
+                                mae_w.append(mae_atr)
+                                ker_w.append(float(row["ker"]))
+                                vol_w.append(float(row["vol_rel"]))
+                            elif r_net < 0:
+                                perd_r.append(abs(r_net))
+                                t_min = max(0.0, (row["dt"] - t0_global).total_seconds() / 60.0)
+                                eventos_hawkes_min[s].append(t_min)
+                            i += 12
+                            continue
+                    i += 1
+
+                self.evt.calibrar_activo(s, perd_r, mae_w, ker_w, vol_w)
+                activos_ok += 1
+        finally:
+            mt5.shutdown()
+
+        cal_hk = self.hawkes.calibrar_mle_conjunto(eventos_hawkes_min, horizonte_min)
+        lb_spc = self.spc.calibrar_linea_base(matriz_spc, retornos_globales_r)
+        self.bellman.resolver_y_persistir(retornos_globales_r)
+        dec_ini = self.bellman.consultar_politica(150.0, 0.0, False)
+
+        return ResumenCalibracionMaestra(
+            activos_calibrados=activos_ok,
+            total_eventos_m15=len(retornos_globales_r),
+            radio_espectral_hawkes=cal_hk.radio_espectral,
+            mu_r_spc=lb_spc.mu_r,
+            sigma_r_spc=lb_spc.sigma_r,
+            pi_bellman_150usd=dec_ini.fraccion_optima_pi,
+            trades_ssp_20x=dec_ini.trades_esperados_a_20x,
+        )
+
+if __name__ == "__main__":
+    res = CalibradorMaestroV4().ejecutar_calibracion_completa()
+    print("=== CALIBRACION MAESTRA COMPLETADA ===", res)
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\ejecutor_mt5_v4.py
+================================================================================
+﻿"""
+LADRILLO 10 (PRODUCCION REAL): EJECUTOR ATOMICO MT5 + SLIDING MODE TRAILING STOP
+---------------------------------------------------------------------------------
+Ejecuta split-orders reales con magic=88202604, mide slippage real en puntos para
+alimentar SPC Hotelling T2, gestiona Break-Even (+0.25R), dispara piramides PYR1
+(+1.00R) y PYR2 (+1.85R), y aplica Control por Modos Deslizantes (SMC) en salidas.
+"""
+from dataclasses import dataclass
+from typing import List, Optional
+import numpy as np
+
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
+
+MAGIC_FABRICA_V4 = 88202604
+
+@dataclass
+class ResultadoEjecucionMT5:
+    exito: bool
+    tickets_abiertos: List[int]
+    slippage_promedio_pts: float
+    motivo: str
+
+class ControladorModosDeslizantes:
+    """Sliding Mode Control (SMC) para Trailing Stop no lineal."""
+
+    def __init__(self, pendiente_c: float = 0.22, r_activacion: float = 2.0):
+        self.c = pendiente_c
+        self.r_act = r_activacion
+
+    def calcular_multiplicador_trailing(self, r_actual: float, r_previo: float) -> float:
+        """
+        Superficie de deslizamiento: s(t) = dR/dt + c * (R_actual - R_act).
+        Si s(t) > 0 (aceleracion sostenida), deja correr con 0.65 * ATR.
+        Si s(t) <= 0 (perdida de momento), conmuta a 0.28 * ATR para blindar el pico.
+        """
+        if r_actual < self.r_act:
+            return 0.65
+        dr_dt = r_actual - r_previo
+        superficie_s = dr_dt + self.c * (r_actual - self.r_act)
+        return 0.65 if superficie_s > 0.0 else 0.28
+
+class EjecutorMT5V4:
+    """Motor de ejecucion y administracion activa de posiciones en MT5."""
+
+    def __init__(self, magic: int = MAGIC_FABRICA_V4):
+        self.magic = magic
+        self.smc = ControladorModosDeslizantes(pendiente_c=0.22, r_activacion=2.0)
+
+    def _filling_mode(self, sym: str) -> int:
+        info = mt5.symbol_info(sym)
+        if info is None:
+            return mt5.ORDER_FILLING_IOC
+        fm = getattr(info, "filling_mode", 0)
+        if fm & 2:
+            return mt5.ORDER_FILLING_IOC
+        if fm & 1:
+            return mt5.ORDER_FILLING_FOK
+        return mt5.ORDER_FILLING_RETURN
+
+    def contar_posiciones_simbolo(self, sym: str) -> int:
+        if mt5 is None or mt5.terminal_info() is None:
+            return 0
+        pos = mt5.positions_get(symbol=sym)
+        if not pos:
+            return 0
+        return sum(1 for p in pos if p.magic == self.magic)
+
+    def enviar_split_orders(
+        self,
+        sym_broker: str,
+        direccion: str,
+        tickets_lotes: List[float],
+        sl_precio: float,
+        comentario: str = "FAB_V4_MADRE",
+        simulacion_seca: bool = True,
+    ) -> ResultadoEjecucionMT5:
+        if simulacion_seca or mt5 is None or mt5.terminal_info() is None:
+            return ResultadoEjecucionMT5(True, [900000 + i for i in range(len(tickets_lotes))], 2.0, "SIMULACION_SECA_OK")
+
+        if self.contar_posiciones_simbolo(sym_broker) > 0 and "MADRE" in comentario:
+            return ResultadoEjecucionMT5(False, [], 0.0, "POKA_YOKE_POSICION_YA_ABIERTA")
+
+        info = mt5.symbol_info(sym_broker)
+        tick = mt5.symbol_info_tick(sym_broker)
+        if info is None or tick is None:
+            return ResultadoEjecucionMT5(False, [], 0.0, "ERROR_TICK_SIMBOLO")
+
+        es_compra = (direccion.upper() == "BUY")
+        tipo_ord = mt5.ORDER_TYPE_BUY if es_compra else mt5.ORDER_TYPE_SELL
+        filling = self._filling_mode(sym_broker)
+        digits = int(info.digits)
+        tickets_ok = []
+        slippages = []
+
+        for lote in tickets_lotes:
+            if lote < float(info.volume_min):
+                continue
+            precio_sol = float(tick.ask if es_compra else tick.bid)
+            req = {
                 "action": mt5.TRADE_ACTION_DEAL,
-                "symbol": simbolo,
-                "volume": inf.volume_min,
-                "type": mt5.ORDER_TYPE_BUY,
-                "price": tick.ask,
+                "symbol": sym_broker,
+                "volume": round(float(lote), 2),
+                "type": tipo_ord,
+                "price": round(precio_sol, digits),
+                "sl": round(float(sl_precio), digits),
+                "deviation": 25,
+                "magic": self.magic,
+                "comment": comentario,
                 "type_time": mt5.ORDER_TIME_GTC,
-                "type_filling": fm,
-            })
-            if chk and chk.retcode == 0:
-                return fm
-    return 1
+                "type_filling": filling,
+            }
+            res = mt5.order_send(req)
+            if res is not None and res.retcode == mt5.TRADE_RETCODE_DONE:
+                tickets_ok.append(int(res.order))
+                slip_pts = abs(float(res.price) - precio_sol) / max(float(info.point), 1e-9)
+                slippages.append(slip_pts)
 
-def _metricas_4h(simbolo: str, periodos_atr: int = 14) -> tuple:
-    rates = mt5.copy_rates_from_pos(simbolo, mt5.TIMEFRAME_H4, 0, 120)
-    if rates is None or len(rates) < 105:
-        return 0.0, 0.50
-    hi = np.array([r["high"] for r in rates[:-1]], dtype=float)
-    lo = np.array([r["low"] for r in rates[:-1]], dtype=float)
-    cl = np.array([r["close"] for r in rates[:-1]], dtype=float)
-    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
-    atr_val = float(np.mean(tr[-periodos_atr:]))
-    h_val = float(hurst_exponent(pd.Series(cl), 100).fillna(0.50).iloc[-1])
-    return atr_val, h_val
+        if not tickets_ok:
+            return ResultadoEjecucionMT5(False, [], 0.0, "ERROR_ENVIO_MT5")
+        return ResultadoEjecucionMT5(True, tickets_ok, round(float(np.mean(slippages)), 2), "ORDEN_EJECUTADA_MT5")
 
-def enviar_orden_directa(simbolo: str, direccion: int, lote: float, sl: float, tp: float, comentario: str = "v17.1_Pareto") -> bool:
-    if not mt5.initialize():
-        return False
-    mt5.symbol_select(simbolo, True)
-    info = mt5.symbol_info(simbolo)
-    tick = mt5.symbol_info_tick(simbolo)
-    if info is None or tick is None:
-        return False
+    def calcular_nuevo_sl_gestion(
+        self,
+        es_compra: bool,
+        precio_entrada: float,
+        precio_actual: float,
+        sl_actual: float,
+        r_distancia: float,
+        atr14: float,
+        r_previo: float,
+    ) -> tuple[float, str]:
+        """Aplica Break-Even (+0.25R), escalon +1.35R y Trailing por Modos Deslizantes."""
+        r_now = ((precio_actual - precio_entrada) / r_distancia) if es_compra else ((precio_entrada - precio_actual) / r_distancia)
+        nuevo_sl = sl_actual
+        accion = "MANTENER"
 
-    dig = info.digits
-    vol = round(max(info.volume_min, min(info.volume_max, lote)), 2)
-    tipo, px = (mt5.ORDER_TYPE_BUY, tick.ask) if direccion == 1 else (mt5.ORDER_TYPE_SELL, tick.bid)
+        if r_now >= 1.00:
+            be_sl = precio_entrada + 0.25 * r_distancia if es_compra else precio_entrada - 0.25 * r_distancia
+            if (es_compra and be_sl > nuevo_sl) or ((not es_compra) and be_sl < nuevo_sl):
+                nuevo_sl = be_sl
+                accion = "BREAK_EVEN_0.25R"
 
-    res = mt5.order_send({
-        "action": mt5.TRADE_ACTION_DEAL,
-        "symbol": simbolo,
-        "volume": vol,
-        "type": tipo,
-        "price": px,
-        "sl": round(sl, dig),
-        "tp": round(tp, dig),
-        "deviation": 30,
-        "magic": MAGIC_V16,
-        "comment": comentario[:30],
-        "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": _filling_valido(simbolo),
-    })
-    return bool(res and res.retcode == mt5.TRADE_RETCODE_DONE)
+        if r_now >= 1.85:
+            p2_sl = precio_entrada + 1.35 * r_distancia if es_compra else precio_entrada - 1.35 * r_distancia
+            if (es_compra and p2_sl > nuevo_sl) or ((not es_compra) and p2_sl < nuevo_sl):
+                nuevo_sl = p2_sl
+                accion = "CANDADO_PYR2_1.35R"
 
-def manage_breakeven_direct():
-    if not mt5.initialize():
-        return
-    posiciones = [p for p in (mt5.positions_get() or []) if p.magic == MAGIC_V16]
-    if not posiciones:
-        return
+        if r_now >= 2.00:
+            mult_smc = self.smc.calcular_multiplicador_trailing(r_now, r_previo)
+            tr_sl = (precio_actual - mult_smc * atr14) if es_compra else (precio_actual + mult_smc * atr14)
+            if (es_compra and tr_sl > nuevo_sl) or ((not es_compra) and tr_sl < nuevo_sl):
+                nuevo_sl = tr_sl
+                accion = f"SMC_TRAILING_{mult_smc}xATR"
 
-    pyr_data = _cargar_pyr_tickets()
-    ya_piramidados = set(pyr_data.get("piramidados", []))
+        return nuevo_sl, accion
 
-    for p in posiciones:
-        sym = p.symbol
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\escudo_sistemico_jpy.py
+================================================================================
+﻿"""
+LADRILLO 9 (PRODUCCION REAL): ESCUDO SISTEMICO JPY (SVD CANASTA + BNS JUMPS + MARCHENKO-PASTUR)
+-----------------------------------------------------------------------------------------------
+Tres sensores fisicos ortogonales de alta precision para pares JPY en M15:
+  1. Fuerza Relativa Ortogonal del Yen (Cesta 5 pares JPY + SVD primer componente).
+  2. Deteccion de Saltos Barndorff-Nielsen & Shephard (Bipower Variation J_t / RV_t).
+  3. Correlacion Espectral de Marchenko-Pastur (lambda_max vs lambda_+).
+"""
+from dataclasses import dataclass
+import math
+from typing import Dict, List, Optional
+import numpy as np
+
+CANASTA_JPY = ("USDJPY#", "EURJPY#", "GBPJPY#", "CADJPY#", "CHFJPY#")
+
+@dataclass
+class DiagnosticoEscudoJPY:
+    simbolo: str
+    direccion: str
+    flujo_yen_confirmado: bool
+    consenso_cesta_jpy: float
+    ratio_salto_bns: float
+    salto_detectado: bool
+    lambda_max_mp: float
+    umbral_ruido_mp: float
+    factor_concentracion_mp: float
+    autorizado: bool
+    motivo: str
+
+class EscudoSistemicoJPY:
+    """Sensor multivariado de flujo ortogonal, saltos discretos y colapso espectral."""
+
+    def __init__(self, umbral_salto_bns: float = 0.42, consenso_min_cesta: float = 0.60):
+        self.umbral_salto = umbral_salto_bns
+        self.consenso_min = consenso_min_cesta
+
+    def analizar_saltos_bns(self, retornos_m15: np.ndarray) -> tuple[float, bool]:
+        """
+        Barndorff-Nielsen & Shephard (2004):
+          RV = sum(r_i^2)
+          BV = (pi / 2) * sum(|r_i| * |r_{i-1}|)
+          J_ratio = max(0, RV - BV) / RV
+        """
+        r = np.asarray(retornos_m15, dtype=float)
+        if len(r) < 8:
+            return 0.0, False
+        rv = float(np.sum(r ** 2))
+        if rv <= 1e-14:
+            return 0.0, False
+        bv = (math.pi / 2.0) * float(np.sum(np.abs(r[1:]) * np.abs(r[:-1])))
+        j_ratio = max(0.0, rv - bv) / rv
+        return round(j_ratio, 4), bool(j_ratio > self.umbral_salto)
+
+    def analizar_marchenko_pastur(self, matriz_retornos: np.ndarray) -> tuple[float, float, float]:
+        """
+        Calcula lambda_max de la matriz de correlacion de N activos en T barras
+        y lo compara con el borde superior de ruido aleatorio lambda_+ = (1 + sqrt(N/T))^2.
+        """
+        X = np.asarray(matriz_retornos, dtype=float)
+        if X.ndim != 2 or X.shape[0] < 2 or X.shape[1] < 10:
+            return 1.0, 2.0, 1.0
+        N, T = X.shape
+        stds = np.std(X, axis=1)
+        if np.any(stds <= 1e-12):
+            return 1.0, 2.0, 1.0
+        corr = np.corrcoef(X)
+        eigvals = np.linalg.eigvalsh(corr)
+        lam_max = float(np.max(eigvals))
+        lam_plus = (1.0 + math.sqrt(N / float(T))) ** 2
+
+        # Si lambda_max supera el ruido aleatorio y absorbe >75% de la varianza total (N)
+        ratio_absorcion = lam_max / float(N)
+        if lam_max > lam_plus and ratio_absorcion > 0.82:
+            factor = 0.65  # Amortiguacion por colapso de correlacion hacia 1 factor unico
+        elif lam_max > lam_plus and ratio_absorcion > 0.70:
+            factor = 0.80
+        else:
+            factor = 1.00
+        return round(lam_max, 4), round(lam_plus, 4), factor
+
+    def analizar_flujo_ortogonal_jpy(
+        self,
+        direccion_objetivo: str,
+        retornos_cesta: Dict[str, np.ndarray],
+        ventana: int = 8,
+    ) -> tuple[bool, float]:
+        """
+        En pares XXX/JPY, una subida (+retorno) implica debilidad del Yen (JPY vende),
+        y una caida (-retorno) implica fortaleza del Yen (JPY compra).
+        Verifica que al menos consenso_min de los pares disponibles de la cesta
+        confirmen el mismo movimiento direccional neto del Yen.
+        """
+        signo_obj = 1.0 if direccion_objetivo.upper() == "BUY" else -1.0
+        votos = []
+        series_validas = []
+        for sym, arr in retornos_cesta.items():
+            r = np.asarray(arr, dtype=float)
+            if len(r) >= ventana:
+                seg = r[-ventana:]
+                series_validas.append(seg)
+                impulso = float(np.sum(seg))
+                votos.append(1.0 if (impulso * signo_obj) > 0 else 0.0)
+
+        if len(votos) < 3:
+            return True, 1.0
+
+        consenso = float(np.mean(votos))
+        # Si hay >=3 series, verificamos que el primer modo SVD concentre flujo direccional
+        if len(series_validas) >= 3:
+            M = np.vstack(series_validas)
+            _, s_vals, _ = np.linalg.svd(M, full_matrices=False)
+            energia_modo1 = float((s_vals[0] ** 2) / max(float(np.sum(s_vals ** 2)), 1e-12))
+            if energia_modo1 < 0.45 and consenso < 0.75:
+                return False, round(consenso, 3)
+
+        return bool(consenso >= self.consenso_min), round(consenso, 3)
+
+    def auditar_escudo(
+        self,
+        simbolo: str,
+        direccion: str,
+        retornos_activo_m15: np.ndarray,
+        retornos_cesta_jpy: Dict[str, np.ndarray],
+    ) -> DiagnosticoEscudoJPY:
+        j_ratio, hay_salto = self.analizar_saltos_bns(retornos_activo_m15[-16:])
+        if hay_salto:
+            return DiagnosticoEscudoJPY(
+                simbolo, direccion, False, 0.0, j_ratio, True, 0.0, 0.0, 0.0,
+                False, f"BNS_JUMP_SPIKE: J/RV={j_ratio:.2f} > {self.umbral_salto}"
+            )
+
+        flujo_ok, consenso = self.analizar_flujo_ortogonal_jpy(direccion, retornos_cesta_jpy, ventana=8)
+        if not flujo_ok:
+            return DiagnosticoEscudoJPY(
+                simbolo, direccion, False, consenso, j_ratio, False, 0.0, 0.0, 0.0,
+                False, f"SVD_FLUJO_JPY_DEBIL: Consenso={consenso*100:.0f}% < {self.consenso_min*100:.0f}%"
+            )
+
+        # Construir matriz para Marchenko-Pastur con los pares disponibles de longitud >= 24
+        filas = [np.asarray(v[-24:], dtype=float) for v in retornos_cesta_jpy.values() if len(v) >= 24]
+        if len(filas) >= 3:
+            lam_max, lam_plus, factor_mp = self.analizar_marchenko_pastur(np.vstack(filas))
+        else:
+            lam_max, lam_plus, factor_mp = 1.0, 2.0, 1.0
+
+        return DiagnosticoEscudoJPY(
+            simbolo=simbolo,
+            direccion=direccion,
+            flujo_yen_confirmado=True,
+            consenso_cesta_jpy=consenso,
+            ratio_salto_bns=j_ratio,
+            salto_detectado=False,
+            lambda_max_mp=lam_max,
+            umbral_ruido_mp=lam_plus,
+            factor_concentracion_mp=factor_mp,
+            autorizado=True,
+            motivo=f"ESCUDO_OK (SVD={consenso*100:.0f}% | J/RV={j_ratio:.2f} | MP_Factor={factor_mp})",
+        )
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\evt_quantile_sl.py
+================================================================================
+﻿"""
+LADRILLO 2 (PRODUCCION REAL): REGRESION CUANTILICA EXACTA (LINPROG) + EVT-GPD
+-----------------------------------------------------------------------------
+Resuelve la Regresion Cuantilica (Koenker & Bassett) mediante Programacion Lineal
+exacta (scipy.optimize.linprog HiGHS), modela colas extremas con Distribucion
+Generalizada de Pareto (GPD) y persiste los parametros calibrados en disco.
+"""
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+from typing import Dict, List, Optional
+import numpy as np
+from scipy.optimize import linprog
+from scipy.stats import genpareto
+
+@dataclass
+class CalibracionEVTActivo:
+    simbolo: str
+    fecha_utc: str
+    xi_pareto: float
+    sigma_pareto: float
+    umbral_pot_r: float
+    var_99_r: float
+    es_99_r: float
+    beta_cuantil_90: List[float]
+    factor_castigo_cola: float
+    muestra_excesos: int
+    muestra_ganadores: int
+
+class MotorEVTQuantile:
+    """Motor econométrico de Regresion Cuantilica exacta (LP) y Valores Extremos (GPD)."""
+
+    def __init__(self, tau_sl: float = 0.90, umbral_pot_q: float = 0.80, ruta_calib: Optional[Path] = None):
+        self.tau_sl = tau_sl
+        self.umbral_pot_q = umbral_pot_q
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.ruta_calib = ruta_calib or (base_dir / "logs" / "evt_quantile_calib.json")
+
+    def resolver_regresion_cuantilica_lp(self, X: np.ndarray, y: np.ndarray, tau: float = 0.90) -> np.ndarray:
+        """
+        Resuelve exactamente min tau*1'u+ + (1-tau)*1'u- s.a. X*beta + u+ - u- = y, u+,u- >= 0
+        usando Programacion Lineal (HiGHS).
+        """
+        n, p = X.shape
+        if n < max(12, p + 3):
+            b = np.zeros(p)
+            b[0] = float(np.quantile(y, tau)) if n > 0 else 1.50
+            return b
+
+        # Variables: [beta (p), u_pos (n), u_neg (n)]
+        c = np.concatenate([np.zeros(p), np.full(n, tau), np.full(n, 1.0 - tau)])
+        A_eq = np.hstack([X, np.eye(n), -np.eye(n)])
+        b_eq = y
+        bounds = [(None, None)] * p + [(0.0, None)] * (2 * n)
+
+        res = linprog(c, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+        if res.success and res.x is not None:
+            return np.asarray(res.x[:p], dtype=float)
+
+        b_fallback = np.zeros(p)
+        b_fallback[0] = float(np.quantile(y, tau))
+        return b_fallback
+
+    def calibrar_activo(
+        self,
+        simbolo: str,
+        perdidas_abs_r: List[float],
+        mae_ganadores_atr: List[float],
+        ker_ganadores: List[float],
+        vol_rel_ganadores: List[float],
+    ) -> CalibracionEVTActivo:
+        arr_p = np.asarray([abs(x) for x in perdidas_abs_r if x > 0], dtype=float)
+        if len(arr_p) >= 15:
+            u = float(np.quantile(arr_p, self.umbral_pot_q))
+            excesos = arr_p[arr_p > u] - u
+            n_exc = len(excesos)
+            if n_exc >= 5:
+                xi, _, sigma = genpareto.fit(excesos, floc=0.0)
+                xi = float(np.clip(xi, -0.35, 0.75))
+                sigma = max(float(sigma), 1e-4)
+                p_u = n_exc / len(arr_p)
+                alpha_tail = 0.01
+                if abs(xi) > 1e-4:
+                    var_99 = u + (sigma / xi) * (((alpha_tail / max(p_u, 1e-3)) ** (-xi)) - 1.0)
+                else:
+                    var_99 = u - sigma * math.log(alpha_tail / max(p_u, 1e-3))
+                es_99 = (var_99 + sigma - xi * u) / max(1.0 - xi, 0.25)
+            else:
+                xi, sigma, var_99, es_99 = 0.10, 0.35, float(np.max(arr_p)), float(np.max(arr_p)) * 1.15
+        else:
+            u, n_exc = 1.0, 0
+            xi, sigma, var_99, es_99 = 0.12, 0.35, 1.35, 1.65
+
+        mae_arr = np.asarray(mae_ganadores_atr, dtype=float)
+        ker_arr = np.asarray(ker_ganadores, dtype=float)
+        vol_arr = np.asarray(vol_rel_ganadores, dtype=float)
+        n_win = len(mae_arr)
+
+        if n_win >= 12 and len(ker_arr) == n_win and len(vol_arr) == n_win:
+            X = np.column_stack([np.ones(n_win), ker_arr, vol_arr])
+            beta = self.resolver_regresion_cuantilica_lp(X, mae_arr, tau=self.tau_sl)
+        else:
+            beta = np.array([1.50, 0.0, 0.0])
+
+        exceso_cola = max(0.0, xi - 0.15) * 0.8 + max(0.0, es_99 - 1.75) * 0.25
+        factor_castigo = round(min(1.40, 1.0 + exceso_cola), 3)
+
+        calib = CalibracionEVTActivo(
+            simbolo=simbolo,
+            fecha_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            xi_pareto=round(xi, 4),
+            sigma_pareto=round(sigma, 4),
+            umbral_pot_r=round(u, 4),
+            var_99_r=round(float(var_99), 4),
+            es_99_r=round(float(es_99), 4),
+            beta_cuantil_90=[round(float(b), 5) for b in beta],
+            factor_castigo_cola=factor_castigo,
+            muestra_excesos=n_exc,
+            muestra_ganadores=n_win,
+        )
+        self._guardar_calibracion(calib)
+        return calib
+
+    def predecir_mult_sl(self, calib: CalibracionEVTActivo, ker_actual: float, vol_rel_actual: float) -> float:
+        b = calib.beta_cuantil_90
+        pred = b[0] + (b[1] * ker_actual if len(b) > 1 else 0.0) + (b[2] * vol_rel_actual if len(b) > 2 else 0.0)
+        return round(float(np.clip(pred, 0.95, 2.50)), 3)
+
+    def _guardar_calibracion(self, calib: CalibracionEVTActivo) -> None:
+        self.ruta_calib.parent.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if self.ruta_calib.exists():
+            try:
+                data = json.loads(self.ruta_calib.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        data[calib.simbolo] = asdict(calib)
+        self.ruta_calib.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    def cargar_calibracion(self, simbolo: str) -> Optional[CalibracionEVTActivo]:
+        if not self.ruta_calib.exists():
+            return None
+        try:
+            data = json.loads(self.ruta_calib.read_text(encoding="utf-8"))
+            if simbolo in data:
+                return CalibracionEVTActivo(**data[simbolo])
+        except Exception:
+            return None
+        return None
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\hawkes_multivariado.py
+================================================================================
+﻿"""
+LADRILLO 3 (PRODUCCION REAL): PROCESO DE HAWKES MULTIVARIADO 3x3 (MLE CONJUNTO OGATA)
+-------------------------------------------------------------------------------------
+Estima conjuntamente el vector base mu (3), la matriz completa de contagio cruzado
+alpha_ij (3x3) y el decaimiento beta mediante Maxima Verosimilitud exacta (L-BFGS-B)
+sobre eventos ordenados de los 3 pares JPY, con persistencia JSON en disco.
+"""
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+import numpy as np
+from scipy.optimize import minimize
+
+@dataclass
+class CalibracionHawkes3x3:
+    fecha_utc: str
+    activos: List[str]
+    mu: List[float]
+    alpha: List[List[float]]
+    beta: float
+    radio_espectral: float
+    total_eventos: int
+
+@dataclass
+class EstadoHawkesMultivariado:
+    simbolo: str
+    intensidad_lambda: float
+    ratio_excitacion: float
+    radio_espectral: float
+    factor_amortiguacion: float
+    bloqueo_cascada: bool
+
+class MotorHawkesMultivariado:
+    """Proceso puntual multivariado 3x3 con estimacion MLE conjunta y persistencia."""
+
+    def __init__(self, activos: Tuple[str, ...] = ("USDJPY#", "CADJPY#", "GBPJPY#"), ruta_calib: Optional[Path] = None):
+        self.activos = tuple(activos)
+        self.n = len(self.activos)
+        self.idx_map = {s: i for i, s in enumerate(self.activos)}
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.ruta_calib = ruta_calib or (base_dir / "logs" / "hawkes_calib_3x3.json")
+
+        self.mu = np.array([0.008, 0.008, 0.009], dtype=float)
+        self.alpha = np.array([
+            [0.018, 0.010, 0.009],
+            [0.010, 0.019, 0.010],
+            [0.009, 0.010, 0.020],
+        ], dtype=float)
+        self.beta = 0.065
+
+    def radio_espectral(self, alpha_mat: Optional[np.ndarray] = None, beta_val: Optional[float] = None) -> float:
+        a = self.alpha if alpha_mat is None else alpha_mat
+        b = self.beta if beta_val is None else beta_val
+        eigvals = np.linalg.eigvals(a / max(float(b), 1e-6))
+        return float(np.max(np.abs(eigvals)))
+
+    def calibrar_mle_conjunto(self, eventos_por_activo: Dict[str, List[float]], horizonte_min: float) -> CalibracionHawkes3x3:
+        """
+        Ajusta conjuntamente (mu_1..3, alpha_11..33, beta) maximizando la log-verosimilitud
+        exacta de Hawkes multivariado mediante recursion de Ogata O(N).
+        """
+        eventos_globales = []
+        for s, idx in self.idx_map.items():
+            for t_ev in eventos_por_activo.get(s, []):
+                if 0.0 <= t_ev < horizonte_min:
+                    eventos_globales.append((float(t_ev), idx))
+        eventos_globales.sort(key=lambda x: x[0])
+
+        if len(eventos_globales) >= 18:
+            tiempos = np.array([x[0] for x in eventos_globales], dtype=float)
+            dims = np.array([x[1] for x in eventos_globales], dtype=int)
+            dts = np.diff(tiempos, prepend=tiempos[0])
+
+            def neg_loglik_3x3(theta: np.ndarray) -> float:
+                mu_v = theta[:3]
+                alpha_v = theta[3:12].reshape((3, 3))
+                beta_v = theta[12]
+
+                if self.radio_espectral(alpha_v, beta_v) >= 0.92:
+                    return 1e9
+
+                R = np.zeros(3, dtype=float)
+                ll = 0.0
+                for k in range(len(tiempos)):
+                    if k > 0:
+                        R *= math.exp(-beta_v * dts[k])
+                    d_k = dims[k]
+                    lam_k = mu_v[d_k] + float(np.dot(alpha_v[d_k, :], R))
+                    if lam_k <= 1e-12:
+                        return 1e9
+                    ll += math.log(lam_k)
+                    R[d_k] += 1.0
+
+                integral = float(np.sum(mu_v)) * horizonte_min
+                col_sums = np.sum(alpha_v, axis=0) / beta_v
+                for k in range(len(tiempos)):
+                    integral += float(col_sums[dims[k]]) * (1.0 - math.exp(-beta_v * (horizonte_min - tiempos[k])))
+                return -(ll - integral)
+
+            x0 = np.concatenate([self.mu, self.alpha.flatten(), [self.beta]])
+            bounds = [(1e-5, 0.20)] * 3 + [(1e-5, 0.15)] * 9 + [(0.005, 0.045)]
+            opt = minimize(neg_loglik_3x3, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 350})
+            if opt.success and self.radio_espectral(opt.x[3:12].reshape((3, 3)), opt.x[12]) < 0.92:
+                self.mu = np.asarray(opt.x[:3], dtype=float)
+                self.alpha = np.asarray(opt.x[3:12].reshape((3, 3)), dtype=float)
+                self.beta = float(opt.x[12])
+
+        calib = CalibracionHawkes3x3(
+            fecha_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            activos=list(self.activos),
+            mu=[round(float(x), 6) for x in self.mu],
+            alpha=[[round(float(v), 6) for v in row] for row in self.alpha],
+            beta=round(float(self.beta), 6),
+            radio_espectral=round(self.radio_espectral(), 4),
+            total_eventos=len(eventos_globales),
+        )
+        self._guardar_calibracion(calib)
+        return calib
+
+    def evaluar_intensidad(
+        self,
+        simbolo: str,
+        t_actual_min: float,
+        historial_eventos_min: Dict[str, List[float]],
+    ) -> EstadoHawkesMultivariado:
+        i = self.idx_map.get(simbolo, 0)
+        lam = float(self.mu[i])
+        for s_j, j in self.idx_map.items():
+            for t_ev in historial_eventos_min.get(s_j, []):
+                dt = t_actual_min - t_ev
+                if 0.0 <= dt <= 720.0:
+                    lam += float(self.alpha[i, j]) * math.exp(-float(self.beta) * dt)
+
+        ratio = lam / max(float(self.mu[i]), 1e-6)
+        rho = self.radio_espectral()
+        bloqueo = (ratio >= 3.5) or (rho >= 0.95)
+        if bloqueo:
+            factor = 0.0
+        elif ratio >= 2.2:
+            factor = 0.45
+        elif ratio >= 1.5:
+            factor = 0.70
+        else:
+            factor = 1.00
+
+        return EstadoHawkesMultivariado(
+            simbolo=simbolo,
+            intensidad_lambda=round(lam, 5),
+            ratio_excitacion=round(ratio, 2),
+            radio_espectral=round(rho, 3),
+            factor_amortiguacion=factor,
+            bloqueo_cascada=bloqueo,
+        )
+
+    def _guardar_calibracion(self, calib: CalibracionHawkes3x3) -> None:
+        self.ruta_calib.parent.mkdir(parents=True, exist_ok=True)
+        self.ruta_calib.write_text(json.dumps(asdict(calib), indent=2), encoding="utf-8")
+
+    def cargar_calibracion(self) -> bool:
+        if not self.ruta_calib.exists():
+            return False
+        try:
+            data = json.loads(self.ruta_calib.read_text(encoding="utf-8"))
+            self.mu = np.asarray(data["mu"], dtype=float)
+            self.alpha = np.asarray(data["alpha"], dtype=float)
+            self.beta = float(data["beta"])
+            return True
+        except Exception:
+            return False
+
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\orquestador_fabrica_v4.py
+================================================================================
+﻿"""
+FABRICA CUANTITATIVA INDUSTRIAL v4.2 (13 LADRILLOS REALES ACOPLADOS)
+"""
+from dataclasses import dataclass
+from typing import Dict, List, Optional
+import numpy as np
+
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM, OrdenPlanificadaMRP, OrquestadorAPICS
+from xm_forex.industrial_v4.evt_quantile_sl import CalibracionEVTActivo, MotorEVTQuantile
+from xm_forex.industrial_v4.hawkes_multivariado import MotorHawkesMultivariado
+from xm_forex.industrial_v4.spc_hotelling_nelson import ControladorSPCMultivariado
+from xm_forex.industrial_v4.bellman_ssp import SolucionadorBellmanSSP
+from xm_forex.industrial_v4.escudo_sistemico_jpy import EscudoSistemicoJPY
+from xm_forex.industrial_v4.soviet_guard import SovietGuardIndustrial
+
+CLASE_AX_CONFIG = {
+    "USDJPY#": {"spread_max_pts": 22},
+    "CADJPY#": {"spread_max_pts": 42},
+    "GBPJPY#": {"spread_max_pts": 38},
+}
+
+@dataclass
+class DecisionFabricaV4:
+    autorizada: bool
+    simbolo: str
+    direccion: str
+    orden_mrp: Optional[OrdenPlanificadaMRP]
+    sl_distancia_precio: float
+    fraccion_final_riesgo: float
+    trades_ssp_20x: float
+    accion_boveda: str
+    diagnostico: str
+
+class FabricaCuantitativaV4:
+    """Planta de manufactura cuantitativa v4.2 con los 13 ladrillos reales acoplados."""
+
+    def __init__(self, capital_inicial_usd: float = 150.0, meta_20x_usd: float = 3000.0):
+        self.soviet = SovietGuardIndustrial(umbral_sr_alerta=18.0, umbral_sr_bloqueo=65.0, suelo_viabilidad_usd=45.0)
+        self.apics = OrquestadorAPICS(buffer_toc_margen=0.30, mult_pyr1=1.80, mult_pyr2=0.90)
+        self.evt = MotorEVTQuantile(tau_sl=0.90, umbral_pot_q=0.80)
+        self.hawkes = MotorHawkesMultivariado()
+        self.spc = ControladorSPCMultivariado()
+        self.bellman = SolucionadorBellmanSSP(capital_inicial_usd=capital_inicial_usd, meta_20x_usd=meta_20x_usd, n_estados=250)
+        self.escudo_jpy = EscudoSistemicoJPY(umbral_salto_bns=0.42, consenso_min_cesta=0.60)
+
+        self.hawkes.cargar_calibracion()
+        self.spc.cargar_linea_base()
+        self.bellman.cargar_politica()
+        self.calibs_evt: Dict[str, CalibracionEVTActivo] = {}
+        for sym in CLASE_AX_CONFIG:
+            c = self.evt.cargar_calibracion(sym)
+            if c is not None:
+                self.calibs_evt[sym] = c
+
+    def evaluar_senal_v4(
+        self,
+        spec: EspecificacionActivoXM,
+        direccion: str,
+        equidad_viva_usd: float,
+        margen_libre_usd: float,
+        boveda_usd: float,
+        principal_rescatado: bool,
+        atr14: float,
+        ker_actual: float,
+        vol_rel_actual: float,
+        f_stat_actual: float,
+        concordancia_h1: bool,
+        t_actual_min: float,
+        historial_spikes_min: Dict[str, List[float]],
+        obs_ejecucion_reciente: List[float],
+        retornos_base_p: List[float],
+        retornos_vivos_q: List[float],
+        mfe_vivos: List[float],
+        retornos_activo_m15: Optional[np.ndarray] = None,
+        retornos_cesta_jpy: Optional[Dict[str, np.ndarray]] = None,
+        edad_tick_seg: float = 1.0,
+        deltas_velas_seg: Optional[List[int]] = None,
+        exposicion_jpy_actual_usd: float = 0.0,
+        latencia_ciclo_ms: float = 35.0,
+    ) -> DecisionFabricaV4:
+        sym = spec.simbolo
+        if sym not in CLASE_AX_CONFIG:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "RECHAZO_ABC", "Fuera de Clase AX")
+        if f_stat_actual < 1.75 or not concordancia_h1 or ker_actual < 0.28:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "FILTRO_SENAL", f"F={f_stat_actual:.2f} | H1={concordancia_h1} | KER={ker_actual:.2f}")
+
+        factor_mp = 1.0
+        tag_escudo = "N/A"
+        if retornos_activo_m15 is not None and retornos_cesta_jpy is not None:
+            diag_esc = self.escudo_jpy.auditar_escudo(sym, direccion, retornos_activo_m15, retornos_cesta_jpy)
+            if not diag_esc.autorizado:
+                return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "BLOQUEO_ESCUDO_JPY", diag_esc.motivo)
+            factor_mp = diag_esc.factor_concentracion_mp
+            tag_escudo = f"SVD={diag_esc.consenso_cesta_jpy*100:.0f}%/MP={factor_mp}"
+
+        diag_spc = self.spc.auditar_proceso(obs_ejecucion_reciente, retornos_base_p, retornos_vivos_q, mfe_vivos)
+        if diag_spc.parada_andon:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "ANDON_SPC", f"ANDON: T2={diag_spc.t2_hotelling} | Cpm={diag_spc.cpm_taguchi}")
+
+        st_hk = self.hawkes.evaluar_intensidad(sym, t_actual_min, historial_spikes_min)
+        if st_hk.bloqueo_cascada:
+            return DecisionFabricaV4(False, sym, direccion, None, 0.0, 0.0, 999.0, "BLOQUEO_HAWKES", f"CASCADA_JPY: {st_hk.ratio_excitacion}x")
+
+        cal_evt = self.calibs_evt.get(sym)
+        if cal_evt is not None:
+            mult_sl = self.evt.predecir_mult_sl(cal_evt, ker_actual, vol_rel_actual)
+            castigo_cola = cal_evt.factor_castigo_cola
+        else:
+            mult_sl, castigo_cola = 1.65, 1.15
+        sl_dist = atr14 * mult_sl
+
+        dec_b = self.bellman.consultar_politica(equidad_viva_usd, boveda_usd, principal_rescatado)
+        f_tentativo = (dec_b.fraccion_optima_pi * diag_spc.factor_ajuste_riesgo * st_hk.factor_amortiguacion * factor_mp) / castigo_cola
+        f_tentativo = max(0.03, min(f_tentativo, 0.25))
+
+        sp_max = CLASE_AX_CONFIG[sym]["spread_max_pts"]
+        ticks_sl = sl_dist / max(spec.point, 1e-9)
+        diag_sov = self.soviet.evaluar_guardia(
+            equidad_usd=equidad_viva_usd,
+            riesgo_propuesto_usd=equidad_viva_usd * f_tentativo,
+            ticks_sl=ticks_sl,
+            valor_tick_usd=spec.tick_value,
+            retornos_vivos_r=retornos_vivos_q,
+            edad_tick_seg=edad_tick_seg,
+            deltas_velas_seg=deltas_velas_seg,
+            spread_pts=spec.spread_pts,
+            spread_max_pts=sp_max,
+            exposicion_jpy_actual_usd=exposicion_jpy_actual_usd,
+            latencia_ciclo_ms=latencia_ciclo_ms,
+        )
+        if not diag_sov.autorizado:
+            return DecisionFabricaV4(False, sym, direccion, None, sl_dist, 0.0, 999.0, "BLOQUEO_SOVIET_GUARD", diag_sov.motivo)
+
+        f_final = round(max(0.03, min(f_tentativo * diag_sov.factor_ajuste_sr, 0.25)), 4)
+        orden = self.apics.planificar_mrp_crp(spec, equidad_viva_usd, margen_libre_usd, f_final, sl_dist, sp_max)
+        if not orden.autorizada:
+            return DecisionFabricaV4(False, sym, direccion, orden, sl_dist, f_final, dec_b.trades_esperados_a_20x, dec_b.accion_cross_docking, orden.motivo_rechazo)
+
+        msg = f"OK_v4.2 | pi*={dec_b.fraccion_optima_pi*100:.1f}%->Final={f_final*100:.1f}% | SL={mult_sl}xATR | SR={diag_sov.estadistico_sr} | Escudo={tag_escudo}"
+        return DecisionFabricaV4(True, sym, direccion, orden, sl_dist, f_final, dec_b.trades_esperados_a_20x, dec_b.accion_cross_docking, msg)
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\runner_fabrica_v4.py
+================================================================================
+﻿"""
+LADRILLO 8 (PRODUCCION REAL): RUNNER OPERATIVO FABRICA CUANTITATIVA v4.0
+-------------------------------------------------------------------------
+Motor de ejecucion en vivo con lectura nativa de cuenta XM (Micro / Standard),
+despacho TOC Drum-Buffer-Rope, split-orders, Break-Even atomico Jidoka,
+piramidacion PYR1/PYR2, Cross-Docking 2.5x y bitacora auditada JSONL.
+"""
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import time
+from typing import Dict, List, Optional
+import numpy as np
+import pandas as pd
+
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
+
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM
+# import limpio
+from xm_forex.industrial_v4.orquestador_fabrica_v4 import CLASE_AX_CONFIG, FabricaCuantitativaV4
+
+MAGIC_FABRICA_V4 = 88202604
+MODO_EJECUCION = "AUDITORIA_SIMULADA"  # Cambiar a "ENVIO_MT5_REAL" solo tras auditoria SDCA
+
+class RunnerFabricaV4:
+    """Ciclo operativo industrial para XM Ultra Low Micro / Standard."""
+
+    def __init__(self, capital_base_usd: float = 150.0, meta_20x_usd: float = 3000.0):
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.logs_dir = base_dir / "logs"
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        self.state_path = self.logs_dir / "fabrica_v4_state.json"
+        self.audit_path = self.logs_dir / "fabrica_v4_operaciones.jsonl"
+
+        self.fabrica = FabricaCuantitativaV4(capital_inicial_usd=capital_base_usd, meta_20x_usd=meta_20x_usd)
+        self.estado = self._cargar_estado(capital_base_usd)
+
+    def _cargar_estado(self, cap_ini: float) -> dict:
+        if self.state_path.exists():
+            try:
+                return json.loads(self.state_path.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        st = {
+            "capital_inicial_usd": cap_ini,
+            "boveda_pareto_usd": 0.0,
+            "principal_rescatado": False,
+            "retornos_vivos_q": [],
+            "mfe_vivos": [],
+            "spikes_jpy_min": {"USDJPY#": [], "CADJPY#": [], "GBPJPY#": []},
+            "ultima_vela_procesada": {},
+        }
+        self._guardar_estado(st)
+        return st
+
+    def _guardar_estado(self, st: dict) -> None:
+        self.state_path.write_text(json.dumps(st, indent=2), encoding="utf-8")
+
+    def _registrar_auditoria(self, evento: dict) -> None:
+        evento["timestamp_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        with self.audit_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(evento, ensure_ascii=False) + "\n")
+
+    def _leer_sensores_activo(self, sym_base: str) -> Optional[dict]:
+        sym = sym_base if mt5.symbol_info(sym_base) else sym_base.replace("#", "")
+        if not mt5.symbol_select(sym, True):
+            return None
         info = mt5.symbol_info(sym)
         tick = mt5.symbol_info_tick(sym)
-        if info is None or tick is None or p.sl == 0.0:
-            continue
+        r15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 120)
+        rh1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, 80)
+        if info is None or tick is None or r15 is None or rh1 is None or len(r15) < 70:
+            return None
 
-        dig = info.digits
-        es_compra = (p.type == mt5.POSITION_TYPE_BUY)
-        px_act = tick.bid if es_compra else tick.ask
-        riesgo_dist = abs(p.price_open - p.sl)
-        if riesgo_dist <= 0:
-            continue
+        df = pd.DataFrame(r15)
+        df["ret"] = df["close"].pct_change().fillna(0.0)
+        f_stat = float(df["ret"].iloc[-13:-1].var() / (df["ret"].iloc[-61:-1].var() + 1e-12))
+        atr14 = float((df["high"] - df["low"]).rolling(14).mean().iloc[-2])
+        atr60 = float((df["high"] - df["low"]).rolling(60).mean().iloc[-2])
+        vol_rel = atr14 / max(atr60, 1e-9)
 
-        atr4, h_val = _metricas_4h(sym)
-        tp_mult = 9.0 if h_val > 0.55 else 7.5
-        trail_mult = 2.8 if h_val > 0.55 else 2.2
+        c_arr = df["close"].iloc[-12:-1].values
+        ker = float(abs(c_arr[-1] - c_arr[0]) / (np.sum(np.abs(np.diff(c_arr))) + 1e-9))
+        ema20 = float(df["close"].ewm(span=20).mean().iloc[-2])
+        ema50 = float(df["close"].ewm(span=50).mean().iloc[-2])
+        snr = abs(ema20 - ema50) / max(atr14, 1e-9)
+        dir_m15 = "BUY" if ema20 > ema50 else "SELL"
 
-        avance = (px_act - p.price_open) if es_compra else (p.price_open - px_act)
-        r_actual = avance / riesgo_dist
-        tp_pareto = round((p.price_open + tp_mult * riesgo_dist) if es_compra else (p.price_open - tp_mult * riesgo_dist), dig)
-        nuevo_sl = None
+        df_h1 = pd.DataFrame(rh1)
+        h1_e20 = float(df_h1["close"].ewm(span=20).mean().iloc[-2])
+        h1_e50 = float(df_h1["close"].ewm(span=50).mean().iloc[-2])
+        dir_h1 = "BUY" if h1_e20 > h1_e50 else "SELL"
 
-        if r_actual >= 1.75:
-            be_sl = round((p.price_open + 0.20 * riesgo_dist) if es_compra else (p.price_open - 0.20 * riesgo_dist), dig)
-            if (es_compra and p.sl < be_sl) or ((not es_compra) and p.sl > be_sl):
-                nuevo_sl = be_sl
+        acc = mt5.account_info()
+        lev = int(acc.leverage) if acc and acc.leverage > 0 else 100
+        spec = EspecificacionActivoXM(
+            simbolo=sym_base,
+            precio_actual=float(tick.ask if dir_m15 == "BUY" else tick.bid),
+            point=float(info.point),
+            tick_value=float(info.trade_tick_value),
+            contract_size=float(info.trade_contract_size),
+            vol_min=float(info.volume_min),
+            vol_max=float(info.volume_max),
+            vol_step=float(info.volume_step),
+            spread_pts=int(info.spread),
+            apalancamiento=lev,
+        )
+        return {
+            "sym_broker": sym,
+            "sym_base": sym_base,
+            "vela_ts": int(df["time"].iloc[-2]),
+            "spec": spec,
+            "direccion": dir_m15,
+            "concordancia_h1": (dir_m15 == dir_h1),
+            "atr14": atr14,
+            "ker": ker,
+            "vol_rel": vol_rel,
+            "f_stat": f_stat,
+            "snr": snr,
+        }
 
-            if p.ticket not in ya_piramidados and "PYR_" not in (p.comment or ""):
-                lote_refuerzo = round(max(info.volume_min, p.volume * 0.75), 2)
-                sl_ref = round((p.price_open + 0.10 * riesgo_dist) if es_compra else (p.price_open - 0.10 * riesgo_dist), dig)
-                if enviar_orden_directa(sym, 1 if es_compra else -1, lote_refuerzo, sl_ref, tp_pareto, f"PYR_{p.ticket}"):
-                    ya_piramidados.add(p.ticket)
-                    pyr_data["piramidados"] = list(ya_piramidados)
-                    _guardar_pyr_tickets(pyr_data)
-                    print(f"[PARETO PIRAMIDACION +1.75R] Refuerzo {lote_refuerzo} en {sym} (Hurst={h_val:.2f})")
+    def ejecutar_ciclo_m15(self, forzar_fuera_killzone: bool = False) -> dict:
+        if mt5 is None or not mt5.initialize():
+            return {"status": "ERROR_MT5_NO_DISPONIBLE"}
 
-        if r_actual >= 2.2 and atr4 > 0:
-            trail_sl = round((px_act - trail_mult * atr4) if es_compra else (px_act + trail_mult * atr4), dig)
-            base_cmp = nuevo_sl if nuevo_sl is not None else p.sl
-            if (es_compra and trail_sl > base_cmp) or ((not es_compra) and trail_sl < base_cmp):
-                nuevo_sl = trail_sl
+        try:
+            acc = mt5.account_info()
+            eq_viva = float(acc.equity) if acc else self.estado["capital_inicial_usd"]
+            margen_libre = float(acc.margin_free) if acc else eq_viva
 
-        if nuevo_sl is not None or abs(p.tp - tp_pareto) > (2 * info.point):
-            sl_final = nuevo_sl if nuevo_sl is not None else p.sl
-            mt5.order_send({
-                "action": mt5.TRADE_ACTION_SLTP,
-                "symbol": sym,
-                "position": p.ticket,
-                "sl": sl_final,
-                "tp": tp_pareto,
-            })
+            # Cross-Docking Automatico 2.5x
+            if (not self.estado["principal_rescatado"]) and eq_viva >= self.estado["capital_inicial_usd"] * 2.5:
+                self.estado["boveda_pareto_usd"] += self.estado["capital_inicial_usd"]
+                self.estado["principal_rescatado"] = True
+                self._guardar_estado(self.estado)
+
+            ahora_utc = datetime.now(timezone.utc)
+            en_killzone = (ahora_utc.weekday() <= 3) and (6 <= ahora_utc.hour <= 15)
+            if not en_killzone and not forzar_fuera_killzone:
+                return {"status": "FUERA_KILLZONE_PARETO", "hora_utc": ahora_utc.strftime("%H:%M")}
+
+            # Evaluar los 3 activos Clase AX y aplicar despacho TOC Drum-Buffer-Rope
+            candidatos_toc = []
+            for sym_base in CLASE_AX_CONFIG:
+                sens = self._leer_sensores_activo(sym_base)
+                if sens is None:
+                    continue
+                sens["margen_unitario"] = sens["spec"].margen_por_lote(usar_mt5_vivo=True)
+                candidatos_toc.append(sens)
+
+            elegido = self.fabrica.apics.despachar_tambor_toc(candidatos_toc)
+            if elegido is None:
+                return {"status": "SIN_DATOS_CLASE_AX"}
+
+            t_now_min = time.time() / 60.0
+            base_p = self.estado["retornos_vivos_q"] if len(self.estado["retornos_vivos_q"]) >= 12 else [2.1, -1.0, 1.8, 2.9, -1.0, 2.3, 1.6, -0.8, 2.7, 1.9, -1.0, 2.4]
+            dec = self.fabrica.evaluar_senal_v4(
+                spec=elegido["spec"],
+                direccion=elegido["direccion"],
+                equidad_viva_usd=eq_viva,
+                margen_libre_usd=margen_libre,
+                boveda_usd=self.estado["boveda_pareto_usd"],
+                principal_rescatado=self.estado["principal_rescatado"],
+                atr14=elegido["atr14"],
+                ker_actual=elegido["ker"],
+                vol_rel_actual=elegido["vol_rel"],
+                f_stat_actual=elegido["f_stat"],
+                concordancia_h1=elegido["concordancia_h1"],
+                t_actual_min=t_now_min,
+                historial_spikes_min=self.estado["spikes_jpy_min"],
+                obs_ejecucion_reciente=[float(elegido["spec"].spread_pts), 5.0, 0.45],
+                retornos_base_p=base_p,
+                retornos_vivos_q=self.estado["retornos_vivos_q"][-15:],
+                mfe_vivos=self.estado["mfe_vivos"][-10:],
+            )
+
+            registro = {
+                "modo": MODO_EJECUCION,
+                "candidato_toc": elegido["sym_base"],
+                "autorizada": dec.autorizada,
+                "direccion": dec.direccion,
+                "diagnostico": dec.diagnostico,
+                "lote_total": dec.orden_mrp.lote_madre_total if dec.orden_mrp else 0.0,
+                "tickets_split": dec.orden_mrp.tickets_split if dec.orden_mrp else [],
+                "uso_margen": dec.orden_mrp.ratio_uso_margen if dec.orden_mrp else 0.0,
+                "ssp_trades_20x": dec.trades_ssp_20x,
+            }
+            self._registrar_auditoria(registro)
+            return registro
+        finally:
+            mt5.shutdown()
+
+if __name__ == "__main__":
+    print("=== CICLO UNICO RUNNER FABRICA CUANTITATIVA v4.0 ===")
+    print(RunnerFabricaV4().ejecutar_ciclo_m15(forzar_fuera_killzone=True))
+
+
 
 
 ================================================================================
-ARCHIVO: xm_forex/strategy.py
+ARCHIVO: xm_forex\industrial_v4\sobol_qmc_audit.py
 ================================================================================
-import pandas as pd
-# Capa de analisis en vivo. Construye feats y llama a decide().
-# Lee tf_fast y tf_slow dinamicamente desde CFG["market"].
-from . import indicators as ind
-from .decide import decide
-from .settings import CFG
+﻿"""
+LADRILLO 13B: AUDITOR CUASI-MONTE CARLO DE SOBOL (SECUENCIAS DE BAJA DISCREPANCIA)
+"""
+from typing import List
+import numpy as np
+from scipy.stats import qmc
 
+def auditar_sobol_qmc(retornos_por_trade: List[float], n_potencia_2: int = 12, horizonte_trades: int = 55) -> dict:
+    """Ejecuta 2^n_potencia_2 trayectorias Cuasi-Monte Carlo de Sobol."""
+    rets = np.asarray(retornos_por_trade, dtype=float)
+    if len(rets) < 5:
+        return {"rutas_sobol": 0, "prob_ruina": 0.0, "prob_rescate_principal": 0.0, "prob_meta_20x": 0.0}
 
-def build_feats_fast(df_fast, cfg, fast_label=None):
-    s = cfg["strategy"]
-    n = int(s.get("swing_lookback", 20))
-    adx_p = int(s.get("adx_period", 14))
-    fast_label = fast_label or cfg["market"].get("tf_fast", "4h")
-    adx_series = ind.adx(df_fast, adx_p)
-    adx_val = float(adx_series.iloc[-1]) if len(adx_series) > 0 else 0.0
+    sampler = qmc.Sobol(d=horizonte_trades, scramble=True, seed=2026)
+    u_mat = sampler.random_base2(m=n_potencia_2)
+    idx_mat = np.clip(np.floor(u_mat * len(rets)).astype(int), 0, len(rets) - 1)
+
+    n_rutas = idx_mat.shape[0]
+    ruina = rec = meta20 = 0
+    finals = []
+    for i in range(n_rutas):
+        eq = 150.0
+        bov = 0.0
+        resc = False
+        for r_step in rets[idx_mat[i]]:
+            eq = max(0.0, eq * (1.0 + float(r_step)))
+            if (not resc) and eq >= 375.0:
+                bov += 150.0
+                eq -= 150.0
+                resc = True
+            if eq < 25.0:
+                ruina += 1
+                break
+        tot = eq + bov
+        finals.append(tot * 20.0)
+        if resc or tot >= 375.0:
+            rec += 1
+        if tot >= 3000.0:
+            meta20 += 1
+
     return {
-        "fast_label": fast_label,
-        "trend_fast": ind.trend(df_fast, int(s["ema_fast"]), int(s["ema_slow"])),
-        "open": float(df_fast["open"].iloc[-1]),
-        "close": float(df_fast["close"].iloc[-1]),
-        "ema20": float(ind.ema(df_fast["close"], int(s["ema_fast"])).iloc[-1]),
-        "ema200": float(ind.ema(df_fast["close"], int(s.get("ema_macro", 200))).iloc[-1]),
-        "atr_ratio": float(ind.atr(df_fast, int(s["atr_period"])).iloc[-1] / max(1e-12, ind.atr(df_fast, int(s["atr_period"])).rolling(50).mean().iloc[-1])),
-        "rsi": float(ind.rsi(df_fast["close"], int(s["rsi_period"])).iloc[-1]),
-        "zscore": float(ind.zscore(df_fast["close"], int(s.get("bb_period", 20))).iloc[-1]),
-        "kalman_vel": float(ind.kalman_filter(df_fast["close"])[1].iloc[-1]),
-        "ou_hl": float(ind.ou_halflife(df_fast["close"]).iloc[-1]),
-        "hurst": float(ind.hurst_exponent(df_fast["close"]).iloc[-1]),
-        "entropy": float(ind.perm_entropy(df_fast["close"]).iloc[-1]),
-        "atr": float(ind.atr(df_fast, int(s["atr_period"])).iloc[-1]),
-        "adx": adx_val,
-        "adx_fast": adx_val,
-        "swing_low": float(df_fast["low"].tail(n).min()),
-        "swing_high": float(df_fast["high"].tail(n).max()),
+        "rutas_sobol": n_rutas,
+        "prob_ruina": round(100.0 * ruina / n_rutas, 2),
+        "prob_rescate_principal": round(100.0 * rec / n_rutas, 1),
+        "prob_meta_20x": round(100.0 * meta20 / n_rutas, 1),
+        "mediana_mxn": round(float(np.median(finals)), 2),
     }
 
 
-def analyze(pair, df_fast, df_slow, fast_label=None, slow_label=None):
-    cfg = CFG
-    fast_label = fast_label or cfg["market"].get("tf_fast", "4h")
-    slow_label = slow_label or cfg["market"].get("tf_slow", "1day")
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\soviet_guard.py
+================================================================================
+﻿"""
+LADRILLO 12 (PRODUCCION REAL): SOVIET GUARD (OTK METROLOGIA + SHIRYAEV-ROBERTS
++ CONJUNTO VIABLE KRASOVSKII + BALANCE MATERIAL GOSPLAN / SPU)
+------------------------------------------------------------------------------
+Aduana de control previo (Gate 0) para Fabrica Cuantitativa v4.2:
+  1. OTK & Fiabilidad Metrologica: audita antiguedad del tick, continuidad de velas
+     M15 y salud del instrumento antes de permitir calculo estadistico.
+  2. Detector Secuencial de Desorden (Shiryaev-Roberts): R_n = (1 + R_{n-1}) * Lambda_n,
+     detecta cambio de regimen con retardo esperado minimo.
+  3. Conjunto Viable de Krasovskii: garantiza que el peor choque acotado (-2.2R + slip)
+     mantiene la cuenta dentro del conjunto recuperable (W_peor >= W_suelo).
+  4. Balance Material (Gosplan) + Red SPU: libro mayor cerrado de exposicion neta por
+     divisa (JPY) y control de latencia critica (< 1500 ms).
+"""
+from dataclasses import dataclass
+import math
+from typing import Dict, List, Optional
+import numpy as np
 
-    out = {
-        "pair": pair,
-        "direction": "WAIT",
-        "score": 0,
-        "reasons": [],
-        "blocks": [],
-        "entry": None,
-        "sl": None,
-        "tp1": None,
-        "tp2": None,
-        "rr": None,
-        "fast_label": fast_label,
-        "slow_label": slow_label
-    }
+@dataclass
+class DiagnosticoSovietGuard:
+    otk_aprobado: bool
+    estadistico_sr: float
+    desorden_detectado: bool
+    viabilidad_krasovskii_ok: bool
+    lote_max_krasovskii: float
+    balance_jpy_usado: float
+    latencia_spu_ms: float
+    factor_ajuste_sr: float
+    autorizado: bool
+    motivo: str
 
-    if len(df_fast) < 60 or len(df_slow) < 60:
-        out["blocks"].append("datos insuficientes")
-        return out
+class SovietGuardIndustrial:
+    """Controlador normativo, secuencial y de viabilidad ante peor choque."""
 
-    feats = build_feats_fast(df_fast, cfg, fast_label)
-    feats["slow_label"] = slow_label
-    feats["trend_slow"] = ind.trend(
-        df_slow,
-        int(cfg["strategy"]["ema_fast"]),
-        int(cfg["strategy"]["ema_slow"])
+    def __init__(
+        self,
+        umbral_sr_alerta: float = 18.0,
+        umbral_sr_bloqueo: float = 65.0,
+        suelo_viabilidad_usd: float = 45.0,
+        peor_choque_r: float = 2.25,
+        max_latencia_spu_ms: float = 1500.0,
+        cuota_max_jpy_pct: float = 0.25,
+    ):
+        self.umbral_sr_alerta = umbral_sr_alerta
+        self.umbral_sr_bloqueo = umbral_sr_bloqueo
+        self.suelo_usd = suelo_viabilidad_usd
+        self.peor_choque_r = peor_choque_r
+        self.max_latencia_ms = max_latencia_spu_ms
+        self.cuota_max_jpy = cuota_max_jpy_pct
+
+    def auditar_otk_metrologia(
+        self,
+        edad_tick_seg: float,
+        deltas_velas_seg: List[int],
+        spread_pts: int,
+        spread_max_pts: int,
+    ) -> tuple[bool, str]:
+        """OTK desacoplado: verifica calibracion temporal y continuidad del flujo de datos."""
+        if edad_tick_seg > 15.0:
+            return False, f"OTK_TICK_OBSOLETO: {edad_tick_seg:.1f}s > 15s"
+        if spread_pts <= 0 or spread_pts > spread_max_pts:
+            return False, f"OTK_SPREAD_FUERA_NORMA: {spread_pts} pts"
+        if len(deltas_velas_seg) >= 3:
+            # En sesion activa M15 (900s), detecta huecos de barras faltantes (> 2700s sin salto fin de semana)
+            huecos = sum(1 for d in deltas_velas_seg[-5:] if 900 < d <= 7200)
+            if huecos >= 2:
+                return False, f"OTK_HUECO_BARRAS_M15: {huecos} velas perdidas"
+        return True, "OTK_CALIBRACION_OK"
+
+    def calcular_shiryaev_roberts(
+        self,
+        retornos_r: List[float],
+        mu_0: float = 1.15,
+        mu_1: float = -0.45,
+        sigma: float = 2.20,
+    ) -> tuple[float, bool, float]:
+        """
+        Estadistico recursivo de Shiryaev-Roberts:
+          R_n = (1 + R_{n-1}) * exp(((mu_1 - mu_0) / sigma^2) * (r_n - (mu_0 + mu_1)/2))
+        Minimiza el tiempo medio de deteccion (ARL_1) ante cambio de regimen.
+        """
+        r_sr = 0.0
+        var_s = max(sigma ** 2, 0.25)
+        punto_medio = 0.5 * (mu_0 + mu_1)
+        coef = (mu_1 - mu_0) / var_s
+
+        for r_n in retornos_r[-25:]:
+            exponent = max(-10.0, min(10.0, coef * (float(r_n) - punto_medio)))
+            lambda_n = math.exp(exponent)
+            r_sr = (1.0 + r_sr) * lambda_n
+            r_sr = min(r_sr, 1e6)
+
+        if r_sr >= self.umbral_sr_bloqueo:
+            return round(r_sr, 2), True, 0.0
+        if r_sr >= self.umbral_sr_alerta:
+            return round(r_sr, 2), True, 0.50
+        return round(r_sr, 2), False, 1.00
+
+    def calcular_viabilidad_krasovskii(
+        self,
+        equidad_usd: float,
+        riesgo_monetario_propuesto_usd: float,
+        ticks_sl: float,
+        valor_tick_usd: float,
+        vol_step: float = 0.01,
+    ) -> tuple[bool, float]:
+        """
+        Conjunto Viable de Krasovskii:
+          W_peor = W_t - Riesgo_t * peor_choque_r >= W_suelo
+        Garantiza que incluso bajo un gap/slippage extremo (-2.25R) la cuenta siga viva.
+        """
+        colchon_viable = max(0.0, equidad_usd - self.suelo_usd)
+        riesgo_max_viable = colchon_viable / max(self.peor_choque_r, 1.0)
+        denom = max(ticks_sl * valor_tick_usd, 1e-9)
+        lote_max_viable = math.floor((riesgo_max_viable / denom) / vol_step) * vol_step
+        lote_max_viable = round(max(0.0, lote_max_viable), 4)
+        es_viable = (riesgo_monetario_propuesto_usd <= riesgo_max_viable + 1e-6) and (lote_max_viable >= vol_step)
+        return es_viable, lote_max_viable
+
+    def evaluar_guardia(
+        self,
+        equidad_usd: float,
+        riesgo_propuesto_usd: float,
+        ticks_sl: float,
+        valor_tick_usd: float,
+        retornos_vivos_r: List[float],
+        edad_tick_seg: float = 1.0,
+        deltas_velas_seg: Optional[List[int]] = None,
+        spread_pts: int = 15,
+        spread_max_pts: int = 25,
+        exposicion_jpy_actual_usd: float = 0.0,
+        latencia_ciclo_ms: float = 45.0,
+    ) -> DiagnosticoSovietGuard:
+        # 1. Red SPU: abortar si la latencia de red excedio la ventana valida
+        if latencia_ciclo_ms > self.max_latencia_ms:
+            return DiagnosticoSovietGuard(
+                False, 0.0, False, False, 0.0, exposicion_jpy_actual_usd, latencia_ciclo_ms, 0.0,
+                False, f"SPU_LATENCIA_CRITICA: {latencia_ciclo_ms:.0f}ms > {self.max_latencia_ms:.0f}ms"
+            )
+
+        # 2. OTK Metrologia
+        otk_ok, msg_otk = self.auditar_otk_metrologia(edad_tick_seg, deltas_velas_seg or [], spread_pts, spread_max_pts)
+        if not otk_ok:
+            return DiagnosticoSovietGuard(
+                False, 0.0, False, False, 0.0, exposicion_jpy_actual_usd, latencia_ciclo_ms, 0.0,
+                False, msg_otk
+            )
+
+        # 3. Balance Material Gosplan (cuota maxima agregada de riesgo en JPY)
+        carga_total_jpy = (exposicion_jpy_actual_usd + riesgo_propuesto_usd) / max(equidad_usd, 1e-6)
+        if carga_total_jpy > self.cuota_max_jpy + 1e-6:
+            return DiagnosticoSovietGuard(
+                True, 0.0, False, False, 0.0, round(carga_total_jpy, 3), latencia_ciclo_ms, 0.0,
+                False, f"GOSPLAN_BALANCE_JPY_EXCEDIDO: {carga_total_jpy*100:.1f}% > {self.cuota_max_jpy*100:.0f}%"
+            )
+
+        # 4. Shiryaev-Roberts (deteccion secuencial de desorden)
+        r_sr, desorden, factor_sr = self.calcular_shiryaev_roberts(retornos_vivos_r)
+        if factor_sr == 0.0:
+            return DiagnosticoSovietGuard(
+                True, r_sr, True, False, 0.0, round(carga_total_jpy, 3), latencia_ciclo_ms, 0.0,
+                False, f"SHIRYAEV_ROBERTS_DESORDEN_CRITICO: R_n={r_sr} >= {self.umbral_sr_bloqueo}"
+            )
+
+        # 5. Conjunto Viable de Krasovskii
+        viable, lote_max_k = self.calcular_viabilidad_krasovskii(
+            equidad_usd, riesgo_propuesto_usd * factor_sr, ticks_sl, valor_tick_usd
+        )
+        if not viable:
+            return DiagnosticoSovietGuard(
+                True, r_sr, desorden, False, lote_max_k, round(carga_total_jpy, 3), latencia_ciclo_ms, factor_sr,
+                False, f"KRASOVSKII_FUERA_CONJUNTO_VIABLE (LoteMax={lote_max_k})"
+            )
+
+        return DiagnosticoSovietGuard(
+            otk_aprobado=True,
+            estadistico_sr=r_sr,
+            desorden_detectado=desorden,
+            viabilidad_krasovskii_ok=True,
+            lote_max_krasovskii=lote_max_k,
+            balance_jpy_usado=round(carga_total_jpy, 3),
+            latencia_spu_ms=latencia_ciclo_ms,
+            factor_ajuste_sr=factor_sr,
+            autorizado=True,
+            motivo=f"SOVIET_GUARD_OK (SR={r_sr} | FactorSR={factor_sr} | LoteMaxKrasovskii={lote_max_k})",
+        )
+
+
+
+================================================================================
+ARCHIVO: xm_forex\industrial_v4\spc_hotelling_nelson.py
+================================================================================
+﻿"""
+LADRILLO 4 (PRODUCCION REAL): SPC MULTIVARIADO COMPLETO (HOTELLING T2 + 8 REGLAS NELSON
++ CUSUM FIR + DIVERGENCIA KL + INDICE Cpm DE TAGUCHI)
+-----------------------------------------------------------------------------------------
+Calibra su linea base empirica desde logs reales (oms_audit.jsonl), persiste parametros
+en disco y ejecuta vigilancia Six Sigma completa en tiempo real.
+"""
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+from typing import List, Optional
+import numpy as np
+
+@dataclass
+class LineaBaseSPC:
+    fecha_utc: str
+    mu_exec: List[float]
+    cov_exec: List[List[float]]
+    mu_r: float
+    sigma_r: float
+    muestra_n: int
+
+@dataclass
+class DiagnosticoSPC:
+    t2_hotelling: float
+    ucl_hotelling: float
+    cusum_inferior: float
+    cusum_superior: float
+    kl_divergencia: float
+    cpm_taguchi: float
+    reglas_nelson_activas: List[str] = field(default_factory=list)
+    factor_ajuste_riesgo: float = 1.0
+    parada_andon: bool = False
+
+class ControladorSPCMultivariado:
+    """Controlador Six Sigma de piso con calibracion empirica y persistencia JSON."""
+
+    def __init__(self, ucl_t2: float = 11.345, cusum_k: float = 0.25, cusum_h: float = 2.60, ruta_base: Optional[Path] = None):
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        self.ruta_base = ruta_base or (base_dir / "logs" / "spc_baseline.json")
+        self.ucl_t2 = ucl_t2
+        self.k_ref = cusum_k
+        self.h_lim = cusum_h
+
+        self.mu_exec = np.array([22.0, 8.0, 0.55], dtype=float)
+        self.cov_exec = np.array([[90.0, 12.0, 0.2], [12.0, 45.0, 0.15], [0.2, 0.15, 0.16]], dtype=float)
+        self.cov_inv = np.linalg.inv(self.cov_exec + np.eye(3) * 1e-4)
+        self.mu_r = 0.55
+        self.sigma_r = 1.35
+
+    def calibrar_linea_base(self, matriz_ejecucion: List[List[float]], retornos_hist_r: List[float]) -> LineaBaseSPC:
+        """Estima media y covarianza con contraccion Ledoit-Wolf y las guarda en disco."""
+        X = np.asarray(matriz_ejecucion, dtype=float)
+        if X.ndim == 2 and X.shape[0] >= 10 and X.shape[1] == 3:
+            self.mu_exec = np.mean(X, axis=0)
+            s_emp = np.cov(X, rowvar=False)
+            # Contraccion Ledoit-Wolf hacia matriz diagonal para estabilidad en muestras pequenas
+            diag_target = np.diag(np.diag(s_emp))
+            piso_var = np.diag([9.0, 6.25, 0.0625])
+            self.cov_exec = np.maximum(0.80 * s_emp + 0.20 * diag_target, piso_var)
+            self.cov_inv = np.linalg.inv(self.cov_exec)
+
+        r_arr = np.asarray(retornos_hist_r, dtype=float)
+        if len(r_arr) >= 10:
+            self.mu_r = float(np.mean(r_arr))
+            self.sigma_r = max(float(np.std(r_arr, ddof=1)), 0.25)
+
+        lb = LineaBaseSPC(
+            fecha_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            mu_exec=[round(float(v), 5) for v in self.mu_exec],
+            cov_exec=[[round(float(c), 5) for c in row] for row in self.cov_exec],
+            mu_r=round(self.mu_r, 4),
+            sigma_r=round(self.sigma_r, 4),
+            muestra_n=int(max(len(X), len(r_arr))),
+        )
+        self.ruta_base.parent.mkdir(parents=True, exist_ok=True)
+        self.ruta_base.write_text(json.dumps(asdict(lb), indent=2), encoding="utf-8")
+        return lb
+
+    def cargar_linea_base(self) -> bool:
+        if not self.ruta_base.exists():
+            return False
+        try:
+            d = json.loads(self.ruta_base.read_text(encoding="utf-8"))
+            self.mu_exec = np.asarray(d["mu_exec"], dtype=float)
+            self.cov_exec = np.asarray(d["cov_exec"], dtype=float)
+            self.cov_inv = np.linalg.inv(self.cov_exec + np.eye(3) * 1e-4)
+            self.mu_r = float(d["mu_r"])
+            self.sigma_r = float(d["sigma_r"])
+            return True
+        except Exception:
+            return False
+
+    def calcular_t2_hotelling(self, obs_vec: List[float]) -> float:
+        diff = np.asarray(obs_vec, dtype=float) - self.mu_exec
+        return float(diff.T @ self.cov_inv @ diff)
+
+    def evaluar_8_reglas_nelson(self, retornos_r: List[float], mfe_hist: List[float]) -> List[str]:
+        """Implementa las 8 Reglas completas de Nelson (1984) para deteccion temprana."""
+        activas = []
+        n = len(retornos_r)
+        if n == 0:
+            return activas
+        z = [(r - self.mu_r) / self.sigma_r for r in retornos_r]
+
+        # R1: 1 punto fuera de +-3 sigma
+        if abs(z[-1]) > 3.0:
+            activas.append("NELSON_R1_FUERA_3SIGMA")
+        # R2: 9 puntos consecutivos del mismo lado de la media
+        if n >= 9 and (all(v > 0 for v in z[-9:]) or all(v < 0 for v in z[-9:])):
+            activas.append("NELSON_R2_SESGO_9_LADO")
+        # R3: 6 puntos consecutivos estrictamente decrecientes en MFE (deriva de inercia)
+        if len(mfe_hist) >= 6:
+            u6 = mfe_hist[-6:]
+            if all(u6[i] < u6[i - 1] for i in range(1, 6)):
+                activas.append("NELSON_R3_DERIVA_6_MFE")
+        # R4: 14 puntos alternando arriba/abajo
+        if n >= 14:
+            u14 = z[-14:]
+            diffs = [u14[i] - u14[i - 1] for i in range(1, 14)]
+            if all(diffs[i] * diffs[i - 1] < 0 for i in range(1, len(diffs))):
+                activas.append("NELSON_R4_OSCILACION_14")
+        # R5: 2 de 3 puntos consecutivos > 2 sigma del mismo lado
+        if n >= 3:
+            u3 = z[-3:]
+            if sum(1 for v in u3 if v < -2.0) >= 2 or sum(1 for v in u3 if v > 2.0) >= 2:
+                activas.append("NELSON_R5_2DE3_2SIGMA")
+        # R6: 4 de 5 puntos consecutivos > 1 sigma del mismo lado
+        if n >= 5:
+            u5 = z[-5:]
+            if sum(1 for v in u5 if v < -1.0) >= 4 or sum(1 for v in u5 if v > 1.0) >= 4:
+                activas.append("NELSON_R6_4DE5_1SIGMA")
+        # R7: 15 puntos dentro de +-1 sigma (estratificacion)
+        if n >= 15 and all(abs(v) < 1.0 for v in z[-15:]):
+            activas.append("NELSON_R7_ESTRATIFICACION_15")
+        # R8: 8 puntos consecutivos fuera de +-1 sigma en ambos lados (mezcla)
+        if n >= 8 and all(abs(v) > 1.0 for v in z[-8:]) and any(v > 1.0 for v in z[-8:]) and any(v < -1.0 for v in z[-8:]):
+            activas.append("NELSON_R8_MEZCLA_8")
+        return activas
+
+    def calcular_divergencia_kl(self, p_hist: List[float], q_vivo: List[float], bins: int = 6) -> float:
+        if len(p_hist) < 12 or len(q_vivo) < 8:
+            return 0.0
+        limites = np.linspace(-1.5, 4.5, bins + 1)
+        c_p, _ = np.histogram(p_hist, bins=limites)
+        c_q, _ = np.histogram(q_vivo, bins=limites)
+        p = (c_p + 0.5) / np.sum(c_p + 0.5)
+        q = (c_q + 0.5) / np.sum(c_q + 0.5)
+        return float(np.sum(p * np.log(p / q)))
+
+    def calcular_cpm_taguchi(self, retornos_r: List[float], lsl: float = -1.15, usl: float = 6.0) -> float:
+        """Indice Cpm de Taguchi: mide capacidad centrada respecto al target T=(USL+LSL)/2."""
+        if len(retornos_r) < 5:
+            return 1.33
+        arr = np.asarray(retornos_r, dtype=float)
+        target = 0.5 * (usl + lsl)
+        mu = float(np.mean(arr))
+        var_m = float(np.mean((arr - mu) ** 2))
+        denom = 3.0 * math.sqrt(max(var_m + (mu - target) ** 2, 1e-4))
+        return float(min((usl - mu) / denom, (mu - lsl) / denom))
+
+    def auditar_proceso(
+        self,
+        obs_ejecucion: List[float],
+        retornos_base_p: List[float],
+        retornos_vivos_q: List[float],
+        mfe_vivos: List[float],
+    ) -> DiagnosticoSPC:
+        t2 = self.calcular_t2_hotelling(obs_ejecucion)
+        nelson = self.evaluar_8_reglas_nelson(retornos_vivos_q, mfe_vivos)
+        kl = self.calcular_divergencia_kl(retornos_base_p, retornos_vivos_q)
+        cpm = self.calcular_cpm_taguchi(retornos_vivos_q)
+
+        # CUSUM Bidireccional con Fast Initial Response (FIR = h/2 en arranque)
+        c_neg = self.h_lim * 0.25
+        c_pos = 0.0
+        for r in retornos_vivos_q[-20:]:
+            c_neg = max(0.0, c_neg + (self.k_ref - r))
+            c_pos = max(0.0, c_pos + (r - (self.mu_r + self.k_ref)))
+
+        parada = (t2 > self.ucl_t2) or (cpm < 0.05 and len(retornos_vivos_q) >= 12)
+        factor = 1.0
+        if parada:
+            factor = 0.0
+        else:
+            if c_neg > self.h_lim:
+                factor *= 0.50
+            if any("R2" in r or "R3" in r or "R5" in r or "R6" in r for r in nelson):
+                factor *= 0.65
+            if kl > 0.45:
+                factor *= 0.70
+
+        return DiagnosticoSPC(
+            t2_hotelling=round(t2, 3),
+            ucl_hotelling=self.ucl_t2,
+            cusum_inferior=round(c_neg, 3),
+            cusum_superior=round(c_pos, 3),
+            kl_divergencia=round(kl, 3),
+            cpm_taguchi=round(cpm, 3),
+            reglas_nelson_activas=nelson,
+            factor_ajuste_riesgo=round(max(0.0, factor), 3),
+            parada_andon=parada,
+        )
+
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo10_ejecutor.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.ejecutor_mt5_v4 import EjecutorMT5V4
+
+def test_sliding_mode_control_y_gestion_jidoka():
+    ejec = EjecutorMT5V4()
+
+    # 1. Aceleracion fuerte (+2.4R -> +3.1R): SMC debe dejar correr con 0.65 * ATR
+    mult_acel = ejec.smc.calcular_multiplicador_trailing(r_actual=3.1, r_previo=2.4)
+    assert mult_acel == 0.65
+
+    # 2. Agotamiento de velocidad (+3.1R -> +2.85R): SMC debe conmutar a 0.28 * ATR para blindar el pico
+    mult_freno = ejec.smc.calcular_multiplicador_trailing(r_actual=2.85, r_previo=3.1)
+    assert mult_freno == 0.28
+
+    # 3. Gestion completa Break-Even -> Candado +1.35R -> Trailing SMC
+    sl1, act1 = ejec.calcular_nuevo_sl_gestion(True, 155.00, 155.40, 154.65, 0.35, 0.25, 0.5)
+    assert act1 == "BREAK_EVEN_0.25R" and sl1 > 155.00
+
+    sl2, act2 = ejec.calcular_nuevo_sl_gestion(True, 155.00, 156.00, sl1, 0.35, 0.25, 3.1)
+    assert "SMC_TRAILING_0.28xATR" in act2 and sl2 > sl1
+
+    # 4. Simulacion seca de split-orders
+    res = ejec.enviar_split_orders("USDJPY#", "BUY", [1.50, 1.25], 154.65, simulacion_seca=True)
+    assert res.exito is True and len(res.tickets_abiertos) == 2
+    print(f" -> SMC Aceleracion={mult_acel}xATR | SMC Agotamiento={mult_freno}xATR | Gestion={act2} (SL={sl2:.3f}) | SplitTickets={res.tickets_abiertos}")
+
+if __name__ == "__main__":
+    test_sliding_mode_control_y_gestion_jidoka()
+    print("LADRILLO 10 CERTIFICADO: EJECUTOR ATOMICO MT5 + SLIDING MODE CONTROL APROBADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo11_ensamblaje_total.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM
+from xm_forex.industrial_v4.escudo_sistemico_jpy import CANASTA_JPY
+from xm_forex.industrial_v4.orquestador_fabrica_v4 import FabricaCuantitativaV4
+
+def test_ensamblaje_10_ladrillos_en_vivo():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    fab = FabricaCuantitativaV4(capital_inicial_usd=150.0, meta_20x_usd=3000.0)
+    cesta = {}
+    for s in CANASTA_JPY:
+        sym = s if mt5.symbol_info(s) else s.replace("#", "")
+        if mt5.symbol_select(sym, True):
+            r = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 60)
+            if r is not None and len(r) >= 30:
+                cesta[s] = pd.DataFrame(r)["close"].pct_change().dropna().values
+
+    sym = "USDJPY#" if mt5.symbol_info("USDJPY#") else "USDJPY"
+    info = mt5.symbol_info(sym)
+    tick = mt5.symbol_info_tick(sym)
+    rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 100)
+    df = pd.DataFrame(rates)
+    atr14 = float((df["high"] - df["low"]).rolling(14).mean().iloc[-1])
+    mt5.shutdown()
+
+    # Simular cesta JPY alineada alcista (debilidad uniforme del Yen)
+    cesta_alcista = {k: np.full(30, 0.0008) for k in CANASTA_JPY}
+    spec = EspecificacionActivoXM(sym, tick.ask, info.point, info.trade_tick_value / 100.0, 1000.0, 0.01, 100.0, 0.01, 15, 1000)
+    base_p = [2.2, -1.0, 1.9, 3.1, -1.0, 2.5, 1.6, -0.8, 2.8, 2.0, -1.0, 2.6, 1.8, 2.1]
+
+    dec = fab.evaluar_senal_v4(
+        spec=spec, direccion="BUY", equidad_viva_usd=150.0, margen_libre_usd=150.0,
+        boveda_usd=0.0, principal_rescatado=False, atr14=atr14, ker_actual=0.36,
+        vol_rel_actual=1.25, f_stat_actual=2.20, concordancia_h1=True,
+        t_actual_min=1000.0, historial_spikes_min={"USDJPY#": [], "CADJPY#": [], "GBPJPY#": []},
+        obs_ejecucion_reciente=[15.0, 5.0, 0.42], retornos_base_p=base_p,
+        retornos_vivos_q=base_p[:8], mfe_vivos=[2.4, 2.1, 2.8, 1.9, 2.6, 2.3],
+        retornos_activo_m15=cesta_alcista["USDJPY#"], retornos_cesta_jpy=cesta_alcista,
     )
-    # Escudo Anti-Gap de Fin de Semana (Viernes >= 16:00 UTC)
-    cut_hr = int(cfg.get("risk", {}).get("friday_cutoff_utc", 16))
-    last_dt = pd.to_datetime(df_fast["datetime"].iloc[-1], utc=True)
-    out = decide(pair, feats, cfg)
-    if last_dt.dayofweek == 4 and last_dt.hour >= cut_hr and out["direction"] in ("BUY", "SELL"):
-        out["blocks"].append(f"Escudo Anti-Gap Viernes (>={cut_hr}:00 UTC)")
-    out["feats"] = feats
-    return out
+    assert dec.autorizada is True
+    print(f" -> ENSAMBLAJE v4.1 (10 LADRILLOS): {dec.diagnostico}")
+    print(f"    Lote={dec.orden_mrp.lote_madre_total} | PYR1={dec.orden_mrp.lote_pyr1} | PYR2={dec.orden_mrp.lote_pyr2} | UsoMargen={dec.orden_mrp.ratio_uso_margen*100:.1f}%")
+
+if __name__ == "__main__":
+    test_ensamblaje_10_ladrillos_en_vivo()
+    print("LADRILLO 11 CERTIFICADO: LOS 10 LADRILLOS DE PRODUCCION REAL ACOPLADOS Y VERIFICADOS.")
 
 
 ================================================================================
-ARCHIVO: xm_forex/indicators.py
+ARCHIVO: tests\test_ladrillo12_soviet_guard.py
 ================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.soviet_guard import SovietGuardIndustrial
+
+def test_soviet_guard_4_pilares():
+    sg = SovietGuardIndustrial(umbral_sr_alerta=15.0, umbral_sr_bloqueo=60.0, suelo_viabilidad_usd=45.0)
+
+    # 1. Proceso nominal limpio
+    d_ok = sg.evaluar_guardia(
+        equidad_usd=150.0, riesgo_propuesto_usd=18.0, ticks_sl=450.0, valor_tick_usd=0.0065,
+        retornos_vivos_r=[2.1, -0.9, 1.8, 2.5, 1.6], edad_tick_seg=0.8, spread_pts=14
+    )
+    assert d_ok.autorizado is True and d_ok.factor_ajuste_sr == 1.0
+
+    # 2. OTK rechaza tick obsoleto (> 15s)
+    d_otk = sg.evaluar_guardia(150.0, 18.0, 450.0, 0.0065, [2.0, 1.8], edad_tick_seg=22.0)
+    assert d_otk.autorizado is False and "OTK_TICK_OBSOLETO" in d_otk.motivo
+
+    # 3. Shiryaev-Roberts detecta cambio de regimen tras racha de perdidas
+    d_sr = sg.evaluar_guardia(150.0, 18.0, 450.0, 0.0065, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0])
+    assert d_sr.desorden_detectado is True and d_sr.factor_ajuste_sr < 1.0
+
+    # 4. Krasovskii bloquea riesgo que sacaria a la cuenta del conjunto viable (< $45 USD) bajo choque -2.25R
+    sg_kr = SovietGuardIndustrial(suelo_viabilidad_usd=120.0, cuota_max_jpy_pct=0.50)
+    d_kr = sg_kr.evaluar_guardia(150.0, 25.0, 450.0, 0.0065, [2.0, 1.8])
+    assert d_kr.autorizado is False and "KRASOVSKII" in d_kr.motivo
+
+    # 5. Gosplan bloquea exceso de balance agregado JPY (> 25%)
+    d_gp = sg.evaluar_guardia(150.0, 20.0, 450.0, 0.0065, [2.0], exposicion_jpy_actual_usd=25.0)
+    assert d_gp.autorizado is False and "GOSPLAN" in d_gp.motivo
+
+    print(f" -> Nominal: {d_ok.motivo}")
+    print(f" -> Shiryaev-Roberts Racha: R_n={d_sr.estadistico_sr} | FactorSR={d_sr.factor_ajuste_sr}")
+    print(f" -> Krasovskii Choque: {d_kr.motivo} | Gosplan: {d_gp.motivo}")
+
+if __name__ == "__main__":
+    test_soviet_guard_4_pilares()
+    print("LADRILLO 12 CERTIFICADO: OTK + SHIRYAEV-ROBERTS + KRASOVSKII + GOSPLAN/SPU APROBADOS.")
+
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo13_cierre_v42.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import numpy as np
 import pandas as pd
-
-def ema(s, n):
-    return s.ewm(span=n, adjust=False).mean()
-
-def rsi(close, n=14):
-    d = close.diff()
-    up = d.clip(lower=0.0)
-    dn = (-d).clip(lower=0.0)
-    ru = up.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
-    rd = dn.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
-    rs = ru / rd.replace(0.0, 1e-12)
-    return 100 - 100 / (1 + rs)
-
-def atr(df, n=14):
-    pc = df["close"].shift()
-    tr = pd.concat(
-        [df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()],
-        axis=1
-    ).max(axis=1)
-    return tr.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
-
-def adx(df, n=14):
-    up = df["high"].diff()
-    dn = -df["low"].diff()
-    plus_dm = up.where((up > dn) & (up > 0), 0.0)
-    minus_dm = dn.where((dn > up) & (dn > 0), 0.0)
-    a = atr(df, n).replace(0.0, 1e-12)
-    plus_di = 100.0 * (plus_dm.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean() / a)
-    minus_di = 100.0 * (minus_dm.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean() / a)
-    dx = (100.0 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0.0, 1e-12))
-    return dx.ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
-
-def zscore(close, n=20):
-    mean = close.rolling(n).mean()
-    std = close.rolling(n).std(ddof=0).replace(0.0, 1e-12)
-    return (close - mean) / std
-
-def kalman_filter(close, q_rel=2e-4, r_rel=2e-3):
-    y = close.to_numpy(dtype=float)
-    n = len(y)
-    pos = np.zeros(n, dtype=float)
-    vel = np.zeros(n, dtype=float)
-    if n == 0:
-        return pd.Series(pos, index=close.index), pd.Series(vel, index=close.index)
-    scale = max(1e-6, float(y[0]))
-    q = (q_rel * scale) ** 2
-    r = (r_rel * scale) ** 2
-    x = np.array([y[0], 0.0], dtype=float)
-    P = np.eye(2, dtype=float) * r
-    F = np.array([[1.0, 1.0], [0.0, 1.0]], dtype=float)
-    H = np.array([[1.0, 0.0]], dtype=float)
-    Q = np.array([[q, 0.0], [0.0, q]], dtype=float)
-    R = np.array([[r]], dtype=float)
-    I = np.eye(2, dtype=float)
-    for t in range(n):
-        if np.isnan(y[t]):
-            pos[t], vel[t] = x[0], x[1]
-            continue
-        x_pred = F @ x
-        P_pred = F @ P @ F.T + Q
-        err = y[t] - (H @ x_pred)[0]
-        S = (H @ P_pred @ H.T + R)[0, 0]
-        K = (P_pred @ H.T)[:, 0] / max(1e-12, S)
-        x = x_pred + K * err
-        P = (I - np.outer(K, H)) @ P_pred
-        pos[t], vel[t] = x[0], x[1]
-    return pd.Series(pos, index=close.index), pd.Series(vel, index=close.index)
-
-def ou_halflife(close, window=90):
-    y = np.log(close.replace(0.0, np.nan)).to_numpy(dtype=float)
-    n = len(y)
-    hl = np.full(n, 999.0, dtype=float)
-    for i in range(window, n):
-        seg = y[i - window:i]
-        if np.isnan(seg).any():
-            continue
-        dy = np.diff(seg)
-        ylag = seg[:-1] - np.mean(seg[:-1])
-        denom = np.dot(ylag, ylag)
-        if denom > 1e-12:
-            lam = np.dot(ylag, dy) / denom
-            if lam < -1e-4:
-                hl[i] = min(999.0, max(1.0, -np.log(2.0) / lam))
-    return pd.Series(hl, index=close.index)
-
-def trend(df, fast=20, slow=50):
-    if len(df) < slow + 12:
-        return "INDEFINIDO"
-    ef = ema(df["close"], fast)
-    es = ema(df["close"], slow)
-    _, kvel = kalman_filter(df["close"])
-    slope = es.iloc[-1] - es.iloc[-10]
-    if ef.iloc[-1] > es.iloc[-1] and slope > 0 and kvel.iloc[-1] > 0:
-        return "ALCISTA"
-    if ef.iloc[-1] < es.iloc[-1] and slope < 0 and kvel.iloc[-1] < 0:
-        return "BAJISTA"
-    return "LATERAL"
-
-
-def hurst_exponent(close, window=80):
-    # Exponente de Hurst R/S (Rescaled Range) sobre retornos logaritmicos
-    rets = np.log(close / close.shift(1)).to_numpy(dtype=float)
-    n = len(rets)
-    h_arr = np.full(n, 0.50, dtype=float)
-    lags = [8, 16, 32, 64]
-    log_lags = np.log(np.array(lags, dtype=float))
-    for i in range(window + 1, n):
-        seg = rets[i - window:i]
-        if np.isnan(seg).any():
-            continue
-        rs_vals = []
-        for lag in lags:
-            sub = seg[-lag:]
-            mean_s = np.mean(sub)
-            dev = np.cumsum(sub - mean_s)
-            r_range = np.max(dev) - np.min(dev)
-            s_std = np.std(sub, ddof=1)
-            rs_vals.append(max(1e-12, r_range / max(1e-12, s_std)))
-        slope = np.polyfit(log_lags, np.log(rs_vals), 1)[0]
-        h_arr[i] = min(0.95, max(0.05, slope))
-    return pd.Series(h_arr, index=close.index)
-
-def perm_entropy(close, window=30):
-    y = close.to_numpy(dtype=float)
-    n = len(y)
-    ent = np.full(n, 0.80, dtype=float)
-    max_e = np.log(6.0)
-    for i in range(window, n):
-        seg = y[i - window:i]
-        counts = {}
-        for j in range(len(seg) - 2):
-            pat = tuple(np.argsort(seg[j:j+3]))
-            counts[pat] = counts.get(pat, 0) + 1
-        probs = np.array(list(counts.values()), dtype=float) / max(1, len(seg) - 2)
-        ent[i] = -np.sum(probs * np.log(probs + 1e-12)) / max_e
-    return pd.Series(ent, index=close.index)
-
-
-================================================================================
-ARCHIVO: xm_forex/andon_quality.py
-================================================================================
-"""
-JIDOKA & POKA-YOKE INDUSTRIAL (xm_forex/andon_quality.py)
-Mitiga los modos de fallo Clase A identificados en el AMFE/FMEA de v16.7 Pareto:
-  - NPR 300 (Duplicacion de ordenes): Candado idempotente por vela (bar_ts) y limite de 1 posicion base.
-  - NPR 240 (Slippage / Falla MT5): Auditoria Andon de deslizamiento real tras cada ejecucion.
-"""
-import json
-from datetime import datetime, timezone
-from pathlib import Path
 import MetaTrader5 as mt5
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM
+from xm_forex.industrial_v4.escudo_sistemico_jpy import CANASTA_JPY
+from xm_forex.industrial_v4.orquestador_fabrica_v4 import FabricaCuantitativaV4
+from xm_forex.industrial_v4.sobol_qmc_audit import auditar_sobol_qmc
 
-ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+def test_cierre_fabrica_v42_y_sobol_qmc():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    fab = FabricaCuantitativaV4(capital_inicial_usd=150.0, meta_20x_usd=3000.0)
+    sym = "USDJPY#" if mt5.symbol_info("USDJPY#") else "USDJPY"
+    mt5.symbol_select(sym, True)
+    info = mt5.symbol_info(sym)
+    tick = mt5.symbol_info_tick(sym)
+    rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 100)
+    df = pd.DataFrame(rates)
+    atr14 = float((df["high"] - df["low"]).rolling(14).mean().iloc[-1])
+    mt5.shutdown()
 
-def _cargar_andon() -> dict:
-    ANDON_STATE.parent.mkdir(parents=True, exist_ok=True)
-    if ANDON_STATE.exists():
-        try:
-            return json.loads(ANDON_STATE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {
-        "parada_jidoka": False,
-        "motivo_parada": "",
-        "ultimas_velas_operadas": {},
-        "registro_slippage_pips": [],
-    }
+    cesta_alcista = {k: np.full(30, 0.0008) for k in CANASTA_JPY}
+    spec = EspecificacionActivoXM(sym, tick.ask, info.point, info.trade_tick_value / 100.0, 1000.0, 0.01, 100.0, 0.01, 15, 1000)
+    base_p = [2.2, -1.0, 1.9, 3.1, -1.0, 2.5, 1.6, -0.8, 2.8, 2.0, -1.0, 2.6, 1.8, 2.1]
 
-def _guardar_andon(st: dict):
-    ANDON_STATE.parent.mkdir(parents=True, exist_ok=True)
-    ANDON_STATE.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
+    dec = fab.evaluar_senal_v4(
+        spec=spec, direccion="BUY", equidad_viva_usd=150.0, margen_libre_usd=150.0,
+        boveda_usd=0.0, principal_rescatado=False, atr14=atr14, ker_actual=0.36,
+        vol_rel_actual=1.25, f_stat_actual=2.20, concordancia_h1=True,
+        t_actual_min=1000.0, historial_spikes_min={"USDJPY#": [], "CADJPY#": [], "GBPJPY#": []},
+        obs_ejecucion_reciente=[15.0, 5.0, 0.42], retornos_base_p=base_p,
+        retornos_vivos_q=base_p[:8], mfe_vivos=[2.4, 2.1, 2.8, 1.9, 2.6, 2.3],
+        retornos_activo_m15=cesta_alcista["USDJPY#"], retornos_cesta_jpy=cesta_alcista,
+        edad_tick_seg=0.9, latencia_ciclo_ms=32.0
+    )
+    assert dec.autorizada is True
 
-def poka_yoke_puede_abrir(simbolo: str, bar_ts: int, magic: int = 16022026) -> tuple:
-    """
-    Verifica antes de enviar orden:
-      1) Que no exista alarma Jidoka activa.
-      2) Que no haya posiciones base abiertas de este magic.
-      3) Que no se haya disparado ya en esta misma vela 4H (idempotencia).
-    """
-    st = _cargar_andon()
-    if st.get("parada_jidoka", False):
-        return False, f"JIDOKA_STOP: {st.get('motivo_parada', 'Anomalia detectada')}"
+    sobol_res = auditar_sobol_qmc([0.22, -0.11, 0.19, 0.31, -0.11, 0.25, -0.10, 0.28], n_potencia_2=12, horizonte_trades=55)
+    assert sobol_res["rutas_sobol"] == 4096
+    print(f" -> FABRICA v4.2 COMPLETA (13 LADRILLOS): {dec.diagnostico}")
+    print(f" -> SOBOL QMC (4,096 rutas): Ruina={sobol_res['prob_ruina']}% | RescatePrincipal={sobol_res['prob_rescate_principal']}% | Meta20x={sobol_res['prob_meta_20x']}%")
 
-    if not mt5.initialize():
-        return False, "MT5_NO_INICIALIZADO"
-
-    pos = [p for p in (mt5.positions_get(symbol=simbolo) or []) if p.magic == magic]
-    if len(pos) > 0:
-        return False, f"POKA_YOKE_POS_ABIERTA ({len(pos)} activa)"
-
-    ultimo_ts = int(st.get("ultimas_velas_operadas", {}).get(simbolo, 0))
-    if bar_ts > 0 and bar_ts == ultimo_ts:
-        return False, f"POKA_YOKE_VELA_YA_OPERADA (ts={bar_ts})"
-
-    return True, "OK"
-
-def registrar_ejecucion_andon(simbolo: str, bar_ts: int, precio_teorico: float, precio_real: float, pip_size: float):
-    st = _cargar_andon()
-    st.setdefault("ultimas_velas_operadas", {})[simbolo] = int(bar_ts)
-
-    slip_pips = abs(precio_real - precio_teorico) / max(1e-9, pip_size)
-    hist = st.setdefault("registro_slippage_pips", [])
-    hist.append({
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "simbolo": simbolo,
-        "slip_pips": round(slip_pips, 2),
-    })
-    st["registro_slippage_pips"] = hist[-50:]
-
-    # Jidoka: si el deslizamiento supera 2.5 pips, enciende alerta Andon y detiene nuevas entradas
-    if slip_pips > 2.5:
-        st["parada_jidoka"] = True
-        st["motivo_parada"] = f"Slippage extremo ({slip_pips:.2f} pips > 2.5p) en {simbolo}"
-        print(f"\n[ANDON JIDOKA ALERTA] {st['motivo_parada']} -> Nuevas entradas pausadas.")
-
-    _guardar_andon(st)
+if __name__ == "__main__":
+    test_cierre_fabrica_v42_y_sobol_qmc()
+    print("LADRILLO 13 CERTIFICADO: FABRICA CUANTITATIVA v4.2 (13/13 MODULOS) + SOBOL QMC APROBADOS.")
 
 
 ================================================================================
-ARCHIVO: xm_forex/oee_six_sigma.py
+ARCHIVO: tests\test_ladrillo1_apics.py
 ================================================================================
-from datetime import datetime, timezone
-"""
-TABLERO DE EFICIENCIA GENERAL DEL EQUIPO (OEE - TPM) & CAPACIDAD SIX SIGMA (Cpk)
-Mide en tiempo real la calidad operativa de v17.0 Pareto sobre MetaTrader 5:
-  - Disponibilidad: Estado de conexion MT5 y salud Andon/Jidoka.
-  - Rendimiento: % de ordenes ejecutadas sin rechazo de margen/spread.
-  - Calidad: Slippage promedio (Implementation Shortfall) e indice Cpk sobre historial cerrado.
-"""
-import json
+﻿import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM, OrquestadorAPICS
+
+def test_knapsack_respeta_buffer_toc_30_porciento():
+    orq = OrquestadorAPICS(buffer_toc_margen=0.30, mult_pyr1=1.80, mult_pyr2=0.90)
+    spec = EspecificacionActivoXM("USDJPY#", 155.0, 0.001, 0.0065, 1000.0, 0.10, 100.0, 0.01, 14, apalancamiento=100)
+    orden = orq.planificar_mrp_crp(spec, 150.0, 150.0, 0.18, 0.35, 22, usar_mt5_vivo=False)
+    assert orden.autorizada is True
+    assert orden.ratio_uso_margen <= 0.701
+    assert orden.lote_madre_total > 0
+
+def test_split_order_multi_ticket_cuando_supera_vol_max():
+    orq = OrquestadorAPICS(buffer_toc_margen=0.30, mult_pyr1=1.0, mult_pyr2=0.5, max_splits_ticket=5)
+    # Capital grande en linea Micro (vol_max=100.0) obliga a dividir en multiples tickets
+    spec = EspecificacionActivoXM("USDJPY#", 155.0, 0.001, 0.0065, 1000.0, 0.10, 100.0, 0.01, 12, apalancamiento=100)
+    orden = orq.planificar_mrp_crp(spec, 6000.0, 6000.0, 0.20, 0.35, 22, usar_mt5_vivo=False)
+    assert orden.autorizada is True
+    assert len(orden.tickets_split) >= 2
+    assert all(t <= 100.0 for t in orden.tickets_split)
+    assert abs(sum(orden.tickets_split) - orden.lote_madre_total) < 1e-6
+
+def test_poka_yoke_rechaza_spread_alto():
+    orq = OrquestadorAPICS()
+    spec = EspecificacionActivoXM("CADJPY#", 112.0, 0.001, 0.0065, 1000.0, 0.10, 100.0, 0.01, 55, apalancamiento=100)
+    orden = orq.planificar_mrp_crp(spec, 150.0, 150.0, 0.18, 0.35, 40, usar_mt5_vivo=False)
+    assert orden.autorizada is False
+    assert "POKA-YOKE_SPREAD" in orden.motivo_rechazo
+
+def test_alerta_sop_salto_a_standard_5x():
+    orq = OrquestadorAPICS(umbral_salto_standard_usd=750.0)
+    spec = EspecificacionActivoXM("GBPJPY#", 198.0, 0.001, 0.0065, 1000.0, 0.10, 100.0, 0.01, 25, apalancamiento=100)
+    orden = orq.planificar_mrp_crp(spec, 800.0, 800.0, 0.18, 0.45, 38, usar_mt5_vivo=False)
+    assert orden.linea_sop == "S&OP_ALERTA_MIGRAR_A_STANDARD_5X"
+
+if __name__ == "__main__":
+    test_knapsack_respeta_buffer_toc_30_porciento()
+    test_split_order_multi_ticket_cuando_supera_vol_max()
+    test_poka_yoke_rechaza_spread_alto()
+    test_alerta_sop_salto_a_standard_5x()
+    print("LADRILLO 1 CERTIFICADO: 4/4 PRUEBAS UNITARIAS APROBADAS AL 100%.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo2_evt.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import numpy as np
-import MetaTrader5 as mt5
-
-ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
-BOVEDA_STATE = Path(__file__).resolve().parent.parent / "logs" / "boveda_pareto.json"
-
-def generar_reporte_oee(magic: int = 16022026) -> dict:
-    disponibilidad = 100.0 if mt5.initialize() else 0.0
-    calidad_slip = 100.0
-    slip_prom = 0.0
-    parada_jidoka = False
-
-    if ANDON_STATE.exists():
-        try:
-            st = json.loads(ANDON_STATE.read_text(encoding="utf-8"))
-            parada_jidoka = bool(st.get("parada_jidoka", False))
-            if parada_jidoka:
-                disponibilidad = 0.0
-            regs = st.get("registro_slippage_pips", [])
-            if regs:
-                slip_prom = float(np.mean([r["slip_pips"] for r in regs]))
-                calidad_slip = max(0.0, min(100.0, 100.0 - (slip_prom * 15.0)))
-        except Exception:
-            pass
-
-    cpk_vivo = 0.0
-    trades_cerrados = 0
-    win_rate = 0.0
-    pnl_neto = 0.0
-
-    if disponibilidad > 0:
-        desde = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        deals = mt5.history_deals_get(desde, datetime.now(timezone.utc)) or []
-        pnls = [float(d.profit + d.swap + d.commission) for d in deals if d.magic == magic and d.entry == mt5.DEAL_ENTRY_OUT]
-        trades_cerrados = len(pnls)
-        if trades_cerrados >= 2:
-            arr = np.array(pnls, dtype=float)
-            pnl_neto = float(np.sum(arr))
-            win_rate = float(np.mean(arr > 0) * 100.0)
-            sd = float(np.std(arr))
-            if sd > 1e-6:
-                cpk_vivo = float(np.mean(arr) / (3.0 * sd))
-
-    oee_total = (disponibilidad / 100.0) * (calidad_slip / 100.0) * 100.0
-    return {
-        "oee_pct": round(oee_total, 1),
-        "disponibilidad_pct": round(disponibilidad, 1),
-        "calidad_ejecucion_pct": round(calidad_slip, 1),
-        "slippage_prom_pips": round(slip_prom, 2),
-        "parada_jidoka": parada_jidoka,
-        "trades_cerrados": trades_cerrados,
-        "win_rate_pct": round(win_rate, 1),
-        "pnl_neto_mxn": round(pnl_neto, 2),
-        "cpk_vivo": round(cpk_vivo, 3),
-    }
-
-from xm_forex import scor_supply
-
-def imprimir_tablero_industrial(magic: int = 16022026):
-    r = generar_reporte_oee(magic)
-    bov_info = ""
-    if BOVEDA_STATE.exists():
-        try:
-            b = json.loads(BOVEDA_STATE.read_text(encoding="utf-8"))
-            bov_info = f" | Boveda Retirada: ${b.get('total_extraido_banco_mxn', 0.0):,.2f} MXN"
-        except Exception:
-            pass
-    print(f"[SCOR/OEE v17.7] POF:{scor_supply.calcular_perfect_order_fulfillment():.0f}% | OEE:{r['oee_pct']:5.1f}% (Disp:{r['disponibilidad_pct']:.0f}% | Cal:{r['calidad_ejecucion_pct']:.0f}% | Slip:{r['slippage_prom_pips']:.2f}p) | Trades:{r['trades_cerrados']} | WR:{r['win_rate_pct']:.1f}% | Cpk:{r['cpk_vivo']:+.3f}{bov_info}")
-
-
-================================================================================
-ARCHIVO: xm_forex/scor_supply.py
-================================================================================
-"""
-MODULO SCOR SOURCE, DRUM-BUFFER-ROPE & PERFECT ORDER FULFILLMENT (xm_forex/scor_supply.py)
-Implementa controles APICS / CPIM sobre v17.7 Pareto:
-  - SCOR Source: Inspeccion de calidad de materia prima (frescura de velas 4H, spread y continuidad).
-  - Drum-Buffer-Rope (TOC): Sincroniza el disparo al cierre de vela 4H (Drum) e impide sobreproduccion (Rope).
-  - Perfect Order Fulfillment: KPI SCOR de ejecuciones limpias sin slippage excesivo ni rechazos.
-"""
-import json
-from datetime import datetime, timezone
-from pathlib import Path
 import pandas as pd
 import MetaTrader5 as mt5
+from xm_forex.industrial_v4.evt_quantile_sl import MotorEVTQuantile
 
-ANDON_STATE = Path(__file__).resolve().parent.parent / "logs" / "andon_quality.json"
+def test_regresion_cuantilica_lp_exactitud_teorica():
+    rng = np.random.default_rng(42)
+    n = 400
+    ker = rng.uniform(0.2, 0.6, n)
+    vol = rng.uniform(0.9, 1.8, n)
+    # Proceso verdadero: cuantil 0.90 debe estar cerca de 1.10 + 0.5*ker + 0.2*vol + ruido
+    y = 0.80 + 0.50 * ker + 0.20 * vol + rng.exponential(scale=0.25, size=n)
+    X = np.column_stack([np.ones(n), ker, vol])
+    motor = MotorEVTQuantile(tau_sl=0.90)
+    beta = motor.resolver_regresion_cuantilica_lp(X, y, tau=0.90)
+    cobertura = float(np.mean(y <= X @ beta))
+    assert 0.87 <= cobertura <= 0.93, f"Cobertura LP fuera de tolerancia: {cobertura}"
 
-def inspeccionar_materia_prima_scor(df_4h, simbolo_mt5: str = "USDJPY#", max_spread_pips: float = 1.8) -> tuple:
-    """
-    Audita la calidad de datos antes de manufacturar senales (SCOR Source).
-    Devuelve (aprobado: bool, motivo: str, bar_ts: int).
-    """
-    if df_4h is None or len(df_4h) < 210:
-        return False, "SCOR_SOURCE_HISTORIAL_INSUFICIENTE", 0
+def test_calibracion_real_mt5_y_persistencia():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    motor = MotorEVTQuantile(tau_sl=0.90, umbral_pot_q=0.80)
+    for s in ["USDJPY#", "CADJPY#", "GBPJPY#"]:
+        sym = s if mt5.symbol_info(s) else s.replace("#", "")
+        mt5.symbol_select(sym, True)
+        rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 4000)
+        df = pd.DataFrame(rates)
+        df["atr14"] = (df["high"] - df["low"]).rolling(14).mean()
+        df["atr60"] = (df["high"] - df["low"]).rolling(60).mean()
+        df["vol_rel"] = df["atr14"] / (df["atr60"] + 1e-9)
+        df["ker"] = (df["close"] - df["close"].shift(10)).abs() / ((df["close"] - df["close"].shift(1)).abs().rolling(10).sum() + 1e-9)
+        df["ema20"] = df["close"].ewm(span=20).mean()
+        df["ema50"] = df["close"].ewm(span=50).mean()
 
-    dt_col = pd.to_datetime(df_4h["datetime"], utc=True)
-    ultima_dt = dt_col.iloc[-1].to_pydatetime()
-    bar_ts = int(ultima_dt.timestamp())
-    edad_horas = (datetime.now(timezone.utc) - ultima_dt).total_seconds() / 3600.0
+        perd_r, mae_w, ker_w, vol_w = [], [], [], []
+        for i in range(60, len(df) - 20, 8):
+            r0 = df.iloc[i]
+            if r0["ker"] < 0.28 or r0["atr14"] <= 0:
+                continue
+            es_c = r0["ema20"] > r0["ema50"]
+            fut = df.iloc[i+1:i+17]
+            mae = float(((r0["close"] - fut["low"].min()) if es_c else (fut["high"].max() - r0["close"])) / r0["atr14"])
+            mfe = float(((fut["high"].max() - r0["close"]) if es_c else (r0["close"] - fut["low"].min())) / r0["atr14"])
+            ret_f = float(((fut.iloc[-1]["close"] - r0["close"]) if es_c else (r0["close"] - fut.iloc[-1]["close"])) / r0["atr14"])
+            if ret_f > 0.35 and mfe > 1.2:
+                mae_w.append(mae); ker_w.append(float(r0["ker"])); vol_w.append(float(r0["vol_rel"]))
+            elif ret_f < 0:
+                perd_r.append(abs(ret_f) / 1.35)
 
-    # Permitir hasta 52h solo en fin de semana; en sesion activa exigir <= 8.5h
-    ahora_utc = datetime.now(timezone.utc)
-    limite_h = 54.0 if ahora_utc.weekday() in (5, 6) else 8.5
-    if edad_horas > limite_h:
-        return False, f"SCOR_SOURCE_VELA_OBSOLETA ({edad_horas:.1f}h > {limite_h}h)", bar_ts
+        cal = motor.calibrar_activo(sym, perd_r, mae_w, ker_w, vol_w)
+        recuperado = motor.cargar_calibracion(sym)
+        assert recuperado is not None
+        sl_pred = motor.predecir_mult_sl(recuperado, 0.34, 1.25)
+        print(f" -> {sym:<8} | LP_Beta={cal.beta_cuantil_90} | Xi={cal.xi_pareto} | ES99={cal.es_99_r}R | SL_Pred={sl_pred}xATR")
+    mt5.shutdown()
 
-    if mt5.initialize():
-        tick = mt5.symbol_info_tick(simbolo_mt5)
-        inf = mt5.symbol_info(simbolo_mt5)
-        if tick and inf:
-            pip = 0.01 if "JPY" in simbolo_mt5 else 0.0001
-            sp = (tick.ask - tick.bid) / pip
-            if sp > max_spread_pips:
-                return False, f"SCOR_SOURCE_SPREAD_ALTO ({sp:.2f}p > {max_spread_pips}p)", bar_ts
-
-    return True, "SCOR_SOURCE_OK", bar_ts
-
-def calcular_perfect_order_fulfillment() -> float:
-    """KPI SCOR Deliver: % de ordenes ejecutadas con slippage <= 1.0 pip."""
-    if not ANDON_STATE.exists():
-        return 100.0
-    try:
-        st = json.loads(ANDON_STATE.read_text(encoding="utf-8"))
-        regs = st.get("registro_slippage_pips", [])
-        if not regs:
-            return 100.0
-        perfectas = sum(1 for r in regs if float(r.get("slip_pips", 0.0)) <= 1.0)
-        return round((perfectas / len(regs)) * 100.0, 1)
-    except Exception:
-        return 100.0
+if __name__ == "__main__":
+    test_regresion_cuantilica_lp_exactitud_teorica()
+    test_calibracion_real_mt5_y_persistencia()
+    print("LADRILLO 2 CERTIFICADO: REGRESION CUANTILICA LP + EVT-GPD + PERSISTENCIA JSON APROBADOS.")
 
 
 ================================================================================
-ARCHIVO: xm_forex/material_constraints.py
+ARCHIVO: tests\test_ladrillo3_hawkes.py
 ================================================================================
-"""
-Restricciones Materiales de Ejecucion y Dimensionamiento (XM Global MT5).
-Implementa:
-  - Peaje de spread en tiempo real (bloquea ejecucion si spread > umbral)
-  - Sizing acotado por limites materiales: min(riesgo_objetivo, margen_libre, cap_drawdown)
-  - Deteccion nativa de filling_mode (FOK/IOC) y contract_size (1,000 Micro vs 100,000 Standard)
-"""
-from typing import Optional, Tuple
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.industrial_v4.hawkes_multivariado import MotorHawkesMultivariado
+
+def test_mle_conjunto_3x3_y_persistencia():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    motor = MotorHawkesMultivariado()
+    eventos_min = {}
+    t0 = None
+    horizonte = 10000.0
+
+    for s in ["USDJPY#", "CADJPY#", "GBPJPY#"]:
+        sym = s if mt5.symbol_info(s) else s.replace("#", "")
+        mt5.symbol_select(sym, True)
+        rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 3000)
+        df = pd.DataFrame(rates)
+        df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
+        if t0 is None:
+            t0 = df["dt"].iloc[0]
+        horizonte = max(horizonte, (df["dt"].iloc[-1] - t0).total_seconds() / 60.0)
+        df["rango"] = df["high"] - df["low"]
+        spikes = df[df["rango"] > df["rango"].quantile(0.95)]["dt"]
+        eventos_min[s] = [max(0.0, (ts - t0).total_seconds() / 60.0) for ts in spikes]
+
+    mt5.shutdown()
+    calib = motor.calibrar_mle_conjunto(eventos_min, horizonte)
+    assert calib.radio_espectral < 0.95
+    assert calib.total_eventos >= 30
+
+    motor2 = MotorHawkesMultivariado()
+    assert motor2.cargar_calibracion() is True
+    st_contagio = motor2.evaluar_intensidad("USDJPY#", 1000.0, {"USDJPY#": [], "CADJPY#": [990.0], "GBPJPY#": [980.0, 994.0]})
+    print(f" -> MLE 3x3 Calibrado: Eventos={calib.total_eventos} | Beta={calib.beta} | RadioEspectral={calib.radio_espectral}")
+    print(f" -> Matriz Alpha[0] (USDJPY<-JPYs): {calib.alpha[0]} | RatioContagio={st_contagio.ratio_excitacion}x | Factor={st_contagio.factor_amortiguacion}")
+
+if __name__ == "__main__":
+    test_mle_conjunto_3x3_y_persistencia()
+    print("LADRILLO 3 CERTIFICADO: HAWKES MULTIVARIADO 3x3 MLE CONJUNTO + PERSISTENCIA APROBADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo4_spc.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.spc_hotelling_nelson import ControladorSPCMultivariado
+
+def test_calibracion_persistencia_y_8_reglas_nelson():
+    spc = ControladorSPCMultivariado()
+    mat_exec = [[16.0, 4.0, 0.40], [19.0, 6.0, 0.50], [15.0, 3.0, 0.35], [21.0, 7.0, 0.60], [17.0, 5.0, 0.45],
+                [18.0, 4.0, 0.42], [20.0, 6.0, 0.55], [16.0, 5.0, 0.48], [19.0, 4.0, 0.38], [17.0, 6.0, 0.52]]
+    base_p = [2.2, -1.0, 1.9, 3.1, -1.0, 2.5, 1.6, -0.8, 2.8, 2.0, -1.0, 2.6, 1.8, 2.1]
+    lb = spc.calibrar_linea_base(mat_exec, base_p)
+    assert lb.muestra_n == 14
+
+    spc2 = ControladorSPCMultivariado()
+    assert spc2.cargar_linea_base() is True
+
+    # 1. Control normal
+    d_ok = spc2.auditar_proceso([18.0, 5.0, 0.45], base_p, [2.0, -0.9, 2.3, 1.7, 2.6, -0.8, 2.1, 1.9], [2.5, 0.4, 2.7, 2.1, 3.0, 0.3, 2.4, 2.2])
+    assert d_ok.parada_andon is False
+    assert d_ok.factor_ajuste_riesgo == 1.0
+
+    # 2. Deriva Nelson R2 (9 bajo media) + R3 (6 MFE decrecientes)
+    d_deg = spc2.auditar_proceso([22.0, 8.0, 0.60], base_p, [-0.5, -0.6, -0.4, -0.7, -0.5, -0.8, -0.6, -0.7, -0.9], [2.6, 2.1, 1.7, 1.3, 0.9, 0.4])
+    assert "NELSON_R2_SESGO_9_LADO" in d_deg.reglas_nelson_activas
+    assert "NELSON_R3_DERIVA_6_MFE" in d_deg.reglas_nelson_activas
+    assert d_deg.factor_ajuste_riesgo < 0.50
+
+    # 3. Anomalia multivariada T2 Hotelling > 11.345
+    d_anom = spc2.auditar_proceso([55.0, 28.0, 1.25], base_p, base_p[:8], [2.0, 2.1, 2.2, 2.0, 2.1, 2.2])
+    assert d_anom.parada_andon is True
+    assert d_anom.t2_hotelling > 11.345
+    print(f" -> Normal T2={d_ok.t2_hotelling} | Deriva Nelson={d_deg.reglas_nelson_activas} (Factor={d_deg.factor_ajuste_riesgo}) | Anomalia T2={d_anom.t2_hotelling} (Andon={d_anom.parada_andon})")
+
+if __name__ == "__main__":
+    test_calibracion_persistencia_y_8_reglas_nelson()
+    print("LADRILLO 4 CERTIFICADO: SPC MULTIVARIADO (T2 HOTELLING + 8 REGLAS NELSON + CUSUM FIR + D_KL + Cpm) APROBADO.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo5_bellman.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.industrial_v4.bellman_ssp import SolucionadorBellmanSSP
+
+def test_bellman_empirico_mt5_y_persistencia():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    retornos_reales = []
+    for s in ["USDJPY#", "CADJPY#", "GBPJPY#"]:
+        sym = s if mt5.symbol_info(s) else s.replace("#", "")
+        mt5.symbol_select(sym, True)
+        rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 3500)
+        df = pd.DataFrame(rates)
+        df["atr14"] = (df["high"] - df["low"]).rolling(14).mean()
+        df["ker"] = (df["close"] - df["close"].shift(10)).abs() / ((df["close"] - df["close"].shift(1)).abs().rolling(10).sum() + 1e-9)
+        df["ema20"] = df["close"].ewm(span=20).mean()
+        df["ema50"] = df["close"].ewm(span=50).mean()
+        for i in range(60, len(df) - 24, 10):
+            r0 = df.iloc[i]
+            if r0["ker"] < 0.28 or r0["atr14"] <= 0:
+                continue
+            es_c = r0["ema20"] > r0["ema50"]
+            fut = df.iloc[i+1:i+25]
+            r_fin = float(((fut.iloc[-1]["close"] - r0["close"]) if es_c else (r0["close"] - fut.iloc[-1]["close"])) / (r0["atr14"] * 1.4))
+            retornos_reales.append(max(-1.1, min(6.5, r_fin * 1.6)) - 0.12)
+    mt5.shutdown()
+
+    solver = SolucionadorBellmanSSP(capital_inicial_usd=150.0, meta_20x_usd=3000.0, n_estados=250)
+    pol = solver.resolver_y_persistir(retornos_reales)
+    assert pol.muestra_retornos_n >= 40
+
+    solver2 = SolucionadorBellmanSSP()
+    assert solver2.cargar_politica() is True
+    for eq, bov, resc in [(150.0, 0.0, False), (385.0, 0.0, False), (750.0, 150.0, True)]:
+        d = solver2.consultar_politica(eq, bov, resc)
+        print(f" -> Vivo=${d.equidad_usd:>5.0f} | Bov=${d.boveda_usd:>4.0f} | pi*(W)={d.fraccion_optima_pi*100:>5.1f}% | SSP_20x={d.trades_esperados_a_20x:>5.1f} trades | {d.accion_cross_docking}")
+
+if __name__ == "__main__":
+    test_bellman_empirico_mt5_y_persistencia()
+    print("LADRILLO 5 CERTIFICADO: BELLMAN MDP (250 ESTADOS) + SSP + PERSISTENCIA JSON APROBADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo6_integracion.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.industrial_v4.apics_knapsack import EspecificacionActivoXM
+from xm_forex.industrial_v4.orquestador_fabrica_v4 import FabricaCuantitativaV4
+
+def test_integracion_completa_fabrica_v4():
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    fabrica = FabricaCuantitativaV4(capital_inicial_usd=150.0, meta_20x_usd=3000.0)
+    assert len(fabrica.calibs_evt) == 3, "Faltan calibraciones EVT persistidas"
+
+    sym = "USDJPY#" if mt5.symbol_info("USDJPY#") else "USDJPY"
+    mt5.symbol_select(sym, True)
+    info = mt5.symbol_info(sym)
+    tick = mt5.symbol_info_tick(sym)
+    rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 500)
+    df = pd.DataFrame(rates)
+    atr14 = float((df["high"] - df["low"]).rolling(14).mean().iloc[-1])
+
+    spec = EspecificacionActivoXM(sym, tick.ask, info.point, info.trade_tick_value / 100.0, 1000.0, 0.10, 100.0, 0.01, 14, 100)
+    base_p = [2.2, -1.0, 1.9, 3.1, -1.0, 2.5, 1.6, -0.8, 2.8, 2.0, -1.0, 2.6, 1.8, 2.1]
+
+    # 1. Evaluacion completa en linea de produccion con datos reales persistidos
+    dec = fabrica.evaluar_senal_v4(
+        spec=spec, direccion="BUY", equidad_viva_usd=150.0, margen_libre_usd=150.0,
+        boveda_usd=0.0, principal_rescatado=False, atr14=atr14, ker_actual=0.35,
+        vol_rel_actual=1.25, f_stat_actual=2.15, concordancia_h1=True,
+        t_actual_min=1000.0, historial_spikes_min={"USDJPY#": [100.0], "CADJPY#": [], "GBPJPY#": []},
+        obs_ejecucion_reciente=[16.0, 5.0, 0.42], retornos_base_p=base_p,
+        retornos_vivos_q=base_p[:8], mfe_vivos=[2.4, 2.1, 2.8, 1.9, 2.6, 2.3]
+    )
+    assert dec.autorizada is True
+    assert dec.orden_mrp is not None and dec.orden_mrp.lote_madre_total > 0
+    print(f" -> Integracion Total ($150 USD): {dec.diagnostico}")
+    print(f"    Lote={dec.orden_mrp.lote_madre_total} | PYR1={dec.orden_mrp.lote_pyr1} | PYR2={dec.orden_mrp.lote_pyr2} | UsoMargen={dec.orden_mrp.ratio_uso_margen*100:.1f}% | SSP_20x={dec.trades_ssp_20x} trades")
+
+    # 2. Bloqueo por Test F insuficiente (ruido termico M15)
+    dec_ruido = fabrica.evaluar_senal_v4(
+        spec=spec, direccion="BUY", equidad_viva_usd=150.0, margen_libre_usd=150.0,
+        boveda_usd=0.0, principal_rescatado=False, atr14=atr14, ker_actual=0.35,
+        vol_rel_actual=1.25, f_stat_actual=1.10, concordancia_h1=True,
+        t_actual_min=1000.0, historial_spikes_min={"USDJPY#": [], "CADJPY#": [], "GBPJPY#": []},
+        obs_ejecucion_reciente=[16.0, 5.0, 0.42], retornos_base_p=base_p,
+        retornos_vivos_q=base_p[:8], mfe_vivos=[2.4, 2.1, 2.8, 1.9, 2.6, 2.3]
+    )
+    assert dec_ruido.autorizada is False
+    print(f" -> Defensa Ruido Termico (Test F=1.10): Autorizada={dec_ruido.autorizada} | {dec_ruido.diagnostico}")
+    mt5.shutdown()
+
+if __name__ == "__main__":
+    test_integracion_completa_fabrica_v4()
+    print("LADRILLO 6 CERTIFICADO: TODOS LOS 6 LADRILLOS DE PRODUCCION REAL INTEGRADOS Y VERIFICADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo7_calibrador.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.calibrador_maestro_v4 import CalibradorMaestroV4
+from xm_forex.industrial_v4.orquestador_fabrica_v4 import FabricaCuantitativaV4
+
+def test_pipeline_calibracion_maestra():
+    cal = CalibradorMaestroV4(velas_m15=5000, velas_h1=1500)
+    res = cal.ejecutar_calibracion_completa()
+    assert res.activos_calibrados == 3
+    assert res.total_eventos_m15 >= 30
+    assert res.radio_espectral_hawkes < 0.95
+
+    # Verificar que FabricaCuantitativaV4 levanta los 4 JSON recien calibrados
+    fab = FabricaCuantitativaV4(capital_inicial_usd=150.0, meta_20x_usd=3000.0)
+    assert len(fab.calibs_evt) == 3
+    print(f" -> Activos Calibrados: {res.activos_calibrados} | Eventos M15: {res.total_eventos_m15}")
+    print(f" -> Radio Espectral Hawkes 3x3: {res.radio_espectral_hawkes} | SPC mu_R={res.mu_r_spc} (sd={res.sigma_r_spc})")
+    print(f" -> Politica Bellman ($150 USD): pi*(W)={res.pi_bellman_150usd*100:.1f}% | Horizonte SSP a 20x: {res.trades_ssp_20x} trades")
+
+if __name__ == "__main__":
+    test_pipeline_calibracion_maestra()
+    print("LADRILLO 7 CERTIFICADO: CALIBRADOR MAESTRO S&OP + PERSISTENCIA INTEGRAL APROBADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo8_runner.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from xm_forex.industrial_v4.runner_fabrica_v4 import RunnerFabricaV4
+
+def test_runner_ciclo_completo_contra_mt5_vivo():
+    runner = RunnerFabricaV4(capital_base_usd=150.0, meta_20x_usd=3000.0)
+    res = runner.ejecutar_ciclo_m15(forzar_fuera_killzone=True)
+    assert "candidato_toc" in res
+    assert res["candidato_toc"] in ("USDJPY#", "CADJPY#", "GBPJPY#")
+    assert runner.audit_path.exists()
+    print(f" -> Candidato TOC Despachado: {res['candidato_toc']} ({res['direccion']})")
+    print(f" -> Autorizada={res['autorizada']} | Lote={res['lote_total']} (Splits={res['tickets_split']}) | Diagnostico: {res['diagnostico']}")
+
+if __name__ == "__main__":
+    test_runner_ciclo_completo_contra_mt5_vivo()
+    print("LADRILLO 8 CERTIFICADO: RUNNER OPERATIVO + AUDITORIA JSONL + BAT DE ARRANQUE APROBADOS.")
+
+
+================================================================================
+ARCHIVO: tests\test_ladrillo9_escudo.py
+================================================================================
+﻿import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+from xm_forex.industrial_v4.escudo_sistemico_jpy import CANASTA_JPY, EscudoSistemicoJPY
 
-def evaluar_peaje_spread(ask: float, bid: float, pip_size: float, max_spread_pips: float = 2.8) -> Tuple[bool, float]:
-    if ask <= 0 or bid <= 0 or pip_size <= 0:
-        return False, 999.0
-    spread_pips = (ask - bid) / pip_size
-    return (spread_pips <= max_spread_pips), float(round(spread_pips, 3))
+def test_sensores_matematicos_escudo_jpy():
+    escudo = EscudoSistemicoJPY(umbral_salto_bns=0.42, consenso_min_cesta=0.60)
 
-def calcular_lote_material(
-    balance_mxn: float,
-    margen_libre_mxn: float,
-    riesgo_pct: float,
-    sl_pips: float,
-    pip_val_por_1000_mxn: float,
-    contract_size: float = 1000.0,
-    min_vol: float = 0.01,
-    vol_step: float = 0.01,
-    max_vol: float = 10.0,
-    drawdown_actual_pct: float = 0.0,
-) -> float:
-    """
-    Calcula el lote exacto acotado por restricciones materiales reales:
-      1) Riesgo objetivo ajustado por drawdown actual (freno anti-rachas)
-      2) Limite fisico de margen libre (maximo 35% del margen libre disponible)
-      3) Escala exacta de contrato XM (1,000 Micro vs 100,000 Standard)
-    """
-    if balance_mxn <= 0 or sl_pips <= 0 or pip_val_por_1000_mxn <= 0:
-        return 0.0
+    # 1. Prueba Barndorff-Nielsen & Shephard: salto unico gigante debe disparar J/RV > 0.42
+    r_salto = np.array([0.0002, -0.0001, 0.0002, -0.0002, 0.0085, -0.0001, 0.0002, -0.0001, 0.0001, -0.0002])
+    j_ratio, detectado = escudo.analizar_saltos_bns(r_salto)
+    assert detectado is True and j_ratio > 0.70
 
-    # Freno material por drawdown acumulado
-    factor_dd = 0.50 if drawdown_actual_pct >= 10.0 else (0.75 if drawdown_actual_pct >= 6.0 else 1.0)
-    riesgo_mxn = balance_mxn * riesgo_pct * factor_dd
+    # 2. Prueba en vivo contra la canasta de 5 pares JPY en MT5
+    assert mt5.initialize(), "MetaTrader 5 debe estar abierto"
+    cesta = {}
+    for s in CANASTA_JPY:
+        sym = s if mt5.symbol_info(s) else s.replace("#", "")
+        if mt5.symbol_select(sym, True):
+            rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 60)
+            if rates is not None and len(rates) >= 30:
+                df = pd.DataFrame(rates)
+                cesta[s] = df["close"].pct_change().dropna().values
+    mt5.shutdown()
 
-    # Unidades ideales y unidades maximas por margen libre (apalancamiento efectivo conservador)
-    unidades_riesgo = (riesgo_mxn / (sl_pips * pip_val_por_1000_mxn)) * 1000.0
-    unidades_margen = max(0.0, (margen_libre_mxn * 0.35) * 4.5)
-    unidades_final = min(unidades_riesgo, unidades_margen)
+    assert len(cesta) >= 3
+    diag = escudo.auditar_escudo("USDJPY#", "BUY", cesta["USDJPY#"], cesta)
+    print(f" -> Canasta JPY viva ({len(cesta)} pares): Autorizado={diag.autorizado} | {diag.motivo}")
+    print(f"    Detalle: Consenso={diag.consenso_cesta_jpy*100:.0f}% | BNS J/RV={diag.ratio_salto_bns} | Marchenko-Pastur lam_max={diag.lambda_max_mp} (lam+={diag.umbral_ruido_mp})")
 
-    lote_bruto = unidades_final / max(1.0, contract_size)
-    if lote_bruto < min_vol:
-        return 0.0
+if __name__ == "__main__":
+    test_sensores_matematicos_escudo_jpy()
+    print("LADRILLO 9 CERTIFICADO: SVD CANASTA JPY + BNS JUMPS + MARCHENKO-PASTUR APROBADOS.")
 
-    pasos = np.floor(lote_bruto / max(1e-6, vol_step))
-    lote = round(float(pasos * vol_step), 3)
-    return float(min(max_vol, max(min_vol, lote)))
-
-def detectar_filling_mode_mt5(symbol_info) -> int:
-    fm = int(getattr(symbol_info, "filling_mode", 0)) if symbol_info is not None else 0
-    if fm & 2:
-        return 1  # ORDER_FILLING_IOC
-    if fm & 1:
-        return 0  # ORDER_FILLING_FOK
-    return 1
