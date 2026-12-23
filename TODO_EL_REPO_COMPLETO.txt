@@ -1,5 +1,5 @@
 ﻿=====================================================================================
-PAQUETE MAESTRO DE PRODUCCION VIGENTE: GEN-1 EVOLUTION v66.2 (GEMELO DIGITAL v2)
+PAQUETE MAESTRO DE PRODUCCION VIGENTE: GEN-1 EVOLUTION v66.2 (GEMELO DIGITAL v5)
 =====================================================================================
 
 #####################################################################################
@@ -90,6 +90,43 @@ PAQUETE MAESTRO DE PRODUCCION VIGENTE: GEN-1 EVOLUTION v66.2 (GEMELO DIGITAL v2)
 4. **Autonomia de Piramides Huerfanas (`HUERFANA_AUTONOMA`):** Si el ticket madre se cierra antes que `PYR1/2/3`, la piramide pasa automaticamente a gestion independiente.
 5. **Disyuntor de Rechazos (`JIDOKA CIRCUIT BREAKER`):** `3` rechazos seguidos de `order_send` activan una pausa obligatoria de `900s` (15 minutos).
 6. **Auto-Escalado Multi-Divisa (`obtener_cartucho_inicial`):** Convierte `$3,000 MXN` via `USDMXN#` en vivo si la cuenta opera en USD, manteniendo intactas todas las proporciones de Boveda y riesgo.
+
+---
+
+## 8. Memoria Inmunologica: Matriz de Trazabilidad Regla -> Causa Raiz (ISO 9001 Cláusula 7.5)
+> **Principio de la Cerca de Chesterton:** Ningun ingeniero o IA tiene autorizado eliminar, suavizar o simplificar una regla de `bot_gen1_fusion_v61.py` sin demostrar primero que comprende y resuelve de otra forma la causa raiz que le dio origen:
+
+| Regla / Mecanismo en Codigo | Causa Raiz Fisica que Previene | Consecuencia si se Elimina |
+| :--- | :--- | :--- |
+| `normalizar_lote()` con `np.floor` | Salto discreto de granularidad (`0.01 -> 0.02` lotes) bajo margen `1:100`. | Duplica o triplica el riesgo real respecto al teorico y eleva la probabilidad de ruina. |
+| `TS_NEG_3H` (`10,800s` en perdida) | Operaciones estancadas en rangos muertos que consumen margen y psicologia. | Congela el margen libre (`WIP` bloqueado) e impide capturar rupturas frescas de la siguiente sesion. |
+| `ok_polca` (1 sola orden `NY` viva) | Contagio simultaneo en apertura americana (`12:00-16:00 UTC`) ante noticias USD. | Dos posiciones `NY` reciben el mismo *spike* de liquidez y agotan el limite diario de 2 golpes en 1 minuto. |
+| Apagado total de Viernes (`dow > 3`) | Trampas de liquidez de cierre semanal y *gaps* de apertura domingo (`22:00 UTC`). | Incrementa perdidas por deslizamiento de fin de semana sin aportar aceleracion real a `20x`. |
+| `piramidar_atomico_jidoka()` | Envío de piramides `PYR1/2/3` mientras el SL madre aun no esta asegurado en Break-Even. | Multiplica la exposicion antes de proteger el capital base, destruyendo la asimetria del sistema. |
+| `posicion_con_riesgo_vivo()` | Bloqueo innecesario cuando una orden previa ya tiene su SL en ganancia o Break-Even. | Estrangula la frecuencia de disparo y alarga el tiempo de coronacion `20x` de `37 dias` a meses. |
+
+---
+
+## 9. Protocolo de Mejora Continua (Toyota Kata & Control de Cambios ISO 9001 Cláusula 8.5.6)
+> **Mandato Evolutivo:** Este sistema solo puede evolucionar (`v66.2 -> v67.0+`) dentro de su propio ADN industrial (escalada minorista `1:100`, Boveda Pareto `2.5x`, parada terminal `20x`). Todo cambio futuro debe obedecer estas **5 Leyes Inviolables**:
+
+1. **Ley de la Variable Unica (DOE / Taguchi):** Prohibido alterar mas de **1 parametro o compuerta** por iteracion Kaizen. Todo experimento multivariado sin aislamiento de causa raiz queda invalidado.
+2. **Principio de Sustraccion Lean (`Zero-Bloat`):** No se permite agregar complejidad academica (redes neuronales, filtros pesados o multi-indicadores redundantes). Una regla nueva solo se aprueba si mejora `OOS PF (> 3.87)`, `CVaR 95% (> +$53,401 MXN)` o `Mediana 20x (< 37 dias)` manteniendo `Supervivencia >= 97.8%`.
+3. **Aduana de Falsacion Previa (RAM + Blind Walk + Estres +35%):** Toda hipotesis se prueba primero en memoria RAM sin ensuciar el repositorio, debe vencer al azar (*Blind Walk*) bajo margen `1:100`, registrar `PBO = 0.0%` y resistir `+35%` de friccion extra (*spread* + *slippage*).
+4. **Prohibicion de Ajustes Reactivos en Caliente (`Anti-Tinkering`):** Queda estrictamente prohibido tocar parametros por una perdida aislada o consejo externo. Un ciclo `PDCA` solo se abre ante una **No Conformidad objetiva** detectada por `auditoria_sdca_control.py` (`CUSUM >= 4.0`, racha `>= 4` o *slippage* fuera de banda en `cierre_viernes.py`).
+5. **Trazabilidad y Rollback Obligatorio:** Toda iteracion aprobada debe documentar su hipotesis y resultados comparativos en `HISTORIAL_EVOLUCION_KAIZEN.md` antes de pasar a fase `SDCA`.
+
+---
+
+## 10. Protocolo de Bootstrapping y Anti-Alucinacion por Falta de Contexto
+> **Mandato de Integridad Cognitiva:** Si un auditor, ingeniero o modelo de IA recibe este proyecto de forma parcial, sin acceso al codigo vigente o sin los datos reales de ejecucion (`reporte_gen1.zip`), **tiene estrictamente prohibido rellenar huecos con supuestos de trading tradicional, cifras de versiones archivadas (`v1.0-v52.0`) o reglas de otros brokers.**
+
+### Checklist Obligatorio de 5 Pasos antes de Emitir Cualquier Dictamen o Codigo:
+1. **Verificacion de Integridad de Fuente:** Confirmar que se tiene a la vista `MANUAL_OPERACION_ISO_APICS.md`, `SUMARIO_ARQUITECTURA_KAIZEN.md`, `CONTEXTO_IA_OPERATIVO.md` y `bot_gen1_fusion_v61.py`. Si falta alguno, detenerse y solicitar el paquete completo (`TODO_EL_REPO_COMPLETO.txt`).
+2. **Anclaje de Identidad y Version:** Declarar explicitamente al inicio del analisis: *"Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA"*.
+3. **Aislamiento de Memoria Historica:** Ignorar metricas de `HISTORIAL_EVOLUCION_KAIZEN.md` (`v50.0` = 3.1 meses) como si fueran vigentes; usar exclusivamente las de `v66.2` (`7-12 dias` rescate `2.5x`; `37 dias` mediana `20x`).
+4. **Prohibicion de Inferencia Externa:** Si un dato operativo en vivo aun no existe (ej. *slippage* real de la semana en curso), clasificarlo como `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]` en lugar de estimarlo teoricamente.
+5. **Validacion contra la Cerca de Chesterton y la Lista Roja:** Antes de sugerir cualquier cambio futuro (`v67.0+`), verificar en la **Seccion 8** que causa raiz previene cada regla y confirmar en la **Seccion 9** que cumple la **Ley de la Variable Unica (DOE)** y **Zero-Bloat**.
 
 
 #####################################################################################
