@@ -166,8 +166,8 @@ class OrquestadorAPICS:
             linea_sop=linea,
             lote_madre_total=lote_madre_real,
             tickets_split=tickets,
-            lote_pyr1=l_p1,
-            lote_pyr2=l_p2,
+            lote_pyr1=lote_p1,
+            lote_pyr2=lote_p2,
             riesgo_monetario_real=round(lote_madre_real * ticks_sl * valor_tick, 2),
             margen_madre_usd=round(margen_madre, 2),
             margen_total_con_pyr_usd=round(margen_total, 2),
@@ -186,4 +186,5 @@ class OrquestadorAPICS:
             key=lambda c: (c["snr"] * c["ker"] * math.log1p(max(c["f_stat"], 0.0))) / max(c["margen_unitario"], 1e-3),
         )
         return mejor
+
 
