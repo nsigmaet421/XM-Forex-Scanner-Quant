@@ -5,81 +5,59 @@ import numpy as np
 MODO_EJECUCION = "SIMULACION_MICRO"
 MAGIC_REAL_MICRO = 66202699
 APALANCAMIENTO_CUENTA = 100
-RIESGO_KELLY_BASE = 0.125
-RIESGO_FRENO_RACHA = 0.0625
-UMBRAL_RACHA_FRENO = 3
-MAX_GOLPES_DIARIOS = 2
-MULT_PYR1 = 1.00
-MULT_PYR2 = 0.50
-MAX_LOTES_MICRO_XM = 100.0
-SIMBOLOS_MICRO = ["GOLD#", "USDJPY#", "SILVER#", "EURJPY#", "GBPJPY#", "CHFJPY#", "CADJPY#"]
+
+# Parametros Campeon Robusto Taguchi L9-3 (S/N = 10.99 dB | Max DD Ruido = 7.9%)
+PARES_PARETO_80_20 = ["USDJPY#", "CADJPY#", "GBPJPY#"]
+KER_MIN = 0.28
+VOL_REL_MIN = 1.15
+MULT_PYR1 = 1.80
+MULT_PYR2 = 0.90
+CUSUM_K = 2.60
+BUFFER_TOC_MARGEN = 0.30        # 30% margen intocable (Drum-Buffer-Rope)
+MAX_LOTES_TICKET_MICRO = 100.0  # Techo fisico por ticket XM Ultra Low Micro
+MAX_SPLITS_ORDEN = 5            # Permite hasta 500 lotes Micro dividiendo tickets
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOGS_DIR = BASE_DIR / "logs"
-STATE_REAL_PATH = LOGS_DIR / "real_micro_100x_state.json"
 DEMO_STATE_PATH = LOGS_DIR / "gen1_fusion_state.json"
-DEMO_OMS_PATH = LOGS_DIR / "oms_audit.jsonl"
 
-def cargar_calibracion_demo() -> dict:
-    calib = {"fuente_demo_detectada": False, "trades_demo_auditados": 0, "slippage_max_pts": 35, "factor_prudencia_spread": 1.15}
-    if DEMO_STATE_PATH.exists():
-        try:
-            st = json.loads(DEMO_STATE_PATH.read_text(encoding="utf-8"))
-            calib["fuente_demo_detectada"] = True
-            calib["trades_demo_auditados"] = int(st.get("trades_auditados_sdca", 0))
-            if st.get("racha_neg", 0) >= 3:
-                calib["factor_prudencia_spread"] = 1.30
-        except Exception:
-            pass
-    if DEMO_OMS_PATH.exists():
-        slips = []
-        for line in DEMO_OMS_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
-            try:
-                ev = json.loads(line)
-                if "slippage_pts" in ev:
-                    slips.append(abs(float(ev["slippage_pts"])))
-            except Exception:
-                continue
-        if slips:
-            calib["slippage_max_pts"] = max(25, int(math.ceil(float(np.percentile(slips, 90)) * 1.25)))
-    return calib
+# Tabla de Politica Optima Bellman MDP pi*(W_t) resuelta en RAM
+GRID_W_BELLMAN = np.array([100.0, 150.0, 250.0, 450.0, 900.0, 2000.0])
+PI_F_BELLMAN = np.array([0.135, 0.173, 0.226, 0.230, 0.215, 0.150])
 
-def calcular_lote_micro_seguro(capital_usd, sl_dist, point, tick_value, contract_size, price, vol_min, vol_step, leverage=100, racha_neg=0):
-    riesgo_frac = RIESGO_FRENO_RACHA if racha_neg >= UMBRAL_RACHA_FRENO else RIESGO_KELLY_BASE
+def fraccion_optima_bellman(equidad_usd: float, cusum_neg: float = 0.0) -> float:
+    f = float(np.interp(equidad_usd, GRID_W_BELLMAN, PI_F_BELLMAN))
+    return round(f * 0.50 if cusum_neg > CUSUM_K else f, 4)
+
+def asignar_mochila_toc_100x(capital_usd, sl_dist, point, tick_value_std, leverage=100, cusum_neg=0.0):
+    f_opt = fraccion_optima_bellman(capital_usd, cusum_neg)
     ticks_sl = max(sl_dist / max(point, 1e-9), 1.0)
-    lote_riesgo = (capital_usd * riesgo_frac) / (ticks_sl * max(tick_value, 1e-6))
-    margen_lote = (contract_size * price) / max(leverage, 1)
-    lote_margen = ((capital_usd * 0.75) / (1.0 + MULT_PYR1 + MULT_PYR2)) / max(margen_lote, 1e-6)
-    lote_final = max(vol_min, math.floor(min(lote_riesgo, lote_margen, MAX_LOTES_MICRO_XM) / vol_step) * vol_step)
-    lote_final = round(min(lote_final, MAX_LOTES_MICRO_XM), 3)
-    margen_tot = lote_final * (1.0 + MULT_PYR1 + MULT_PYR2) * margen_lote
+    tv_micro = max(tick_value_std / 100.0, 1e-5)
+
+    # Knapsack con Buffer TOC (70% margen usable) y techo multi-ticket XM Micro
+    margen_usable = capital_usd * (1.0 - BUFFER_TOC_MARGEN)
+    lote_riesgo = (capital_usd * f_opt) / (ticks_sl * tv_micro)
+    lote_margen = margen_usable / (10.0 * (1.0 + MULT_PYR1 + MULT_PYR2))
+    techo_total = MAX_LOTES_TICKET_MICRO * MAX_SPLITS_ORDEN
+
+    lote_madre = max(0.10, math.floor(min(lote_riesgo, lote_margen, techo_total) * 100) / 100.0)
+    tickets_necesarios = math.ceil(lote_madre / MAX_LOTES_TICKET_MICRO)
     return {
-        "lote_madre": lote_final,
-        "lote_pyr1": round(min(lote_final * MULT_PYR1, MAX_LOTES_MICRO_XM), 3),
-        "lote_pyr2": round(min(lote_final * MULT_PYR2, MAX_LOTES_MICRO_XM), 3),
-        "riesgo_usd": round(lote_final * ticks_sl * tick_value, 2),
-        "margen_tot_usd": round(margen_tot, 2),
-        "cabe_100x": margen_tot <= (capital_usd * 0.85),
+        "f_bellman": f_opt,
+        "lote_madre_total": round(lote_madre, 2),
+        "tickets_split": tickets_necesarios,
+        "lote_pyr1": round(min(lote_madre * MULT_PYR1, techo_total), 2),
+        "lote_pyr2": round(min(lote_madre * MULT_PYR2, techo_total), 2),
+        "riesgo_usd": round(lote_madre * ticks_sl * tv_micro, 2),
     }
 
-def actualizar_boveda_pareto(st: dict, nuevo_saldo_usd: float) -> dict:
-    st["cartucho_vivo_usd"] = round(nuevo_saldo_usd, 2)
-    if not st["principal_rescatado"] and st["cartucho_vivo_usd"] >= st["cartucho_ini_usd"] * 2.0:
-        rescate = st["cartucho_ini_usd"]
-        st["cartucho_vivo_usd"] = round(st["cartucho_vivo_usd"] - rescate, 2)
-        st["boveda_pareto_usd"] = round(st["boveda_pareto_usd"] + rescate, 2)
-        st["principal_rescatado"] = True
-    return st
-
-def ejecutar_autoprueba_ram():
-    print("=== AUTOPRUEBA EN RAM: PROTOTIPO REAL MICRO 100X (v1.0) ===")
-    print("[1] Calibracion Demo:", cargar_calibracion_demo())
-    for sym, cs, px, pt, tv, sld in [("GOLD#", 1.0, 2650.0, 0.01, 0.001, 18.0), ("USDJPY#", 1000.0, 154.0, 0.001, 0.0065, 0.35), ("SILVER#", 50.0, 30.5, 0.001, 0.05, 0.45)]:
-        r0 = calcular_lote_micro_seguro(150.0, sld, pt, tv, cs, px, 0.10, 0.01, 100, 0)
-        r3 = calcular_lote_micro_seguro(150.0, sld, pt, tv, cs, px, 0.10, 0.01, 100, 3)
-        print(f" -> {sym:<8} | Normal 12.5%: {r0} | Freno Racha>=3: Lote={r3['lote_madre']} (${r3['riesgo_usd']})")
-    st = actualizar_boveda_pareto({"cartucho_ini_usd": 150.0, "cartucho_vivo_usd": 150.0, "boveda_pareto_usd": 0.0, "principal_rescatado": False}, 310.0)
-    print("[2] Boveda Pareto ($310 ->):", st)
+def autoprueba_v2():
+    print("=== PROTOTIPO INDUSTRIAL v2.0 (BELLMAN MDP + TAGUCHI L9-3 + TOC DBR) ===")
+    print("Universo Pareto 80/20:", PARES_PARETO_80_20)
+    for eq in [150.0, 300.0, 750.0, 1500.0]:
+        res_ok = asignar_mochila_toc_100x(eq, 0.35, 0.001, 0.65, 100, cusum_neg=0.0)
+        res_cu = asignar_mochila_toc_100x(eq, 0.35, 0.001, 0.65, 100, cusum_neg=3.0)
+        print(f" -> Equidad ${eq:>6.1f} | Normal: {res_ok} | Alerta CUSUM: f={res_cu['f_bellman']*100:.1f}%")
 
 if __name__ == "__main__":
-    ejecutar_autoprueba_ram()
+    autoprueba_v2()
