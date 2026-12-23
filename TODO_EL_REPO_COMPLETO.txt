@@ -1,6 +1,9 @@
-﻿
+﻿=====================================================================================
+CONTRATO DE MANDO Y GEMELO DIGITAL VIGENTE: GEN-1 EVOLUTION v66.2 (ISO/APICS v7)
+=====================================================================================
+
 #####################################################################################
-# ARCHIVO: PROMPT_GERENTE_PLANTA_ISO.md
+# ARCHIVO VIGENTE: PROMPT_GERENTE_PLANTA_ISO.md
 #####################################################################################
 # CONTRATO DE MANDO: GERENTE DE PLANTA INDUSTRIAL (`PROMPT_GERENTE_PLANTA_ISO.md`)
 **Sistema:** `Gen-1 Evolution v66.2` (`XM-Forex-Scanner-Quant`)  
@@ -74,7 +77,7 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 
 
 #####################################################################################
-# ARCHIVO: MANUAL_OPERACION_ISO_APICS.md
+# ARCHIVO VIGENTE: MANUAL_OPERACION_ISO_APICS.md
 #####################################################################################
 # MANUAL DE OPERACION ESTANDAR (SOP): PLANTA CUANTITATIVA GEN-1 EVOLUTION v66.2
 **Normas de Referencia:** ISO 9001:2015 | APICS / ASCM (SCOR & CPIM) | Lean Six Sigma (SIPOC, AMEF/FMEA, SDCA)
@@ -251,9 +254,36 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
    - *Pregunta:* ¿Existe una No Conformidad real medida en `cierre_viernes.py` / `auditoria_sdca_control.py`, se aislo 1 sola variable (DOE) y vencio al azar con `+35%` de friccion extra?
    - *Si NO:* Rechazo automatico (prohibido el *tinkering* impulsivo y el *feature creep*).
 
+---
+
+## 14. Manual Tecnico de Flujo de Trabajo Local, PowerShell, RAM y Relevo de Turno (ISO 9001 Cláusula 7.5)
+> **Proposito:** Garantizar que cualquier ingeniero o agente LLM que tome el relevo de este proyecto pueda operar en la PC local del Titular, ejecutar pruebas en RAM, documentar Kaizen y sincronizar GitHub desde cero sin errores de sintaxis, sin ensuciar el repositorio y sin romper el congelamiento SDCA.
+
+### A. Anatomia Exacta del Entorno Local (Windows PC)
+- **Ruta Raiz del Repositorio:** `C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final`
+- **Interprete Python:** `py` (Python 3.14 con `MetaTrader5`, `numpy`, `pandas`, `scipy`).
+- **Mapa de Carpetas Activas vs. Archivadas:**
+  - `experimento_tiro_unico_500/bot_gen1_fusion_v61.py`: **UNICO motor activo** (`Gen-1 Evolution v66.2`, `magic=66202600`).
+  - `experimento_tiro_unico_500/auditoria_sdca_control.py`: Tablero estadistico de vigilancia (`SPC I-MR`, `EWMA`, `CUSUM`, `OEE`).
+  - `xm_forex/indicators.py`: Libreria matematica compartida (`perm_entropy`, `ema`, `atr`, `rsi`, `kalman_filter`).
+  - `PROMPT_GERENTE_PLANTA_ISO.md` & `MANUAL_OPERACION_ISO_APICS.md`: Contrato de mando y manual maestro ISO/APICS.
+  - `HISTORIAL_EVOLUCION_KAIZEN.md` & `archive_legacy/`: Memoria historica (`v1.0 -> v52.0`). **Prohibido mezclar con `v66.2`.**
+  - `logs/`, `data/`, `backups/`, `.env`: Datos locales privados excluidos de GitHub por seguridad.
+
+### B. Estandar Obligatorio de Entrega de Codigo en PowerShell (Cero-Errores)
+1. **Regla de Bloques Cortos:** Todo script o instruccion para PowerShell debe entregarse en bloques de **<= 35 lineas**. Si una tarea es mas larga, se divide en `Bloque 1 de N`, `Bloque 2 de N`.
+2. **Regla Anti-Corrupcion de Caracteres:** Usar `Here-Strings` literales (`@' ... '@`) con `-Encoding UTF8` para escribir archivos `.py` o `.md`. Prohibido usar emojis o simbolos Unicode complejos dentro de scripts ejecutables para evitar `SyntaxError` o corrupcion de codificacion en consola Windows.
+3. **Verificacion de Variables:** Nunca escapar `$` con diagonal invertida (`\$`) al redactar bloques de PowerShell.
+
+### C. Ciclo Estandar de Experimentacion RAM -> Kaizen -> GitHub (Relevo Limpio)
+1. **Paso 1 — Experimentacion Zero-Bloat (`$env:TEMP`):** Toda simulacion, auditoria o prueba exploratoria se guarda y ejecuta exclusivamente en `$env:TEMP\nombre_prueba.py` (`py "$env:TEMP\nombre_prueba.py"`). Jamas se dejan scripts sueltos dentro de `XM_Forex_Scanner_Final\`.
+2. **Paso 2 — Validacion de Graduacion (Solo en Fase PDCA Autorizada):** Un experimento en `$env:TEMP` solo se promueve si es de **1 sola variable (DOE)**, vence a *Blind Walk* bajo margen real **XM `1:100`** con truncamiento `floor`, mantiene `PBO = 0.0%` y resiste `+35%` de friccion extra.
+3. **Paso 3 — Documentacion y Empaquetado:** Si se actualiza cualquier manual o codigo aprobado, se registra el cambio en `HISTORIAL_EVOLUCION_KAIZEN.md` / `MANUAL_OPERACION_ISO_APICS.md` y se regenera `TODO_EL_REPO_COMPLETO.txt` colocando `PROMPT_GERENTE_PLANTA_ISO.md` en primer lugar.
+4. **Paso 4 — Cierre de Relevo (`Handover` en GitHub):** Todo turno cierra verificando `git status -s` limpio (sin archivos temporales rastreados) y ejecutando `git add <archivos>; git commit -m "tipo(alcance): resumen"; git push`.
+
 
 #####################################################################################
-# ARCHIVO: SUMARIO_ARQUITECTURA_KAIZEN.md
+# ARCHIVO VIGENTE: SUMARIO_ARQUITECTURA_KAIZEN.md
 #####################################################################################
 # SUMARIO ARQUITECTONICO OFICIAL: GEN-1 EVOLUTION v66.2 (PRODUCCION ACTIVA SDCA)
 
@@ -286,7 +316,7 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 
 
 #####################################################################################
-# ARCHIVO: CONTEXTO_IA_OPERATIVO.md
+# ARCHIVO VIGENTE: CONTEXTO_IA_OPERATIVO.md
 #####################################################################################
 # CONSTITUCION OPERATIVA PARA AUDITORES Y MODELOS LLM (`CONTEXTO_IA_OPERATIVO.md`)
 
@@ -338,7 +368,7 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 
 
 #####################################################################################
-# ARCHIVO: README.md
+# ARCHIVO VIGENTE: README.md
 #####################################################################################
 > **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [`SUMARIO_ARQUITECTURA_KAIZEN.md`](SUMARIO_ARQUITECTURA_KAIZEN.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
 > **VERSION UNICA EN PRODUCCION:** `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`), congelada en fase **SDCA** en AWS Demo. El historial de versiones previas (`v1.0 -> v52.0`) esta archivado en [`HISTORIAL_EVOLUCION_KAIZEN.md`](HISTORIAL_EVOLUCION_KAIZEN.md).
@@ -361,7 +391,7 @@ Sistema de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN -> $60,000.
 
 
 #####################################################################################
-# ARCHIVO: bot_gen1_fusion_v61.py
+# ARCHIVO VIGENTE: bot_gen1_fusion_v61.py
 #####################################################################################
 """
 PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.2 (12 POKA-YOKES MISION CRITICA NUBE / VPS)
@@ -942,7 +972,7 @@ if __name__ == "__main__":
 
 
 #####################################################################################
-# ARCHIVO: auditoria_sdca_control.py
+# ARCHIVO VIGENTE: auditoria_sdca_control.py
 #####################################################################################
 import datetime as dt
 import json
@@ -1069,7 +1099,7 @@ if __name__ == "__main__":
 
 
 #####################################################################################
-# ARCHIVO: indicators.py
+# ARCHIVO VIGENTE: indicators.py
 #####################################################################################
 import numpy as np
 import pandas as pd
