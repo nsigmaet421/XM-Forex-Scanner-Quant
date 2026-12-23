@@ -8,7 +8,7 @@
 ## 1. Tesis Física del Capital Minorista Invisible vs. Banca Institucional
 
 1. **Por qué un banco arriesga `0.5%`:** Un fondo institucional mueve cientos de millones de dólares; si arriesga `25%` en una operación, su volumen rompe el libro de liquidez y sufre deslizamiento masivo.
-2. **La ventaja asimétrica del minorista (`$3,000 MXN` en `XM 1:1000` con nano-lotes `0.001`):** Una orden minorista es **invisible para la liquidez interbancaria** (`impacto de mercado = 0`). Esto permite explotar una dinámica de escalada rápida (`20x` en ~2 a 3 meses) imposible para un banco.
+2. **La ventaja asimétrica del minorista (`$3,000 MXN` en `XM 1:100` con nano-lotes `0.001`):** Una orden minorista es **invisible para la liquidez interbancaria** (`impacto de mercado = 0`). Esto permite explotar una dinámica de escalada rápida (`20x` en ~2 a 3 meses) imposible para un banco.
 3. **La Paradoja 80/20 y cómo se resuelve sin ruina:**
    - Una escalada rápida tiene `~80%` de rutas ganadoras y `~20%` de eventos adversos de cola. Si mantienes el 100% expuesto dentro del bróker hasta el final, ese `20%` liquida la cuenta una sola vez.
    - **Solución Industrial (`Pareto + Six Sigma + Lean + TOC + APICS/SCOR`):**
@@ -34,10 +34,11 @@
 - **Célula Dual Secuencial (`M15`, Horario Puebla):**
   - `GOLD#`: Martes a Jueves `00:00–04:59 AM` (`06:00–10:59 UTC`) + Viernes Elite `00:00–03:59 AM` (`SNR >= 1.15`).
   - `USDJPY#`: Martes a Jueves `06:00–09:59 AM` (`12:00–15:59 UTC`) + Viernes Elite `06:00–08:59 AM` (`SNR >= 1.15`).
-- **Métricas Auditadas de Referencia (`169 Iteraciones Kaizen-M15` | `XM 1:1000` | `$3,000 -> $60,000 MXN`):**
+- **Métricas Auditadas de Referencia (`169 Iteraciones Kaizen-M15` | `XM 1:100` | `$3,000 -> $60,000 MXN`):**
   - **Recuperación Principal (`$3,000 MXN` al banco en `2.5x`):** `100.0%` (Mediana: `1.2 meses` / `~36 días`).
   - **Probabilidad Meta `20x` (`$60,000 MXN`):** `99.9%` (`P25: 2.0 meses` | `Mediana P50: 3.1 meses`).
   - **Profit Factor Out-of-Sample:** `3.84` | **EV Neto:** `+$115,205.21 MXN` | **CVaR 95%:** `+$57,055.27 MXN`.
 - **Protocolo Semanal de Auditoría (Viernes > 10:30 AM Puebla, en AWS CloudShell):**
   1. Ejecutar `python3 cierre_viernes.py` para empaquetar bitácoras reales de ejecución MT5.
-  2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:1000`).
+  2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:100`).
+

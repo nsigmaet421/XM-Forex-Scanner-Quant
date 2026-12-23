@@ -96,7 +96,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 - **Celula Dual Secuencial (Martes a Jueves, Hora Puebla):**
   1. `GOLD#` (M15): `00:00 - 04:59 AM` (`06:00-10:59 UTC`) | `ATR14 >= 15.0 pips` | `SNR >= 0.80`.
   2. `USDJPY#` (M15): `06:00 - 09:59 AM` (`12:00-15:59 UTC`) | `ATR14 >= 10.0 pips` | `SNR >= 0.80`.
-- **Controles Six Sigma & Boveda ($3,000 -> $60,000 MXN | XM 1:1000):**
+- **Controles Six Sigma & Boveda ($3,000 -> $60,000 MXN | XM 1:100):**
   - Arranque protegido (`15%` -> `25%` -> `45%` post-principal), aceleradores en Ruptura 24h (`1.35x`) y Dia Macro (`1.40x`), freno diario (`2 SL`), amortiguador *Western Electric* (`0.50x` tras `2 SL` seguidos), doble piramidacion (`+1.75R` y `+3.00R`) y 3 retiros bancarios (`3x`, `10x`, `15x`).
 - **Metricas Auditadas (77 Iteraciones | Out-of-Sample PF 3.01):** Meta `20x`: **95.3%** | Recuperacion Principal: **99.9%** | EV Neto: **+$86,884.13 MXN** | CVaR 95%: **+$8,865.71 MXN** | Plazo Rapido (P25): **3.5 meses**.
 - **REGLA LEAN ACTIVA:** Parametros congelados durante las proximas **4 semanas (o primeros 20 trades en Demo)** antes de habilitar `MODO_PERMITIDO = "REAL"`.
@@ -105,7 +105,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 ## CIERRE DEFINITIVO DE PRODUCCION: v29.0 UNIVERSAL (85 EXPERIMENTOS KAIZEN-M15)
 
 - **Stop Loss Estandarizado Taguchi:** `2.75 * ATR14` (certificado contra barridos de liquidez y ataque de `+50%` friccion).
-- **Metricas Auditadas (XM 1:1000 | $3,000 -> $60,000 MXN | Nano-lotes 0.001):**
+- **Metricas Auditadas (XM 1:100 | $3,000 -> $60,000 MXN | Nano-lotes 0.001):**
   - **Condiciones Reales:** PF `3.67` (Mitad 1) / `2.82` (OOS Mitad 2) | Meta `20x`: **99.6%** | EV Neto: **+$89,955.91 MXN** | CVaR 95%: **+$53,913.27 MXN** | P25: **4.2 meses**.
   - **Stress Test (+50% Spread + Slippage):** OOS PF `2.76` | Meta `20x`: **99.5%** | EV Neto: **+$89,840.93 MXN** | CVaR 95%: **+$53,176.38 MXN**.
 - **REGLA LEAN DE ESTANDARIZACION:** Sistema congelado sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)** antes de pasar a Real.
@@ -117,7 +117,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
   - **Celula Dual (Martes a Jueves, Hora Puebla):** `GOLD#` (`00:00?04:59 AM`, `ATR >= 15p`) y `USDJPY#` (`06:00?09:59 AM`, `ATR >= 10p`).
   - **Filtros Six Sigma:** `KER >= 0.25`, `Entropia <= 0.96`, `SNR >= 0.80`, `RSI14 >= 55/45`, `Vol1D >= 0.75`, `ATR14/ATR60 > 1.15`, `Spread <= 18% ATR`.
   - **Gestion Dinamica:** `SL = 2.75 * ATR`, `Time-Stop TS-Neg16` (`4h` en negativo), `Break-Even +0.20R` + `P1 (1.25x)` en `+1.50R`, `P2 (1.00x)` en `+2.75R`, `Trailing Stop` `1.60 * ATR` -> `0.80 * ATR` post-P2.
-  - **Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):** Riesgo base `15% -> 25% -> 45%`, aceleradores `Ruptura 24h (1.35x)` y `Dia Macro (1.60x)`, freno `2 SL/dia`, amortiguador *Western Electric* (`0.50x` tras `2 SL`), y retiros en `3x`, `10x`, `15x`.
+  - **Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:100 | Nano-lotes 0.001):** Riesgo base `15% -> 25% -> 45%`, aceleradores `Ruptura 24h (1.35x)` y `Dia Macro (1.60x)`, freno `2 SL/dia`, amortiguador *Western Electric* (`0.50x` tras `2 SL`), y retiros en `3x`, `10x`, `15x`.
 - **Metricas Auditadas (100 Iteraciones | Walk-Forward OOS PF 2.95 | Block-Bootstrap N=20,000):**
   - **Meta 20x ($60,000 MXN):** **99.8%** | **Rec. Principal ($3,000 MXN):** **100.0%** | **EV Neto:** **+$97,608.15 MXN** | **CVaR 95%:** **+$55,772.88 MXN** | **Plazo Rapido (P25):** **3.5 meses** | **Mediana:** **5.2 meses**.
 - **TRANSICION PDCA -> SDCA:** A partir de la apertura del lunes, el sistema entra en fase **SDCA** (`experimento_tiro_unico_500/auditoria_sdca_control.py`) sin cambios durante **4 semanas (o primeros 20 trades reales en Demo)**.
@@ -128,13 +128,13 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 - **Boveda Pareto Optimizada (`Kaizen 105B`):**
   1. **Rescate del Principal (`2.5x` = `$7,500 MXN`):** Retiro inmediato de los `$3,000 MXN` iniciales -> **Riesgo propio = `$0.00 MXN`**.
   2. **Sprint Exponencial Directo a `20x` (`$60,000 MXN`):** El capital 100% ganado compuesto sin frenos intermedios.
-- **Metricas Auditadas (`105` Iteraciones | `XM 1:1000` | Nano-lotes `0.001` | `OOS PF = 2.95`):**
+- **Metricas Auditadas (`105` Iteraciones | `XM 1:100` | Nano-lotes `0.001` | `OOS PF = 2.95`):**
   - **Meta `20x` (`$60,000 MXN`):** **99.8%** | **Rec. Principal:** **100.0%** | **EV Neto:** **+$104,768.79 MXN** | **CVaR 95%:** **+$55,527.91 MXN** | **Plazo Rapido (`P25`):** **3.0 meses** | **Mediana:** **4.8 meses**.
 
 
 ## CIERRE DEFINITIVO DE FASE PDCA: v37.0 UNIVERSAL (110 EXPERIMENTOS KAIZEN-M15)
 
-- **Escalones Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:1000 | Nano-lotes 0.001):**
+- **Escalones Kelly & Boveda ($3,000 -> $60,000 MXN | XM 1:100 | Nano-lotes 0.001):**
   - Arranque directo `25%` -> Escal?n intermedio `40%` al cruzar `1.5x` (`$4,500 MXN`) -> Rescate sagrado del principal (`$3,000 MXN`) en `2.5x` (`$7,500 MXN`) -> Modo Turbo `45%` sobre dinero 100% ganado hasta coronar `20x` (`$60,000 MXN`).
 - **Radiografia Oficial de Percentiles (N = 20,000 simulaciones):**
   - **Recuperacion Principal ($3,000 MXN al banco):** **100.0%** (`P10: 0.4m` | `P25: 0.9m` | `Mediana: 1.5m`).
@@ -148,7 +148,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 * **Celula Dual + Turno Extra Viernes Elite (Hora Puebla):**
   1. `GOLD#` (`M15`): **Martes a Jueves `00:00-04:59 AM`** (`06:00-10:59 UTC`) + **Viernes Elite `00:00-03:59 AM`** (`SNR >= 1.15` y `Ruptura 24h`) | `ATR14 >= 15.0 pips`.
   2. `USDJPY#` (`M15`): **Martes a Jueves `06:00-09:59 AM`** (`12:00-15:59 UTC`) + **Viernes Elite `06:00-08:59 AM`** (`SNR >= 1.15` y `Ruptura 24h`) | `ATR14 >= 10.0 pips`.
-* **Arquitectura Dinamica de Bellman & Piramidacion (`$3,000 -> $60,000 MXN` | XM `1:1000` | Nano-lotes `0.001`):**
+* **Arquitectura Dinamica de Bellman & Piramidacion (`$3,000 -> $60,000 MXN` | XM `1:100` | Nano-lotes `0.001`):**
   * **Curva Continua de Bellman `f*(W_t)` (`148A`):** `28% -> 50%` suave sobre capital total (`saldo + retirado`), aceleradores `Ruptura 24h (1.35x)`, `Dia Macro > 0.90x (1.60x)`, `SNR >= 1.10 (1.25x)` y `Confluencia Doble (1.20x)` con techo `0.78`, freno diario `2 SL` y amortiguador *Western Electric* (`0.50x`).
   * **Cross-Docking & Piramidacion (`169A` + `162A`):** Break-Even `+0.20R` + `PYR1 (1.50x)` en **`+1.35R`**, `PYR2 (1.20x)` en **`+2.75R`**, `PYR3 (0.75x)` en **`+4.00R`**, *Trailing Stop* escalonado (`1.60 -> 0.80 -> 0.55 x ATR`) y `TS-Neg12` (`3h`).
   * **Boveda Pareto:** Rescate sagrado del principal (`$3,000 MXN` al banco) al cruzar **`2.5x` (`$7,500 MXN`)** -> Sprint exponencial directo hasta **`20x` (`$60,000 MXN`)**.
@@ -157,6 +157,7 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
   * **EV Neto:** **`+$115,205.21 MXN`** | **CVaR 95% (peor 5%):** **`+$57,055.27 MXN`** | **Plazo Rapido (`P25`):** **`2.0 meses` (`60 dias`)** | **Mediana:** **`3.1 meses` (`93 dias`)**.
 
 ---
+
 
 
 
