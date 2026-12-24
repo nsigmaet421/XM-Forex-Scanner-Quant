@@ -199,3 +199,10 @@
 2. **Paso 2 — Validacion de Graduacion (Solo en Fase PDCA Autorizada):** Un experimento en `$env:TEMP` solo se promueve si es de **1 sola variable (DOE)**, vence a *Blind Walk* bajo margen real **XM `1:100`** con truncamiento `floor`, mantiene `PBO = 0.0%` y resiste `+35%` de friccion extra.
 3. **Paso 3 — Documentacion y Empaquetado:** Si se actualiza cualquier manual o codigo aprobado, se registra el cambio en `HISTORIAL_EVOLUCION_KAIZEN.md` / `MANUAL_OPERACION_ISO_APICS.md` y se regenera `TODO_EL_REPO_COMPLETO.txt` colocando `PROMPT_GERENTE_PLANTA_ISO.md` en primer lugar.
 4. **Paso 4 — Cierre de Relevo (`Handover` en GitHub):** Todo turno cierra verificando `git status -s` limpio (sin archivos temporales rastreados) y ejecutando `git add <archivos>; git commit -m "tipo(alcance): resumen"; git push`.
+
+---
+
+## 15. Infraestructura Industria 5.0: Pool LLM Local y Orquestador Kanban (`WIP = 3`)
+- **Router Local Multi-Proveedor:** `http://127.0.0.1:8318/v1/chat/completions` (`C:\Users\net42\combo_router\router_multi.py`), telemetria en `C:\Users\net42\pool_telemetria.jsonl`.
+- **Departamentos Celulares (`X-Department`):** `gerente`, `rapido` (`tokenbom` primario), `analisis` (`100m` primario), `codigo` (`100m` primario) y `respaldo` (`openrouter`).
+- **Control de Capacidad (`APICS CRP`):** Concurrencia fija en **`WIP = 3`** via `ThreadPoolExecutor` (`tools_planta_50/orquestador_kanban_planta.py`), inyectando automaticamente el Contrato ISO/APICS en cada Tarjeta Kanban sin tocar `experimento_tiro_unico_500/` (congelado en SDCA).
