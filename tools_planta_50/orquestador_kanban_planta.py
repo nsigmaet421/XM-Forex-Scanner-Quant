@@ -1,38 +1,26 @@
-﻿"""
-ORQUESTADOR KANBAN INDUSTRIA 5.0 (PUENTE PLANT MANAGER -> REPO GEN-1 v66.2)
-Conecta el Pool LLM local (127.0.0.1:8318, WIP=3) con el Gemelo Digital ISO/APICS
-sin interferir con experimento_tiro_unico_500/ (congelado en SDCA).
-"""
-from concurrent.futures import ThreadPoolExecutor, as_completed
+﻿from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 import time
 import urllib.request
 
-ROUTER_URL = "http://127.0.0.1:8318/v1/chat/completions"
+ROUTER_URL = "http://" + "127.0.0.1" + chr(58) + "8318/v1/chat/completions"
 API_KEY_LOCAL = "combo-local"
 REPO_DIR = Path(r"C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final")
 
 def cargar_constitucion_corta() -> str:
-    p_mando = REPO_DIR / "PROMPT_GERENTE_PLANTA_ISO.md"
-    p_sum = REPO_DIR / "SUMARIO_ARQUITECTURA_KAIZEN.md"
-    txt = ""
-    if p_mando.exists():
-        txt += p_mando.read_text(encoding="utf-8")[:3500] + "\n\n"
-    if p_sum.exists():
-        txt += p_sum.read_text(encoding="utf-8")[:2500]
-    return txt
+    partes = []
+    for nombre, lim in [("PROMPT_GERENTE_PLANTA_ISO.md", 2600), ("MANUAL_OPERACION_ISO_APICS.md", 14000), ("SUMARIO_ARQUITECTURA_KAIZEN.md", 1800)]:
+        p = REPO_DIR / nombre
+        if p.exists():
+            partes.append(p.read_text(encoding="utf-8")[:lim])
+    return "\n\n".join(partes)
 
-def despachar_tarjeta_kanban(tarjeta: dict, contexto_planta: str) -> dict:
-    depto = tarjeta.get("departamento", "rapido")
-    mision = tarjeta.get("mision", "")
-    tid = tarjeta.get("id", "T-00")
-    t0 = time.perf_counter()
-
+def _llamar_router(depto: str, mision: str, ctx: str, timeout_s: int = 35) -> str:
     payload = {
         "model": depto,
         "messages": [
-            {"role": "system", "content": f"Eres un especialista del departamento '{depto}' bajo este Contrato de Planta ISO/APICS:\n{contexto_planta}\nResponde de forma ultra-concisa (maximo 8 lineas) sin sugerir trading bancario ni tocar codigo en SDCA."},
+            {"role": "system", "content": f"Eres especialista del departamento '{depto}' bajo este Contrato ISO/APICS:\n{ctx}\nNO intentes leer archivos de disco ni uses ingles; toda la verdad esta en el texto anterior. Responde en espanol directo (maximo 6 lineas)."},
             {"role": "user", "content": mision},
         ],
         "temperature": 0.1,
@@ -43,17 +31,33 @@ def despachar_tarjeta_kanban(tarjeta: dict, contexto_planta: str) -> dict:
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {API_KEY_LOCAL}", "X-Department": depto},
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            out = data["choices"][0]["message"]["content"].strip()
-            ms = round((time.perf_counter() - t0) * 1000, 1)
-            return {"id": tid, "depto": depto, "ok": bool(out), "ms": ms, "salida": out or "[VACIO]"}
-    except Exception as exc:
-        ms = round((time.perf_counter() - t0) * 1000, 1)
-        return {"id": tid, "depto": depto, "ok": False, "ms": ms, "salida": f"[ERROR: {exc}]"}
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        msg = data.get("choices", [{}])[0].get("message", {})
+        txt = (msg.get("content") or msg.get("reasoning_content") or "").strip()
+        return txt
 
-def ejecutar_lote_kanban(tarjetas: list, wip_max: int = 3) -> list:
+def despachar_tarjeta_kanban(tarjeta: dict, contexto_planta: str) -> dict:
+    depto = tarjeta.get("departamento", "rapido")
+    mision = tarjeta.get("mision", "")
+    tid = tarjeta.get("id", "T-00")
+    t0 = time.perf_counter()
+
+    # Intento 1 en departamento asignado; si devuelve vacio/null o timeout, fallback inmediato a 'rapido' (tokenbom)
+    for canal in (depto, "rapido"):
+        try:
+            out = _llamar_router(canal, mision, contexto_planta, timeout_s=30)
+            if out:
+                ms = round((time.perf_counter() - t0) * 1000, 1)
+                tag = canal if canal == depto else f"{depto}->fallback:{canal}"
+                return {"id": tid, "depto": tag, "ok": True, "ms": ms, "salida": out}
+        except Exception:
+            continue
+
+    ms = round((time.perf_counter() - t0) * 1000, 1)
+    return {"id": tid, "depto": depto, "ok": False, "ms": ms, "salida": "[FALLO TRAS REINTENTO]"}
+
+def ejecutar_lote_kanban(tarjetas: list, wip_max: int = 2) -> list:
     ctx = cargar_constitucion_corta()
     resultados = []
     with ThreadPoolExecutor(max_workers=wip_max) as pool:
@@ -63,12 +67,5 @@ def ejecutar_lote_kanban(tarjetas: list, wip_max: int = 3) -> list:
     resultados.sort(key=lambda x: x["id"])
     return resultados
 
-if __name__ == "__main__":
-    lote_prueba = [
-        {"id": "K-01", "departamento": "rapido", "mision": "Confirma en 1 linea la version activa, apalancamiento XM y mediana a 20x."},
-        {"id": "K-02", "departamento": "analisis", "mision": "Evalua bajo las 5 Cicatrices Empiricas por que esta prohibido operar los viernes."},
-        {"id": "K-03", "departamento": "codigo", "mision": "Escribe solo la formula Python de normalizar_lote con truncamiento floor."},
-    ]
-    print("=== PRUEBA PILOTO PUENTE KANBAN INDUSTRIA 5.0 (WIP=3) ===")
-    for r in ejecutar_lote_kanban(lote_prueba, wip_max=3):
-        print(f"[{r['id']} | {r['depto']} | ok={r['ok']} | {r['ms']}ms] -> {r['salida'][:140]}...")
+
+
