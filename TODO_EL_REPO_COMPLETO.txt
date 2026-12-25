@@ -1,5 +1,5 @@
 ﻿=====================================================================================
-CONTRATO DE MANDO Y GEMELO DIGITAL VIGENTE: GEN-1 EVOLUTION v66.2 (ISO/APICS v7)
+CONTRATO DE MANDO Y GEMELO DIGITAL VIGENTE: GEN-1 EVOLUTION v66.2 (ISO/APICS v8)
 =====================================================================================
 
 #####################################################################################
@@ -280,6 +280,17 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 2. **Paso 2 — Validacion de Graduacion (Solo en Fase PDCA Autorizada):** Un experimento en `$env:TEMP` solo se promueve si es de **1 sola variable (DOE)**, vence a *Blind Walk* bajo margen real **XM `1:100`** con truncamiento `floor`, mantiene `PBO = 0.0%` y resiste `+35%` de friccion extra.
 3. **Paso 3 — Documentacion y Empaquetado:** Si se actualiza cualquier manual o codigo aprobado, se registra el cambio en `HISTORIAL_EVOLUCION_KAIZEN.md` / `MANUAL_OPERACION_ISO_APICS.md` y se regenera `TODO_EL_REPO_COMPLETO.txt` colocando `PROMPT_GERENTE_PLANTA_ISO.md` en primer lugar.
 4. **Paso 4 — Cierre de Relevo (`Handover` en GitHub):** Todo turno cierra verificando `git status -s` limpio (sin archivos temporales rastreados) y ejecutando `git add <archivos>; git commit -m "tipo(alcance): resumen"; git push`.
+
+---
+
+## 15. Infraestructura Industria 5.0: Pool LLM Local y Orquestador Kanban (`WIP = 3`)
+- **Router Local Multi-Proveedor:** `http://127.0.0.1:8318/v1/chat/completions` (`C:\Users\net42\combo_router\router_multi.py`), telemetria en `C:\Users\net42\pool_telemetria.jsonl`.
+- **Departamentos Celulares (`X-Department`):** `gerente`, `rapido` (`tokenbom` primario), `analisis` (`100m` primario), `codigo` (`100m` primario) y `respaldo` (`openrouter`).
+- **Control de Capacidad (`APICS CRP`):** Concurrencia fija en **`WIP = 3`** via `ThreadPoolExecutor` (`tools_planta_50/orquestador_kanban_planta.py`), inyectando automaticamente el Contrato ISO/APICS en cada Tarjeta Kanban sin tocar `experimento_tiro_unico_500/` (congelado en SDCA).
+6. **Candado Matematico y Aritmetico (Anti-Alucinacion Numerica):** Queda prohibido realizar estimaciones matematicas vagas o inventar formulas de margen. Todo auditor debe respetar estas identidades exactas:
+   - *Margen Fisico XM `1:100`:* Se calcula sobre el **nocional de la posicion (`mt5.order_calc_margin`)**, jamas dividiendo el saldo entre 100.
+   - *Identidades de Boveda (`$3,000 MXN` base):* Paso 1 (`$5,000` = `1.67x`) extrae `$1,500`; Paso 2 (`$7,000-$7,500` = `2.33x-2.5x`) extrae `$3,000` totales (`riesgo propio = $0`); Paso 3 (`$32,000` = `10.67x`) extrae `+$6,000` (`$9,000` acumulados); Meta Terminal `20x` = `$60,000 MXN`.
+   - *Separacion de Capacidad LLM:* Los modelos ligeros (`rapido`) solo clasifican o validan formato; todo calculo matematico o de codigo exige el modelo principal (`100m`).
 
 
 #####################################################################################

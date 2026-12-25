@@ -206,3 +206,7 @@
 - **Router Local Multi-Proveedor:** `http://127.0.0.1:8318/v1/chat/completions` (`C:\Users\net42\combo_router\router_multi.py`), telemetria en `C:\Users\net42\pool_telemetria.jsonl`.
 - **Departamentos Celulares (`X-Department`):** `gerente`, `rapido` (`tokenbom` primario), `analisis` (`100m` primario), `codigo` (`100m` primario) y `respaldo` (`openrouter`).
 - **Control de Capacidad (`APICS CRP`):** Concurrencia fija en **`WIP = 3`** via `ThreadPoolExecutor` (`tools_planta_50/orquestador_kanban_planta.py`), inyectando automaticamente el Contrato ISO/APICS en cada Tarjeta Kanban sin tocar `experimento_tiro_unico_500/` (congelado en SDCA).
+6. **Candado Matematico y Aritmetico (Anti-Alucinacion Numerica):** Queda prohibido realizar estimaciones matematicas vagas o inventar formulas de margen. Todo auditor debe respetar estas identidades exactas:
+   - *Margen Fisico XM `1:100`:* Se calcula sobre el **nocional de la posicion (`mt5.order_calc_margin`)**, jamas dividiendo el saldo entre 100.
+   - *Identidades de Boveda (`$3,000 MXN` base):* Paso 1 (`$5,000` = `1.67x`) extrae `$1,500`; Paso 2 (`$7,000-$7,500` = `2.33x-2.5x`) extrae `$3,000` totales (`riesgo propio = $0`); Paso 3 (`$32,000` = `10.67x`) extrae `+$6,000` (`$9,000` acumulados); Meta Terminal `20x` = `$60,000 MXN`.
+   - *Separacion de Capacidad LLM:* Los modelos ligeros (`rapido`) solo clasifican o validan formato; todo calculo matematico o de codigo exige el modelo principal (`100m`).
