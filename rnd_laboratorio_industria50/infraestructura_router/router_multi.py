@@ -34,7 +34,7 @@ PROVIDER_URLS = {
 PROVIDER_KEYS = {
     "tokenbom": os.getenv("TOKENBOM_KEY", "").strip(),
     "100m": os.getenv("C100M_KEY", "").strip(),
-    "orcarouter": os.getenv("ORCAROUTER_KEY", "").strip(),
+    "orcarouter": (os.getenv("ORCAROUTER_KEY") or os.getenv("EXTERNAL_LLM_KEY") or "").strip(),
 }
 
 # DEPT_CHAINS limpio: sin AIHubMix free (soft-blocks), sin Dahl (402), sin ModelScope (403)
