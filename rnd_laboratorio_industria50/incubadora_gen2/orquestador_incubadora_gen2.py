@@ -1,3 +1,4 @@
+from taller_tpm import encolar_fallo_tpm
 from datetime import datetime
 import json, math, random, subprocess, sys, time
 from pathlib import Path
@@ -83,6 +84,7 @@ def correr():
         if "[ERROR:" in resp: time.sleep(15.0)
         if not ok1:
             desc += 1; g["stats_ucb"][enf_id]["n"] += 1; g["stats_ucb"][enf_id]["score"] += 1.0
+            if "FAIL_AST" in d1: encolar_fallo_tpm(cid, sim, cod, d1)
             print(f"[{cid} | {enf_id} | {sim}] -> RECHAZADO QA-G1 ({d1[:70]})", flush=True); continue
 
         res = probar_mt5(cod, sim)
