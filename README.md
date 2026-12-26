@@ -1,18 +1,51 @@
-﻿> **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [`SUMARIO_ARQUITECTURA_KAIZEN.md`](SUMARIO_ARQUITECTURA_KAIZEN.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
-> **VERSION UNICA EN PRODUCCION:** `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`), congelada en fase **SDCA** en AWS Demo. El historial de versiones previas (`v1.0 -> v52.0`) esta archivado en [`HISTORIAL_EVOLUCION_KAIZEN.md`](HISTORIAL_EVOLUCION_KAIZEN.md).
+﻿> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
+> **ESTADO OPERATIVO VIGENTE (`ANDON`):** **CONGELADO EN `SDCA`** — `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`) operando en **AWS Demo (`i-01616ca1ab4159717`)**. Prohibido modificar parámetros en vivo hasta auditar `reporte_gen1.zip`.
 
 # XM Forex Scanner Quant — Escalada Industrial 20x (`Gen-1 Evolution v66.2`)
 
-Sistema de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN -> $60,000.00 MXN`, `20x`)** bajo restriccion fisica real **XM `1:100`**, disenado mediante **Ingenieria Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)** con extraccion temprana del capital inicial (`2.5x = $7,500 MXN` en `7-12 dias`) y parada terminal (`Stopping Time`) al coronar `20x` (`Mediana: 37 dias / ~1.2 meses`).
+Sistema cuantitativo de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN → $60,000.00 MXN`, `20x`)** bajo restricción física real **XM `1:100`**, diseñado mediante **Ingeniería Industrial (`APICS SCOR`, `Six Sigma`, `Lean Manufacturing`, `TOC` e `ISO 9001:2015`)** con extracción temprana del capital propio (`2.5x = $7,500 MXN` en `7–12 días`) y parada terminal (`Stopping Time`) al coronar `20x` (**Mediana: `37 días` / `~1.2 meses`**).
 
-## Metricas Oficiales Auditadas (`Gen-1 Evolution v66.2` | `N = 10,000`)
-- **Rescate Capital Inicial (`$3,000 MXN` al banco en `2.5x`):** `7–12 dias` (`99.8%` probabilidad -> riesgo propio = `$0.00 MXN`).
-- **Coronacion Meta `20x` (`$60,000 MXN`):** `99.6%` probabilidad | `P25`: **`19 dias`** | **Mediana (`P50`)**: **`37 dias` (`~1.2 meses`)** | `P75`: **`65 dias`**.
-- **Profit Factor OOS:** **`3.87`** (`PBO = 0.0%`) | **EV Neto:** **`+$115,387.53 MXN`** | **CVaR 95%:** **`+$53,401.00 MXN`**.
+---
 
-## Archivos Activos de Produccion (`SDCA`)
-- `experimento_tiro_unico_500/bot_gen1_fusion_v61.py`: Motor principal `Gen-1 Evolution v66.2` corriendo en vivo en Demo AWS.
-- `experimento_tiro_unico_500/auditoria_sdca_control.py`: Tablero de control estadistico (`SPC I-MR`, `EWMA`, `CUSUM` y `OEE`).
-- `SUMARIO_ARQUITECTURA_KAIZEN.md`: Arquitectura completa, Silos, Gates, Columnas Fisicas y Lista Roja.
-- `HISTORIAL_EVOLUCION_KAIZEN.md`: Registro completo de las iteraciones anteriores (`v1.0 -> v52.0`).
+## 1. Benchmarks Oficiales Auditados (`Gen-1 Evolution v66.2` | `N = 10,000` + `+35%` Estrés)
 
+| Métrica Industrial / Financiera | Valor Verificado | Significado Operativo |
+| :--- | :---: | :--- |
+| **Rescate 100% Capital Inicial (`2.5x = $7,500 MXN`)** | **`7–12 días`** (`99.8%` prob.) | Extrae `$3,000 MXN` al banco; riesgo patrimonial propio pasa a **`$0.00 MXN`**. |
+| **Coronación Meta Terminal (`20x = $60,000 MXN`)** | **`37 días` Mediana** (`99.6%` prob.) | `P25: 19 días` \| `P50: 37 días` \| `P75: 65 días` (**Stopping Time** obligatorio). |
+| **Profit Factor Out-of-Sample (`OOS`)** | **`3.87`** (`PBO = 0.0%`) | Validado con *Walk-Forward* y prueba placebo *Blind Walk*. |
+| **Valor Esperado Neto (`EV`) / `CVaR 95%`** | **`+$115,387.53 MXN`** / **`+$53,401.00 MXN`** | Asimetría positiva por piramidación atómica Jidoka (`PYR1/2/3`) tras Break-Even. |
+| **Supervivencia / Racha Negativa Máxima** | **`97.8%`** / **`< 4` trades** | Blindada por freno diario `"Dos golpes y fuera"`, `CUSUM < 4.0` y apagado de viernes. |
+
+---
+
+## 2. Arquitectura Corporativa (`Layout Lean 5S` de 4 Células Desacopladas)
+
+```text
+XM_Forex_Scanner_Final/
+├── experimento_tiro_unico_500/       # [LÍNEA 1: PRODUCCIÓN SDCA] Bot v66.2, cierre_viernes.py y SPC
+├── xm_forex/                         # [CORE TÉCNICO] Motores matemáticos, indicadores e ingesta MT5
+├── MANUAL_OPERACION_ISO_APICS.md     # [GOBERNANZA] Manual Maestro (16 Secciones: SIPOC, AMEF, Poka-Yoke)
+├── PROMPT_GERENTE_PLANTA_ISO.md      # [MANDO] Protocolo Shift Handover, Matriz RACI y Lista Roja
+├── CONTEXTO_IA_OPERATIVO.md          # [INDUCCIÓN] Reglas de contexto y protocolo Zero-Bloat
+├── SUMARIO_ARQUITECTURA_KAIZEN.md    # [VERDAD FÍSICA] Las 3 Columnas Físicas y las 5 Cicatrices Empíricas
+├── HISTORIAL_EVOLUCION_KAIZEN.md     # [TRAZABILIDAD] Evolución completa v1.0 -> v66.2
+├── rnd_laboratorio_industria50/      # [LÍNEA 2 & 3: I+D AISLADO] Fábrica Evolutiva + Incubadora Gen-2+ MT5
+└── archive_legacy/                   # [ARCHIVO 5S] Versiones históricas y residuos retirados de raíz
+```
+
+---
+
+## 3. Las 3 Columnas Físicas y Escalera de Bóveda Pareto (`XM 1:100`)
+1. **Granularidad Discreta (`np.floor`):** Todo lotaje en cuentas Micro/Standard (`XM 1:100`) se trunca estrictamente hacia abajo; jamás se redondea al alza.
+2. **Escalera de Bóveda Pareto (Cero Retiros Intermedios):**
+   - **Paso 1 (`$5,000 MXN` = `1.67x`):** Rescate parcial de **`$1,500 MXN`** (`50%` del capital inicial).
+   - **Paso 2 (`$7,000–$7,500 MXN` = `2.33x–2.5x`):** Rescate total de **`$3,000 MXN`** (`100%` del capital propio recuperado; riesgo de bolsillo = `$0`).
+   - **Paso 3 (`$32,000 MXN` = `10.67x`):** Extracción adicional de **`+$6,000 MXN`** (`$9,000 MXN` acumulados en banco).
+   - **Meta Terminal (`$60,000 MXN` = `20x`):** Cierre completo de campaña (**Stopping Time**) y reinicio con nuevo cartucho de `$3,000 MXN`.
+3. **Disciplina Horaria y de Correlación:** Operación exclusiva **Lunes a Jueves (`0 <= dow <= 3`)**, aduana endurecida los lunes (`SNR >= 0.98`), cupo único en Nueva York (`ok_polca`) y reducción por correlación cruzada (`0.65x` metales `GOLD#/SILVER#`, `0.45x` cruces `JPY`).
+
+---
+
+## 4. Protocolo de Auditoría Semanal (`SDCA` — AWS CloudShell)
+Cada **viernes después de las 10:30 AM (hora Puebla)** se audita la instancia Demo ejecutando `cierre_viernes.py` + `auditoria_sdca_control.py` para descargar `reporte_gen1.zip` y verificar cartas **I-MR**, **EWMA**, **CUSUM (`< 4.0`)** y **OEE (`>= 65%`)** antes de autorizar cualquier transición `DEMO → REAL`.
