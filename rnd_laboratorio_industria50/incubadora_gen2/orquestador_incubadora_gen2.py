@@ -32,7 +32,12 @@ def rrhh_ucb1(stats: dict) -> tuple:
     return max(ENFOQUES, key=lambda e: (stats[e[0]]["score"]/stats[e[0]]["n"]) + 1.3*math.sqrt(math.log(max(2, tot))/stats[e[0]]["n"]) + random.uniform(0, 0.15))
 
 def qa_g1(codigo: str, wi_qa: str) -> tuple[bool, str]:
+    import ast
     if "def generar_senal" not in codigo or "order_send" in codigo: return False, "FAIL_QA_G1: Sin def generar_senal."
+    try:
+        ast.parse(codigo)
+    except SyntaxError as e:
+        return False, f"FAIL_AST_DETERMINISTA: {e}"
     p = f"Eres QA SIX SIGMA (Aduana G1). Verifica calculo puro numpy sin look-ahead bias (i+1). Responde 'PASS_QA:' o 'FAIL_QA:' + 1 linea:\n```python\n{codigo}\n```"
     _, res = despachar_con_reintento(("gerente", "codigo"), p, wi_qa)
     return ("PASS_QA" in res.upper() and "FAIL_QA" not in res.upper()), res

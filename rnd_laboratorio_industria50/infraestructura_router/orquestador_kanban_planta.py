@@ -1,3 +1,20 @@
+import hashlib, json
+from pathlib import Path
+_CACHE_F = Path(r"C:\Users\net42\combo_router\cache_sha256_pool.json")
+def _cache_get(k):
+    if _CACHE_F.exists():
+        try: return json.loads(_CACHE_F.read_text(encoding="utf-8")).get(k)
+        except Exception: pass
+    return None
+def _cache_set(k, v):
+    d = {}
+    if _CACHE_F.exists():
+        try: d = json.loads(_CACHE_F.read_text(encoding="utf-8"))
+        except Exception: pass
+    d[k] = v
+    if len(d) > 500: d = dict(list(d.items())[-400:])
+    _CACHE_F.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+
 ﻿from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
@@ -23,7 +40,7 @@ def _llamar_router(depto: str, mision: str, ctx: str, timeout_s: int = 35) -> st
             {"role": "system", "content": f"Eres especialista del departamento '{depto}' bajo este Contrato ISO/APICS:\n{ctx}\nNO intentes leer archivos de disco ni uses ingles; toda la verdad esta en el texto anterior. Responde en espanol directo (maximo 6 lineas)."},
             {"role": "user", "content": mision},
         ],
-        "temperature": 0.1,
+        "temperature": 0.15,
     }
     req = urllib.request.Request(
         ROUTER_URL,

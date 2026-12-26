@@ -19,10 +19,15 @@
 - **Estado:** Listo para continuar sesiones evolutivas hasta agotar bolsas promocionales y auditar candidatos campeones post-SDCA.
 
 ## Etapa 4: Esqueleto Completo del Router Multi-Proveedor (infraestructura_router/ — 25 Dic 2026)
-- **Novedad:** Se archiva el codigo completo del enrutador local (outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.example sanitizado (sin claves privadas ni logs pesados) para poder reconstruir el pool en cualquier maquina en menos de 2 minutos.
+- **Novedad:** Se archiva el codigo completo del enrutador local (
+outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.example sanitizado (sin claves privadas ni logs pesados) para poder reconstruir el pool en cualquier maquina en menos de 2 minutos.
 
 
 ## Etapa 5: Célula de Lote Denso Self-Refine & Heijunka 6.0s (25 Dic 2026)
 - **Novedad:** Se fusionan las fases Propuesta + Red Team + Refinamiento en 1 sola llamada estructurada (max_tokens=4096) con contexto enriquecido (5.5 KB de joyas 10/10 + 2 KB de Cementerio TRIZ) y pausa estacionaria de 6.0s (~10 RPM).
 - **Impacto:** Multiplica por 3x la capacidad diaria (RPD) de OrcaRouter y eleva el aprovechamiento a ~15,000 tokens útiles por petición sin disparar bloqueos 429.
 
+## Etapa 6: Ingenier?a Industrial Aplicada al Enjambre (`v3.1` ? `v3.3` ? 25 Dic 2026)
+- **Microcambio `v3.1` (Tokenomics):** `temperature = 0.15` determinista + cach? SHA-256 (`cache_sha256_pool.json`) para evitar re-procesar consultas id?nticas.
+- **Microcambio `v3.2` (Jidoka Pre-QA):** Validaci?n sint?ctica AST en Python (`0.1 ms`, `0` tokens) antes de invocar al `QA Engineer` en la Incubadora `Gen-2+`.
+- **Microcambio `v3.3` (Little's Law & Estr?s):** Calibraci?n de estabilidad bajo `WIP = 3` (`L = ? ? W <= 3.0`) y documentaci?n formal en **Secci?n 17** de `MANUAL_OPERACION_ISO_APICS.md`.
