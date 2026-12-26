@@ -210,3 +210,19 @@
    - *Margen Fisico XM `1:100`:* Se calcula sobre el **nocional de la posicion (`mt5.order_calc_margin`)**, jamas dividiendo el saldo entre 100.
    - *Identidades de Boveda (`$3,000 MXN` base):* Paso 1 (`$5,000` = `1.67x`) extrae `$1,500`; Paso 2 (`$7,000-$7,500` = `2.33x-2.5x`) extrae `$3,000` totales (`riesgo propio = $0`); Paso 3 (`$32,000` = `10.67x`) extrae `+$6,000` (`$9,000` acumulados); Meta Terminal `20x` = `$60,000 MXN`.
    - *Separacion de Capacidad LLM:* Los modelos ligeros (`rapido`) solo clasifican o validan formato; todo calculo matematico o de codigo exige el modelo principal (`100m`).
+
+
+---
+
+## 17. Ingenieria Industrial Aplicada al Enjambre Multi-Agente (`Pool LLM` & `Tokenomics`)
+> **Principio Rector:** El orquestador de agentes (`C:\Users\net42\combo_router\`) se gobierna bajo las mismas leyes fisicas que una linea de ensamble continua: **Little's Law (`L = ? ? W`)**, **Jidoka determinista**, **Tokenomics Lean** y **DOE de variable unica**.
+
+### A. Est?ndares Operativos del Pool (`Jidoka + Tokenomics + Little's Law`)
+1. **Validaci?n Determinista Pre-QA (`Poka-Yoke`):** Ninguna salida de un agente pasa a evaluaci?n de otro LLM sin superar primero una validaci?n determinista en Python (`json.loads()`, sintaxis AST, presencia de `def generar_senal` o ausencia de `order_send`).
+2. **Enrutamiento en Cascada (*Tiered Routing*):** Las tareas de borrador y filtrado inicial entran por modelos r?pidos/ligeros (`flash`); solo los entregables que aprueban la aduana f?sica escalan a modelos mayores para certificaci?n final.
+3. **Tokenomics y Determinismo (`Temperature = 0.15`):** En generaci?n de c?digo, f?rmulas matem?ticas y auditor?as QA se fija temperatura baja (`0.10?0.20`) para eliminar varianza estoc?stica innecesaria, junto con cach? de *hash* para evitar re-procesar consultas id?nticas.
+4. **Control de Flujo (`Little's Law` & `Heijunka`):** Mantener `WIP <= 3` con pausas estacionarias (`6.0s`) para equilibrar la tasa de llegada (`?`) frente al tiempo de ciclo (`W`) y evitar bloqueos `429 RPM`.
+
+### B. Disciplina I+D del Enjambre (`DOE + Shadow Testing + Estr?s Sint?tico`)
+- **Aislamiento de Variables (`DOE`):** Prohibido modificar simult?neamente prompt, temperatura, modelo y enrutamiento; cada ajuste al router se prueba de 1 en 1 midiendo impacto en `FPY` y `Tokens/Hallazgo`.
+- **L?nea de Sombra (*Shadow Testing*) y Estr?s Sint?tico:** Todo nuevo flujo de agentes se valida en paralelo en `$env:TEMP` inyectando errores `429` y latencias simuladas antes de integrarlo a `planta_corporativa_sop.py`, registrando cada iteraci?n en `BITACORA_EVOLUCION_RND.md`.
