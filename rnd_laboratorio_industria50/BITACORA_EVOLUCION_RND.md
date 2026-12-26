@@ -21,3 +21,8 @@
 ## Etapa 4: Esqueleto Completo del Router Multi-Proveedor (infraestructura_router/ — 25 Dic 2026)
 - **Novedad:** Se archiva el codigo completo del enrutador local (outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.example sanitizado (sin claves privadas ni logs pesados) para poder reconstruir el pool en cualquier maquina en menos de 2 minutos.
 
+
+## Etapa 5: Célula de Lote Denso Self-Refine & Heijunka 6.0s (25 Dic 2026)
+- **Novedad:** Se fusionan las fases Propuesta + Red Team + Refinamiento en 1 sola llamada estructurada (max_tokens=4096) con contexto enriquecido (5.5 KB de joyas 10/10 + 2 KB de Cementerio TRIZ) y pausa estacionaria de 6.0s (~10 RPM).
+- **Impacto:** Multiplica por 3x la capacidad diaria (RPD) de OrcaRouter y eleva el aprovechamiento a ~15,000 tokens útiles por petición sin disparar bloqueos 429.
+

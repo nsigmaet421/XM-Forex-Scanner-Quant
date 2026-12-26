@@ -54,7 +54,7 @@ def correr():
     sumario = (REPO_DIR / "SUMARIO_ARQUITECTURA_KAIZEN.md").read_text(encoding="utf-8")
     s = extraer_secciones_manual()
     wi_qa = "\n\n".join([sumario, s.get("10", ""), s.get("12", ""), s.get("16", "")])
-    joyas = ORO_FILE.read_text(encoding="utf-8")[:1500] if ORO_FILE.exists() else ""
+    joyas = ORO_FILE.read_text(encoding="utf-8")[:5500] if ORO_FILE.exists() else ""
     g = cargar_genoma()
     ses = g["sesion"]
 
@@ -67,7 +67,7 @@ def correr():
         it += 1
         cid, sim = f"GEN2-S{ses}-{it:02d}", random.choice(ACTIVOS_MT5)
         enf_id, rol, m_base = rrhh_ucb1(g["stats_ucb"])
-        cem = CEM_FILE.read_text(encoding="utf-8")[-600:] if CEM_FILE.exists() else ""
+        cem = CEM_FILE.read_text(encoding="utf-8")[-2000:] if CEM_FILE.exists() else ""
         p_g0 = f"Eres {rol}. Disena {cid} para {sim} (M15) buscando PF > 3.87 y Mediana <= 37d.\nENFOQUE: {m_base}\nDIRECTIVA: {g['directiva_triz']}\nJOYAS: {joyas}\nCEMENTERIO: {cem}\nEntrega SOLO ```python ... ``` con `def generar_senal(close, high, low, open_p, regimen):` usando SOLO arrays causales (bucles o slicing pasado i-k:i, NUNCA mode=same). Ejemplo: sig = np.zeros(len(close))"
         _, resp = despachar_con_reintento(("codigo", "analisis"), p_g0, sumario)
         cod = resp.split("```python", 1)[1].split("```", 1)[0].strip() if "```python" in resp else ""
@@ -92,7 +92,7 @@ def correr():
             fallos.append(f"{enf_id}({sim}): {mot}")
             with CEM_FILE.open("a", encoding="utf-8") as f: f.write(f"- **{cid} ({enf_id}/{sim}):** {ver} -> {mot}\n")
             print(f"[{cid} | {enf_id} | {sim}] -> DESCARTADO ({mot})", flush=True)
-        time.sleep(4.5)
+        time.sleep(6.0)
 
     _, n_dir = despachar_con_reintento(("gerente",), f"Como Auto-Kaizen, audita Sesion #{ses} (Campeones={camp}, Fallos={fallos[-4:]}) y escribe en 1 linea la NUEVA DIRECTIVA TRIZ:", sumario)
     g["directiva_triz"], g["sesion"] = n_dir.strip(), ses + 1
