@@ -1,6 +1,8 @@
 import hashlib, json
 from pathlib import Path
 _CACHE_F = Path(r"C:\Users\net42\combo_router\cache_sha256_pool.json")
+def _norm_hash(txt: str) -> str:
+    return hashlib.sha256(' '.join(txt.lower().split()).encode('utf-8')).hexdigest()
 def _cache_get(k):
     if _CACHE_F.exists():
         try: return json.loads(_CACHE_F.read_text(encoding="utf-8")).get(k)
@@ -15,7 +17,7 @@ def _cache_set(k, v):
     if len(d) > 500: d = dict(list(d.items())[-400:])
     _CACHE_F.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
-﻿from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 import time
