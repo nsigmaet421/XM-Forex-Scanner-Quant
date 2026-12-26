@@ -51,6 +51,16 @@ def cargar_genoma() -> dict:
 def guardar_genoma(g: dict):
     GENOMA_FILE.write_text(json.dumps(g, indent=2, ensure_ascii=False), encoding="utf-8")
 
+def aduana_determinista_pre_qa(txt: str) -> tuple[bool, str]:
+    if "[ERROR:" in txt or len(txt.strip()) < 220:
+        return False, "PRE_QA_FAIL: Entrega vacia o muy corta"
+    anclas = ("1:100", "floor", "atr", "2.5x", "20x", "3,000", "3000", "60,000", "60000", "def ", "margin", "slippage")
+    low = txt.lower()
+    hits = sum(1 for a in anclas if a in low)
+    if hits < 2:
+        return False, f"PRE_QA_FAIL: Solo {hits} anclas fisicas (posible humo teorico)"
+    return True, "PRE_QA_OK"
+
 def qa_scoring_strict(entregable: str, dir_proceso: str, wi_qa: str) -> tuple[int, str, int]:
     p_qa = (
         "Eres el QA ENGINEER SIX SIGMA. Califica de 1 a 10 este entregable:\n"
@@ -102,7 +112,8 @@ def ejecutar_piloto():
             _, ataque = despachar_con_reintento(("rapido", "analisis"), f"[RED TEAM] Señala en 3 lineas cualquier falla fisica en XM 1:100 o humo teorico:\n{prop}", wi_qa)
             _, final = despachar_con_reintento(("analisis", "codigo"), f"[{rol}] Blinda la formula/regla final frente al ataque en 8 lineas exactas:\nPROPUESTA: {prop}\nATAQUE: {ataque}", wi_esp)
             tok_cel = int((len(wi_esp)*2 + len(wi_qa) + len(mision) + len(prop)*2 + len(ataque)*2 + len(final)) / 3.8)
-            if "[ERROR:" in final or len(final.strip()) < 40: return cid, rol, final, 0, "POKA-YOKE: ENTREGA VACIA BLOQUEADA ANTES DE QA", tok_cel
+            ok_pre, msg_pre = aduana_determinista_pre_qa(final)
+            if not ok_pre: return cid, rol, final, 0, msg_pre, tok_cel
             nota, dictamen, tok_q = qa_scoring_strict(final, g["directiva_proceso"], wi_qa)
             return cid, rol, final, nota, dictamen, tok_cel + tok_q
 
@@ -122,7 +133,7 @@ def ejecutar_piloto():
                 rechazos_ola.append(f"{cid} ({nota}/10): {dictamen[:70]}")
 
         seg_t = time.perf_counter() - t0
-        print(f"[Ola {ola} | {seg_t:4.0f}s/120s | R{ronda:02d}] Elite(>=8/10)={elite_n} | Descartados={desc_n} | Tokens~={tok_ola:,}", flush=True)
+        tok_joya = int(tok_ola / max(1, elite_n)); print(f"[Ola {ola} | {seg_t:4.0f}s | R{ronda:02d}] Elite={elite_n} | Desc={desc_n} | Tok~={tok_ola:,} | KPI={tok_joya:,} tok/joya", flush=True)
 
     p_kaizen = (
         f"Como Gerente General de Auto-Kaizen, evalua el piloto Ola #{ola}:\n"

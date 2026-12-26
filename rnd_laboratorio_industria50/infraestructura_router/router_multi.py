@@ -79,8 +79,24 @@ def append_telemetry(event: dict) -> None:
         pass
 
 
+
+def compactar_payload_lean(body: dict) -> dict:
+    import re as _re
+    out = dict(body)
+    msgs = []
+    for m in out.get("messages", []):
+        mc = dict(m)
+        if isinstance(mc.get("content"), str):
+            txt = _re.sub(r"[=\-#]{6,}", "---", mc["content"])
+            txt = _re.sub(r"\n{3,}", "\n\n", txt)
+            txt = _re.sub(r"[ \t]{2,}", " ", txt).strip()
+            mc["content"] = txt
+        msgs.append(mc)
+    out["messages"] = msgs
+    return out
+
 def call_upstream(base_url: str, api_key: str, model: str, body: dict, timeout: int = 35) -> Tuple[int, str]:
-    payload = dict(body)
+    payload = compactar_payload_lean(body)
     payload["model"] = model
     payload.setdefault("max_tokens", 3072)
     payload.setdefault("temperature", 0)
