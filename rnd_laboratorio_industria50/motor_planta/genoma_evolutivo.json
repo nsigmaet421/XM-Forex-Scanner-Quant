@@ -1,0 +1,68 @@
+{
+  "ola": 8,
+  "directiva_producto": "Congelar v66.2 hasta auditar `reporte_gen1.zip` (viernes) y añadir un gate de \"margen neto por operación bajo XM 1:100\": `ok_hurst` solo filtra entradas, así que exigir medición de margen esperado neto post-slippage/spread antes de habilitar cualquier filtro adicional; prohibido tocar riesgo (1%-2%) o reintroducir horizontes sin Stopping Time 20x.",
+  "directiva_proceso": "El poka-yoke funcionó (5/5 rechazos 0/10 por entrega vacía), pero la causa raíz es el generador: añadir pre-check de payload no vacío + reintento acotado antes de invocar a B1-AMEF-OGAS, B2-SPC-WALD y B5-ANSI-KANTOROVICH, y exigir quórum de ≥2 informes independientes (hoy B4-DOE-CAOS concentra 4/6 éxitos) para que ninguna Ola dependa de un solo evaluador.",
+  "mejores": [
+    "[B4-DOE-CAOS | 8/10] **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricción",
+    "[B5-ANSI-KANTOROVICH | 8/10] Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion F",
+    "[B3-PROB-PONTRYAGIN | 9/10] 1) Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricció",
+    "[B5-ANSI-KANTOROVICH | 8/10] 1. Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccio",
+    "[B1-AMEF-OGAS | 8/10] 1) Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricció",
+    "[B1-AMEF-OGAS | 8/10] **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricción",
+    "[B4-DOE-CAOS | 9/10] Producto: Gen-1 Evolution v66.2 | Escala $3,000 -> $60,000 MXN (20x) | Restricción Fí",
+    "[B1-AMEF-OGAS | 9/10] 1. **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 → $60,000 MXN (20x) | Restricci",
+    "[B2-SPC-WALD | 8/10] **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | XM 1:100 | ",
+    "[B3-PROB-PONTRYAGIN | 8/10] Producto: Gen-1 Evolution v66.2 | Escala: $3,000 → $60,000 MXN (20x) | Restricción Fí",
+    "[B1-AMEF-OGAS | 9/10] 1. Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricció",
+    "[B3-PROB-PONTRYAGIN | 9/10] **Producto: Gen-1 Evolution v66.2 | $3,000→$60,000 MXN (20x) | XM 1:100 | Congelado e",
+    "[B4-DOE-CAOS | 8/10] Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion F",
+    "[B5-ANSI-KANTOROVICH | 8/10] 1. **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricc",
+    "[B2-SPC-WALD | 8/10] Aceptación: sensor Andon fail‑safe con guardias anti‑vacío.  ",
+    "[B4-DOE-CAOS | 9/10] `ok_hurst` no compensa el margen bajo XM 1:100; solo filtra entradas y, al reducir op",
+    "[B4-DOE-CAOS | 9/10] Regla final v66.2 SDCA (bloqueada hasta viernes reporte_gen1.zip, B5-ANSI-KANTOROVICH",
+    "[B4-DOE-CAOS | 8/10] **Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricción"
+  ],
+  "tokens_est": 5665240,
+  "stats_ucb": {
+    "B1-AMEF-OGAS": {
+      "n": 106,
+      "score": 357.0
+    },
+    "B2-SPC-WALD": {
+      "n": 37,
+      "score": 113.0
+    },
+    "B3-PROB-PONTRYAGIN": {
+      "n": 74,
+      "score": 243.0
+    },
+    "B4-DOE-CAOS": {
+      "n": 167,
+      "score": 597.0
+    },
+    "B5-ANSI-KANTOROVICH": {
+      "n": 179,
+      "score": 634.0
+    },
+    "B6-ECON-NOLINEAL": {
+      "n": 1,
+      "score": 10.5
+    },
+    "B7-CONTROL-HINF": {
+      "n": 1,
+      "score": 8.5
+    },
+    "B8-TERMO-ENTROPIA": {
+      "n": 1,
+      "score": 8.5
+    },
+    "B9-JUEGOS-SUBASTAS": {
+      "n": 1,
+      "score": 8.5
+    },
+    "B10-NEURO-SIMBOLICO": {
+      "n": 1,
+      "score": 8.5
+    }
+  }
+}
