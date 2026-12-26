@@ -226,3 +226,18 @@
 ### B. Disciplina I+D del Enjambre (`DOE + Shadow Testing + Estr?s Sint?tico`)
 - **Aislamiento de Variables (`DOE`):** Prohibido modificar simult?neamente prompt, temperatura, modelo y enrutamiento; cada ajuste al router se prueba de 1 en 1 midiendo impacto en `FPY` y `Tokens/Hallazgo`.
 - **L?nea de Sombra (*Shadow Testing*) y Estr?s Sint?tico:** Todo nuevo flujo de agentes se valida en paralelo en `$env:TEMP` inyectando errores `429` y latencias simuladas antes de integrarlo a `planta_corporativa_sop.py`, registrando cada iteraci?n en `BITACORA_EVOLUCION_RND.md`.
+
+
+---
+
+## 18. Arquitectura Bimodal de Doble Helice (`Rigor GOST/Saratov` + `Agilidad Lean/Six Sigma`)
+> **Resolucion del Dilema Metodologico:** Para integrar sin friccion la escuela occidental (`Lean / Six Sigma / APICS`) con la escuela sovietica y del Bloque del Este (`GOST / Saratov / TsEMI / OGAS / Metrologia RDA`), la planta opera bajo **Gobernanza Bimodal por Capas**.
+
+### Las 3 Capas de Operacion Bimodal:
+1. **Capa 1 ? Nucleo de Ejecucion y Riesgo (`100% Rigor GOST + Sistema BIP Saratov`):**
+   - Gobierna el bot vivo en AWS Demo (`Gen-1 Evolution v66.2`) y el enrutador de recursos (`Normativy` de tokens/RPM).
+   - **Tolerancia Cero en la Fuente (Saratov):** Ninguna orden se envia sin `TRADE_RETCODE_DONE`, `np.floor`, `Margin Level >= 250%` y respeto estricto al `Stopping Time 20x`.
+2. **Capa 2 ? Aduana Dual de Certificacion (`Contrato GOST + Gage R&R Six Sigma`):**
+   - Todo candidato debe superar primero la validacion determinista de esquema/sintaxis (`GOST` + metrologia `RDA`) y despues la falsacion estadistica (`Six Sigma DOE`, *Walk-Forward*, *Blind Walk* y `ANSI Z1.4`).
+3. **Capa 3 ? Laboratorio de I+D (`100% Agilidad Lean Startup + TRIZ + Kaizen PDCA`):**
+   - Opera en entorno desacoplado (`combo_router/` y `rnd_laboratorio_industria50/`), donde el **Instituto `NII-PLAN-GOS` (`B11`)** investiga control optimo (`Pontriaguin`), balances materiales (`Kantorovich`), entropia de `Renyi` (Hungria), analisis funcional (`Banach`, Polonia) y metrologia robusta (`RDA`).
