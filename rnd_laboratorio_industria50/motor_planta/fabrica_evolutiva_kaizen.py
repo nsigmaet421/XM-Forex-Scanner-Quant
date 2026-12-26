@@ -122,7 +122,7 @@ def ejecutar_piloto():
 
         for cid, rol, final, nota, dictamen, tk in res:
             tok_ola += tk
-            st = g["stats_ucb"][cid]; st["n"] += 1; st["score"] += max(2.0, float(nota));
+            if nota > 0: st = g["stats_ucb"][cid]; st["n"] += 1; st["score"] += float(nota)
             if nota >= 8:
                 elite_n += 1
                 resumen_corto = f"[{cid} | {nota}/10] {final.splitlines()[0][:85]}"
