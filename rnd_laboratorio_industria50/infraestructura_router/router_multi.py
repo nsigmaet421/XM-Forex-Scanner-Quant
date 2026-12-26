@@ -14,6 +14,17 @@ TELEMETRY_FILE = "pool_telemetria.jsonl"
 
 # Carga opcional desde entorno para no fijar claves ni URLs sensibles en código.
 # Si TOKENBOM_BASE / C100M_BASE no están definidas, esos proveedores se saltan limpio.
+
+# Auto-carga de .env local para que el router siempre tenga sus llaves al reiniciar en segundo plano
+for _ep in (os.path.join(os.path.dirname(__file__), ".env"), r"C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final\.env"):
+    if os.path.exists(_ep):
+        with open(_ep, "r", encoding="utf-8", errors="replace") as _ef:
+            for _ln in _ef:
+                _ln = _ln.strip()
+                if _ln and not _ln.startswith("#") and "=" in _ln:
+                    _k, _v = _ln.split("=", 1)
+                    os.environ.setdefault(_k.strip().lstrip("\ufeff"), _v.strip().strip('"').strip("'"))
+
 PROVIDER_URLS = {
     "tokenbom": os.getenv("TOKENBOM_BASE", "").rstrip("/"),
     "100m": os.getenv("C100M_BASE", "").rstrip("/"),
@@ -87,7 +98,7 @@ def compactar_payload_lean(body: dict) -> dict:
     for m in out.get("messages", []):
         mc = dict(m)
         if isinstance(mc.get("content"), str):
-            txt = _re.sub(r"[=\-#]{6,}", "---", mc["content"])
+            txt = _re.sub(r"[=#-]{6,}", "---", mc["content"])
             txt = _re.sub(r"\n{3,}", "\n\n", txt)
             txt = _re.sub(r"[ \t]{2,}", " ", txt).strip()
             mc["content"] = txt
