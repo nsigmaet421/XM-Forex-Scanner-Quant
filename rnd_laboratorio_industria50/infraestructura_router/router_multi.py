@@ -52,6 +52,22 @@ DEPT_CHAINS: Dict[str, List[Tuple[str, str]]] = {
     ],
 }
 
+
+# Carga dinamica de promociones nuevas desde proveedores_extra.json (Hot-Plug APICS)
+try:
+    _ext_p = os.path.join(os.path.dirname(__file__), "proveedores_extra.json")
+    if os.path.exists(_ext_p):
+        with open(_ext_p, "r", encoding="utf-8") as _ef:
+            for _pr in json.load(_ef).get("proveedores", []):
+                if _pr.get("activo") and _pr.get("api_key") and _pr.get("base_url"):
+                    _pid = _pr["id"]
+                    PROVIDER_URLS[_pid] = _pr["base_url"].rstrip("/")
+                    PROVIDER_KEYS[_pid] = _pr["api_key"].strip()
+                    for _dep in _pr.get("departamentos", ["analisis", "codigo"]):
+                        DEPT_CHAINS.setdefault(_dep, []).insert(0, (_pid, _pr["modelo"]))
+except Exception:
+    pass
+
 GUARDS = PoolGuards(rpm_caps={"100m": 5})
 
 
@@ -66,7 +82,7 @@ def append_telemetry(event: dict) -> None:
 def call_upstream(base_url: str, api_key: str, model: str, body: dict, timeout: int = 35) -> Tuple[int, str]:
     payload = dict(body)
     payload["model"] = model
-    payload.setdefault("max_tokens", 384)
+    payload.setdefault("max_tokens", 3072)
     payload.setdefault("temperature", 0)
     data = json.dumps(payload).encode("utf-8")
 
