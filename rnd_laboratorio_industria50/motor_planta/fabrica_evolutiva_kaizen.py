@@ -96,7 +96,7 @@ def ejecutar_piloto():
 
         def _celula(item):
             idx, (cid, rol, base_m) = item
-            time.sleep(idx * 0.8)
+            time.sleep(idx * 1.4)
             mision = f"[{rol}] Ola #{ola} R{ronda}. {base_m}\n{g['directiva_producto']}\n{cruce}\nEntrega ecuacion/algoritmo + impacto fisico en maximo 9 lineas."
             _, prop = despachar_con_reintento(("analisis", "codigo"), mision, wi_esp)
             _, ataque = despachar_con_reintento(("rapido", "analisis"), f"[RED TEAM] Señala en 3 lineas cualquier falla fisica en XM 1:100 o humo teorico:\n{prop}", wi_qa)

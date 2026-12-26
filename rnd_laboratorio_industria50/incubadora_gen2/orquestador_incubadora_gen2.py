@@ -27,6 +27,7 @@ def cargar_genoma() -> dict:
     return {"sesion": 1, "directiva_triz": "Exige alta selectividad para maximizar Profit Factor (>3.87) y vencer Blind Walk.", "stats_ucb": {e[0]: {"n": 1, "score": 5.0} for e in ENFOQUES}, "campeones": 0}
 
 def rrhh_ucb1(stats: dict) -> tuple:
+    [stats.setdefault(e[0], {'n': 1, 'score': 6.0}) for e in ENFOQUES]
     tot = sum(v["n"] for v in stats.values())
     return max(ENFOQUES, key=lambda e: (stats[e[0]]["score"]/stats[e[0]]["n"]) + 1.3*math.sqrt(math.log(max(2, tot))/stats[e[0]]["n"]) + random.uniform(0, 0.15))
 
@@ -91,7 +92,7 @@ def correr():
             fallos.append(f"{enf_id}({sim}): {mot}")
             with CEM_FILE.open("a", encoding="utf-8") as f: f.write(f"- **{cid} ({enf_id}/{sim}):** {ver} -> {mot}\n")
             print(f"[{cid} | {enf_id} | {sim}] -> DESCARTADO ({mot})", flush=True)
-        time.sleep(2.0)
+        time.sleep(4.5)
 
     _, n_dir = despachar_con_reintento(("gerente",), f"Como Auto-Kaizen, audita Sesion #{ses} (Campeones={camp}, Fallos={fallos[-4:]}) y escribe en 1 linea la NUEVA DIRECTIVA TRIZ:", sumario)
     g["directiva_triz"], g["sesion"] = n_dir.strip(), ses + 1
