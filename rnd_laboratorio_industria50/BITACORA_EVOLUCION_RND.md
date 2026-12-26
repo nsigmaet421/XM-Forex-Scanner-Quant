@@ -17,3 +17,7 @@
 ## Etapa 3: Corporación S&OP + Incubadora Ciber-Física `Gen-2+` (`planta_corporativa_sop.py` — 25 Dic 2026)
 - **Novedad:** Acoplamiento de célula NPI desacoplada conectada a **MetaTrader 5 Read-Only** (`motor_simulacion_gen2.py`), cuantificador `AHP/Fuzzy`, falsación *Blind Walk* + estrés `+35%`, Poka-Yoke de muestra mínima (`>= 25 trades`), pausa adaptativa anti-`429` (`15s`) y ampliación a **10 Departamentos Científicos** (incluyendo *Econometría No-Lineal GARCH/Markov/Cópulas* con prioridad ejecutiva `UCB1 = 10.5`, *Control H-Infinito*, *Termodinámica*, *Teoría de Juegos* y *Neuro-Simbólico*).
 - **Estado:** Listo para continuar sesiones evolutivas hasta agotar bolsas promocionales y auditar candidatos campeones post-SDCA.
+
+## Etapa 4: Esqueleto Completo del Router Multi-Proveedor (infraestructura_router/ — 25 Dic 2026)
+- **Novedad:** Se archiva el codigo completo del enrutador local (outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.example sanitizado (sin claves privadas ni logs pesados) para poder reconstruir el pool en cualquier maquina en menos de 2 minutos.
+

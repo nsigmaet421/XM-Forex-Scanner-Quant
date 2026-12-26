@@ -1,0 +1,198 @@
+﻿import json
+import os
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Dict, List, Tuple
+
+from pool_guards import PoolGuards
+
+HOST = "127.0.0.1"
+PORT = 8318
+TELEMETRY_FILE = "pool_telemetria.jsonl"
+
+# Carga opcional desde entorno para no fijar claves ni URLs sensibles en código.
+# Si TOKENBOM_BASE / C100M_BASE no están definidas, esos proveedores se saltan limpio.
+PROVIDER_URLS = {
+    "tokenbom": os.getenv("TOKENBOM_BASE", "").rstrip("/"),
+    "100m": os.getenv("C100M_BASE", "").rstrip("/"),
+    "orcarouter": "https://api.orcarouter.ai/v1",
+}
+
+PROVIDER_KEYS = {
+    "tokenbom": os.getenv("TOKENBOM_KEY", "").strip(),
+    "100m": os.getenv("C100M_KEY", "").strip(),
+    "orcarouter": os.getenv("ORCAROUTER_KEY", "").strip(),
+}
+
+# DEPT_CHAINS limpio: sin AIHubMix free (soft-blocks), sin Dahl (402), sin ModelScope (403)
+DEPT_CHAINS: Dict[str, List[Tuple[str, str]]] = {
+    "rapido": [
+        ("tokenbom", os.getenv("TOKENBOM_MODEL_RAPIDO", "auto")),
+        ("orcarouter", "deepseek/deepseek-v4.1-flash-1214-free"),
+        ("orcarouter", "z-ai/glm-5.3-flash-free"),
+    ],
+    "codigo": [
+        ("tokenbom", os.getenv("TOKENBOM_MODEL_CODIGO", "auto")),
+        ("orcarouter", "deepseek/deepseek-v4.1-flash-1214-free"),
+        ("100m", os.getenv("C100M_MODEL_CODIGO", "auto")),
+        ("orcarouter", "z-ai/glm-5.3-flash-free"),
+    ],
+    "analisis": [
+        ("100m", os.getenv("C100M_MODEL_ANALISIS", "auto")),
+        ("orcarouter", "deepseek/deepseek-v4.1-flash-1214-free"),
+        ("tokenbom", os.getenv("TOKENBOM_MODEL_ANALISIS", "auto")),
+        ("orcarouter", "z-ai/glm-5.3-flash-free"),
+    ],
+    "gerente": [
+        ("100m", os.getenv("C100M_MODEL_GERENTE", "auto")),
+        ("orcarouter", "deepseek/deepseek-v4.1-flash-1214-free"),
+        ("tokenbom", os.getenv("TOKENBOM_MODEL_GERENTE", "auto")),
+    ],
+}
+
+GUARDS = PoolGuards(rpm_caps={"100m": 5})
+
+
+def append_telemetry(event: dict) -> None:
+    try:
+        with open(TELEMETRY_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(event, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def call_upstream(base_url: str, api_key: str, model: str, body: dict, timeout: int = 35) -> Tuple[int, str]:
+    payload = dict(body)
+    payload["model"] = model
+    payload.setdefault("max_tokens", 384)
+    payload.setdefault("temperature", 0)
+    data = json.dumps(payload).encode("utf-8")
+
+    req = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=data,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json; charset=utf-8",
+            "User-Agent": "plant-router-multi/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return 599, json.dumps({"error": str(e)})
+
+
+class RouterHandler(BaseHTTPRequestHandler):
+    def _send_json(self, status: int, raw: str) -> None:
+        encoded = raw.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+    def do_GET(self) -> None:
+        if self.path == "/health":
+            active = {
+                p: bool(PROVIDER_URLS[p] and PROVIDER_KEYS[p])
+                for p in PROVIDER_URLS
+            }
+            self._send_json(200, json.dumps({"status": "ok", "providers_configured": active, "blocked": sorted(GUARDS.state.blocked_session)}))
+            return
+        self._send_json(404, json.dumps({"error": "not_found"}))
+
+    def do_POST(self) -> None:
+        if self.path != "/v1/chat/completions":
+            self._send_json(404, json.dumps({"error": "not_found"}))
+            return
+
+        length = int(self.headers.get("Content-Length", "0"))
+        raw_in = self.rfile.read(length).decode("utf-8", errors="replace")
+        try:
+            body = json.loads(raw_in)
+        except Exception:
+            self._send_json(400, json.dumps({"error": "invalid_json"}))
+            return
+
+        # Permite pasar "model": "codigo" / "rapido" / "analisis" / "gerente"
+        dept = str(body.get("model", "codigo")).lower()
+        chain = DEPT_CHAINS.get(dept, DEPT_CHAINS["codigo"])
+        t0 = time.perf_counter()
+        attempts = []
+
+        for provider, model in chain:
+            base = PROVIDER_URLS.get(provider, "")
+            key = PROVIDER_KEYS.get(provider, "")
+            if not base or not key:
+                attempts.append({"provider": provider, "model": model, "status": "SKIP_UNCONFIGURED"})
+                continue
+
+            ok_avail, avail_reason = GUARDS.is_available(provider, model)
+            if not ok_avail:
+                attempts.append({"provider": provider, "model": model, "status": avail_reason})
+                continue
+
+            for retry in range(2):
+                GUARDS.record_dispatch(provider)
+                c_t0 = time.perf_counter()
+                status, raw_out = call_upstream(base, key, model, body)
+                c_ms = int((time.perf_counter() - c_t0) * 1000)
+
+                valid, reason = GUARDS.validate_response(provider, model, status, raw_out)
+                attempts.append({
+                    "provider": provider,
+                    "model": model,
+                    "retry": retry,
+                    "http": status,
+                    "ms": c_ms,
+                    "valid": valid,
+                    "reason": reason,
+                })
+                if valid:
+                    append_telemetry({
+                        "ts": time.time(),
+                        "dept": dept,
+                        "ok": True,
+                        "provider": provider,
+                        "model": model,
+                        "total_ms": int((time.perf_counter() - t0) * 1000),
+                        "attempts": attempts,
+                    })
+                    self._send_json(200, raw_out)
+                    return
+                if reason != "EMPTY_CONTENT":
+                    break
+
+        append_telemetry({
+            "ts": time.time(),
+            "dept": dept,
+            "ok": False,
+            "total_ms": int((time.perf_counter() - t0) * 1000),
+            "attempts": attempts,
+        })
+        self._send_json(503, json.dumps({"error": "all_candidates_failed", "attempts": attempts}))
+
+    def log_message(self, format: str, *args) -> None:
+        return
+
+
+def main() -> None:
+    server = ThreadingHTTPServer((HOST, PORT), RouterHandler)
+    print(f"router_multi activo en http://{HOST}:{PORT} (health: /health)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
