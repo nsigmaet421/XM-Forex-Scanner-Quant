@@ -1,11 +1,11 @@
-﻿=====================================================================================
-CONTRATO DE MANDO Y GEMELO DIGITAL VIGENTE: GEN-1 EVOLUTION v66.2 (ISO/APICS v8)
-=====================================================================================
-
-#####################################################################################
-# ARCHIVO VIGENTE: PROMPT_GERENTE_PLANTA_ISO.md
-#####################################################################################
-# CONTRATO DE MANDO: GERENTE DE PLANTA INDUSTRIAL (`PROMPT_GERENTE_PLANTA_ISO.md`)
+=====================================================================================
+CONTRATO DE MANDO Y GEMELO DIGITAL VIGENTE: GEN-1 EVOLUTION v66.2 (ISO/APICS v10)
+=====================================================================================
+
+#####################################################################################
+# ARCHIVO VIGENTE: PROMPT_GERENTE_PLANTA_ISO.md
+#####################################################################################
+﻿# CONTRATO DE MANDO: GERENTE DE PLANTA INDUSTRIAL (`PROMPT_GERENTE_PLANTA_ISO.md`)
 **Sistema:** `Gen-1 Evolution v66.2` (`XM-Forex-Scanner-Quant`)  
 **Normas Rectoras:** ISO 9001:2015 (Cláusulas 5.3, 7.5, 8.5.1, 8.5.6) | APICS/ASCM (SCOR & CPIM) | Lean Six Sigma (TPS, Jidoka, Poka-Yoke, Toyota Kata)
 
@@ -74,12 +74,12 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 2. Si se actualizó algún manual o código aprobado, regenerar obligatoriamente `TODO_EL_REPO_COMPLETO.txt` colocando `PROMPT_GERENTE_PLANTA_ISO.md` y `MANUAL_OPERACION_ISO_APICS.md` al inicio.
 3. Entregar al operador el comando exacto de `git add / commit / push` en una sola línea para respaldar el avance en `https://github.com`.
 4. Emitir un **Resumen de Cierre de Turno** (qué se hizo, estado actual de la planta y próxima acción programada).
-
-
-#####################################################################################
-# ARCHIVO VIGENTE: MANUAL_OPERACION_ISO_APICS.md
-#####################################################################################
-# MANUAL DE OPERACION ESTANDAR (SOP): PLANTA CUANTITATIVA GEN-1 EVOLUTION v66.2
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: MANUAL_OPERACION_ISO_APICS.md
+#####################################################################################
+﻿# MANUAL DE OPERACION ESTANDAR (SOP): PLANTA CUANTITATIVA GEN-1 EVOLUTION v66.2
 **Normas de Referencia:** ISO 9001:2015 | APICS / ASCM (SCOR & CPIM) | Lean Six Sigma (SIPOC, AMEF/FMEA, SDCA)
 
 ---
@@ -291,12 +291,12 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
    - *Margen Fisico XM `1:100`:* Se calcula sobre el **nocional de la posicion (`mt5.order_calc_margin`)**, jamas dividiendo el saldo entre 100.
    - *Identidades de Boveda (`$3,000 MXN` base):* Paso 1 (`$5,000` = `1.67x`) extrae `$1,500`; Paso 2 (`$7,000-$7,500` = `2.33x-2.5x`) extrae `$3,000` totales (`riesgo propio = $0`); Paso 3 (`$32,000` = `10.67x`) extrae `+$6,000` (`$9,000` acumulados); Meta Terminal `20x` = `$60,000 MXN`.
    - *Separacion de Capacidad LLM:* Los modelos ligeros (`rapido`) solo clasifican o validan formato; todo calculo matematico o de codigo exige el modelo principal (`100m`).
-
-
-#####################################################################################
-# ARCHIVO VIGENTE: SUMARIO_ARQUITECTURA_KAIZEN.md
-#####################################################################################
-# SUMARIO ARQUITECTONICO OFICIAL: GEN-1 EVOLUTION v66.2 (PRODUCCION ACTIVA SDCA)
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: SUMARIO_ARQUITECTURA_KAIZEN.md
+#####################################################################################
+﻿# SUMARIO ARQUITECTONICO OFICIAL: GEN-1 EVOLUTION v66.2 (PRODUCCION ACTIVA SDCA)
 
 > **VERSION UNICA VIGENTE:** `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`), congelada en fase **SDCA** en el servidor Demo AWS (`i-01616ca1ab4159717`).
 > **NOTA DE TRAZABILIDAD:** Todas las versiones anteriores (`v1.0` a `v52.0`, incluyendo el hito `v50.0` de 2 activos con mediana `3.1 meses`) fueron movidas a [`HISTORIAL_EVOLUCION_KAIZEN.md`](HISTORIAL_EVOLUCION_KAIZEN.md). **No usar cifras de `v50.0` para evaluar `v66.2`.**
@@ -324,12 +324,12 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
 ## 3. Las 3 Columnas Fisicas Innegociables y Lista Roja
 - **Columnas Fisicas:** (1) Capital minorista invisible (`impacto de mercado = 0`), (2) Restriccion fisica real **XM `1:100`** (prohibido asumir `1:1000`), (3) Ingenieria Industrial (`Six Sigma`, `Jidoka`, `TOC`, `Cross-Docking`, `Stopping Time 20x`).
 - **Lista Roja:** Prohibido bajar riesgo a `1%-2%`, prohibido evaluar en horizontes infinitos sin retiro terminal en `20x`, y prohibido romper el congelamiento **SDCA** antes de auditar `reporte_gen1.zip` este viernes.
-
-
-#####################################################################################
-# ARCHIVO VIGENTE: CONTEXTO_IA_OPERATIVO.md
-#####################################################################################
-# CONSTITUCION OPERATIVA PARA AUDITORES Y MODELOS LLM (`CONTEXTO_IA_OPERATIVO.md`)
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: CONTEXTO_IA_OPERATIVO.md
+#####################################################################################
+﻿# CONSTITUCION OPERATIVA PARA AUDITORES Y MODELOS LLM (`CONTEXTO_IA_OPERATIVO.md`)
 
 > **ADVERTENCIA OBLIGATORIA PARA CUALQUIER IA / AUDITOR:**
 > Lee este documento completo antes de analizar, criticar o sugerir cambios en este repositorio. **Este proyecto NO es trading institucional tradicional ni un fondo perpetuo.** Intentar convertirlo en un sistema de riesgo `0.5%` con rendimiento `3%` mensual destruye su diseño físico y matemático.
@@ -374,36 +374,90 @@ Ninguna sesión de trabajo en el repositorio se considera cerrada hasta cumplir 
   2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:100`).
 
 
+---
 
+## 6. Trabajo Estandar del Operador (`TWI` ? Como Trabajamos en Esta Planta)
+> **Guia de Induccion Para Cualquier LLM Nuevo:** Lee esta seccion para operar con la misma precision, ergonomia y disciplina que el equipo titular sin perder contexto.
 
+### A. Mapa Fisico de los 3 Entornos Operativos
+1. **Produccion Demo (AWS EC2 Windows ? `i-01616ca1ab4159717`):**
+   - Acceso exclusivo via **AWS CloudShell / SSM (`aws ssm send-command`)**.
+   - Ruta en servidor: `C:\Users\Administrator\Desktop\XM_Forex_Scanner_Final\experimento_tiro_unico_500\`.
+   - Proceso activo: `bot_gen1_fusion_v61.py` (`MAGIC_GEN1 = 66202600`, `$150.00 USD` Demo equivalentes a `$3,000 MXN`).
+   - **Auditoria Semanal:** Cada viernes despues de las **10:30 AM (hora Puebla, Mexico)** ejecutando `cierre_viernes.py` + `auditoria_sdca_control.py` para descargar `reporte_gen1.zip`.
+2. **Estacion Local Windows del Titular:**
+   - Repositorio Git: `C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final`.
+   - **Interprete Principal (`py`):** Python 3.14 con `numpy`, `scipy`, `pandas` y `MetaTrader5` instalados (usar `py` para simulaciones, parches y acceso MT5 Read-Only).
+   - **Interprete Router (`C:\Users\net42\.venv_freellmpool\Scripts\python.exe`):** Entorno ligero exclusivo para el router HTTP local (`localhost:8318`).
+3. **Laboratorio I+D Desacoplado (`Zero-Bloat`):**
+   - Directorio activo local: `C:\Users\net42\combo_router\` (Fabrica Evolutiva de 10 Departamentos + Incubadora Ciber-Fisica `Gen-2+`).
+   - Archivo historico en Git: `rnd_laboratorio_industria50/` (aislado de produccion y excluido de `TODO_EL_REPO_COMPLETO.txt`).
 
-
-#####################################################################################
-# ARCHIVO VIGENTE: README.md
-#####################################################################################
-> **[LECTURA OBLIGATORIA PARA AUDITORES E IA]** Antes de analizar este repositorio, lee [`SUMARIO_ARQUITECTURA_KAIZEN.md`](SUMARIO_ARQUITECTURA_KAIZEN.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
-> **VERSION UNICA EN PRODUCCION:** `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`), congelada en fase **SDCA** en AWS Demo. El historial de versiones previas (`v1.0 -> v52.0`) esta archivado en [`HISTORIAL_EVOLUCION_KAIZEN.md`](HISTORIAL_EVOLUCION_KAIZEN.md).
+### B. Ergonomia de Comandos y Parches en PowerShell (`Poka-Yoke Anti-Error`)
+- **Bloques Cortos y Atomicos:** Toda instruccion de PowerShell o AWS SSM debe entregarse en bloques compactos (`<= 35 lineas` por bloque) para evitar truncamientos al copiar/pegar.
+- **Parches Python Seguros:** Para editar archivos en Windows desde PowerShell, usar siempre tuberias `@' ... '@ | py -` (evitando declarar variables `$var` en PowerShell que puedan escaparse al copiarse y evitando comillas anidadas en `py -c "..."`).
+- **Aislamiento RAM (`$env:TEMP`):** Todo experimento exploratorio, Monte Carlo o *Blind Walk* se escribe y ejecuta en `$env:TEMP` (`C:\Users\net42\AppData\Local\Temp\`), dejando `git status -s` completamente limpio.
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: README.md
+#####################################################################################
+﻿> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
+> **ESTADO OPERATIVO VIGENTE (`ANDON`):** **CONGELADO EN `SDCA`** — `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`) operando en **AWS Demo (`i-01616ca1ab4159717`)**. Prohibido modificar parámetros en vivo hasta auditar `reporte_gen1.zip`.
 
 # XM Forex Scanner Quant — Escalada Industrial 20x (`Gen-1 Evolution v66.2`)
 
-Sistema de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN -> $60,000.00 MXN`, `20x`)** bajo restriccion fisica real **XM `1:100`**, disenado mediante **Ingenieria Industrial (`Pareto 80/20`, `Six Sigma`, `Lean`, `TOC` y `APICS/SCOR`)** con extraccion temprana del capital inicial (`2.5x = $7,500 MXN` en `7-12 dias`) y parada terminal (`Stopping Time`) al coronar `20x` (`Mediana: 37 dias / ~1.2 meses`).
+Sistema cuantitativo de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN → $60,000.00 MXN`, `20x`)** bajo restricción física real **XM `1:100`**, diseñado mediante **Ingeniería Industrial (`APICS SCOR`, `Six Sigma`, `Lean Manufacturing`, `TOC` e `ISO 9001:2015`)** con extracción temprana del capital propio (`2.5x = $7,500 MXN` en `7–12 días`) y parada terminal (`Stopping Time`) al coronar `20x` (**Mediana: `37 días` / `~1.2 meses`**).
 
-## Metricas Oficiales Auditadas (`Gen-1 Evolution v66.2` | `N = 10,000`)
-- **Rescate Capital Inicial (`$3,000 MXN` al banco en `2.5x`):** `7–12 dias` (`99.8%` probabilidad -> riesgo propio = `$0.00 MXN`).
-- **Coronacion Meta `20x` (`$60,000 MXN`):** `99.6%` probabilidad | `P25`: **`19 dias`** | **Mediana (`P50`)**: **`37 dias` (`~1.2 meses`)** | `P75`: **`65 dias`**.
-- **Profit Factor OOS:** **`3.87`** (`PBO = 0.0%`) | **EV Neto:** **`+$115,387.53 MXN`** | **CVaR 95%:** **`+$53,401.00 MXN`**.
+---
 
-## Archivos Activos de Produccion (`SDCA`)
-- `experimento_tiro_unico_500/bot_gen1_fusion_v61.py`: Motor principal `Gen-1 Evolution v66.2` corriendo en vivo en Demo AWS.
-- `experimento_tiro_unico_500/auditoria_sdca_control.py`: Tablero de control estadistico (`SPC I-MR`, `EWMA`, `CUSUM` y `OEE`).
-- `SUMARIO_ARQUITECTURA_KAIZEN.md`: Arquitectura completa, Silos, Gates, Columnas Fisicas y Lista Roja.
-- `HISTORIAL_EVOLUCION_KAIZEN.md`: Registro completo de las iteraciones anteriores (`v1.0 -> v52.0`).
+## 1. Benchmarks Oficiales Auditados (`Gen-1 Evolution v66.2` | `N = 10,000` + `+35%` Estrés)
 
+| Métrica Industrial / Financiera | Valor Verificado | Significado Operativo |
+| :--- | :---: | :--- |
+| **Rescate 100% Capital Inicial (`2.5x = $7,500 MXN`)** | **`7–12 días`** (`99.8%` prob.) | Extrae `$3,000 MXN` al banco; riesgo patrimonial propio pasa a **`$0.00 MXN`**. |
+| **Coronación Meta Terminal (`20x = $60,000 MXN`)** | **`37 días` Mediana** (`99.6%` prob.) | `P25: 19 días` \| `P50: 37 días` \| `P75: 65 días` (**Stopping Time** obligatorio). |
+| **Profit Factor Out-of-Sample (`OOS`)** | **`3.87`** (`PBO = 0.0%`) | Validado con *Walk-Forward* y prueba placebo *Blind Walk*. |
+| **Valor Esperado Neto (`EV`) / `CVaR 95%`** | **`+$115,387.53 MXN`** / **`+$53,401.00 MXN`** | Asimetría positiva por piramidación atómica Jidoka (`PYR1/2/3`) tras Break-Even. |
+| **Supervivencia / Racha Negativa Máxima** | **`97.8%`** / **`< 4` trades** | Blindada por freno diario `"Dos golpes y fuera"`, `CUSUM < 4.0` y apagado de viernes. |
 
+---
 
-#####################################################################################
-# ARCHIVO VIGENTE: bot_gen1_fusion_v61.py
-#####################################################################################
+## 2. Arquitectura Corporativa (`Layout Lean 5S` de 4 Células Desacopladas)
+
+```text
+XM_Forex_Scanner_Final/
+├── experimento_tiro_unico_500/       # [LÍNEA 1: PRODUCCIÓN SDCA] Bot v66.2, cierre_viernes.py y SPC
+├── xm_forex/                         # [CORE TÉCNICO] Motores matemáticos, indicadores e ingesta MT5
+├── MANUAL_OPERACION_ISO_APICS.md     # [GOBERNANZA] Manual Maestro (16 Secciones: SIPOC, AMEF, Poka-Yoke)
+├── PROMPT_GERENTE_PLANTA_ISO.md      # [MANDO] Protocolo Shift Handover, Matriz RACI y Lista Roja
+├── CONTEXTO_IA_OPERATIVO.md          # [INDUCCIÓN] Reglas de contexto y protocolo Zero-Bloat
+├── SUMARIO_ARQUITECTURA_KAIZEN.md    # [VERDAD FÍSICA] Las 3 Columnas Físicas y las 5 Cicatrices Empíricas
+├── HISTORIAL_EVOLUCION_KAIZEN.md     # [TRAZABILIDAD] Evolución completa v1.0 -> v66.2
+├── rnd_laboratorio_industria50/      # [LÍNEA 2 & 3: I+D AISLADO] Fábrica Evolutiva + Incubadora Gen-2+ MT5
+└── archive_legacy/                   # [ARCHIVO 5S] Versiones históricas y residuos retirados de raíz
+```
+
+---
+
+## 3. Las 3 Columnas Físicas y Escalera de Bóveda Pareto (`XM 1:100`)
+1. **Granularidad Discreta (`np.floor`):** Todo lotaje en cuentas Micro/Standard (`XM 1:100`) se trunca estrictamente hacia abajo; jamás se redondea al alza.
+2. **Escalera de Bóveda Pareto (Cero Retiros Intermedios):**
+   - **Paso 1 (`$5,000 MXN` = `1.67x`):** Rescate parcial de **`$1,500 MXN`** (`50%` del capital inicial).
+   - **Paso 2 (`$7,000–$7,500 MXN` = `2.33x–2.5x`):** Rescate total de **`$3,000 MXN`** (`100%` del capital propio recuperado; riesgo de bolsillo = `$0`).
+   - **Paso 3 (`$32,000 MXN` = `10.67x`):** Extracción adicional de **`+$6,000 MXN`** (`$9,000 MXN` acumulados en banco).
+   - **Meta Terminal (`$60,000 MXN` = `20x`):** Cierre completo de campaña (**Stopping Time**) y reinicio con nuevo cartucho de `$3,000 MXN`.
+3. **Disciplina Horaria y de Correlación:** Operación exclusiva **Lunes a Jueves (`0 <= dow <= 3`)**, aduana endurecida los lunes (`SNR >= 0.98`), cupo único en Nueva York (`ok_polca`) y reducción por correlación cruzada (`0.65x` metales `GOLD#/SILVER#`, `0.45x` cruces `JPY`).
+
+---
+
+## 4. Protocolo de Auditoría Semanal (`SDCA` — AWS CloudShell)
+Cada **viernes después de las 10:30 AM (hora Puebla)** se audita la instancia Demo ejecutando `cierre_viernes.py` + `auditoria_sdca_control.py` para descargar `reporte_gen1.zip` y verificar cartas **I-MR**, **EWMA**, **CUSUM (`< 4.0`)** y **OEE (`>= 65%`)** antes de autorizar cualquier transición `DEMO → REAL`.
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: bot_gen1_fusion_v61.py
+#####################################################################################
 """
 PRODUCTO UNICO DE PRODUCCION: GEN-1 EVOLUTION v66.2 (12 POKA-YOKES MISION CRITICA NUBE / VPS)
 Portafolio Multi-Clase Descorrelacionado (GOLD# + USDJPY# + SILVER# + EURJPY# + GBPJPY# + CHFJPY# + CADJPY#):
@@ -980,11 +1034,11 @@ def ejecutar_gen1_fusion():
 
 if __name__ == "__main__":
     ejecutar_gen1_fusion()
-
-
-#####################################################################################
-# ARCHIVO VIGENTE: auditoria_sdca_control.py
-#####################################################################################
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: auditoria_sdca_control.py
+#####################################################################################
 import datetime as dt
 import json
 from pathlib import Path
@@ -1107,11 +1161,11 @@ def ejecutar_auditoria_sdca():
 
 if __name__ == "__main__":
     ejecutar_auditoria_sdca()
-
-
-#####################################################################################
-# ARCHIVO VIGENTE: indicators.py
-#####################################################################################
+
+
+#####################################################################################
+# ARCHIVO VIGENTE: indicators.py
+#####################################################################################
 import numpy as np
 import pandas as pd
 
@@ -1250,4 +1304,3 @@ def perm_entropy(close, window=30):
         probs = np.array(list(counts.values()), dtype=float) / max(1, len(seg) - 2)
         ent[i] = -np.sum(probs * np.log(probs + 1e-12)) / max_e
     return pd.Series(ent, index=close.index)
-

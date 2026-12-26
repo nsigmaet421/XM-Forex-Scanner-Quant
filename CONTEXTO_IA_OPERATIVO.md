@@ -43,5 +43,26 @@
   2. Descargar `reporte_gen1.zip` (`Actions -> Download file`) y verificar `spread` efectivo, `slippage` en puntos y capacidad real $C_{pk}$ antes de habilitar cuenta Real XM Ultra Low Micro (`1:100`).
 
 
+---
 
+## 6. Trabajo Estandar del Operador (`TWI` ? Como Trabajamos en Esta Planta)
+> **Guia de Induccion Para Cualquier LLM Nuevo:** Lee esta seccion para operar con la misma precision, ergonomia y disciplina que el equipo titular sin perder contexto.
 
+### A. Mapa Fisico de los 3 Entornos Operativos
+1. **Produccion Demo (AWS EC2 Windows ? `i-01616ca1ab4159717`):**
+   - Acceso exclusivo via **AWS CloudShell / SSM (`aws ssm send-command`)**.
+   - Ruta en servidor: `C:\Users\Administrator\Desktop\XM_Forex_Scanner_Final\experimento_tiro_unico_500\`.
+   - Proceso activo: `bot_gen1_fusion_v61.py` (`MAGIC_GEN1 = 66202600`, `$150.00 USD` Demo equivalentes a `$3,000 MXN`).
+   - **Auditoria Semanal:** Cada viernes despues de las **10:30 AM (hora Puebla, Mexico)** ejecutando `cierre_viernes.py` + `auditoria_sdca_control.py` para descargar `reporte_gen1.zip`.
+2. **Estacion Local Windows del Titular:**
+   - Repositorio Git: `C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final`.
+   - **Interprete Principal (`py`):** Python 3.14 con `numpy`, `scipy`, `pandas` y `MetaTrader5` instalados (usar `py` para simulaciones, parches y acceso MT5 Read-Only).
+   - **Interprete Router (`C:\Users\net42\.venv_freellmpool\Scripts\python.exe`):** Entorno ligero exclusivo para el router HTTP local (`localhost:8318`).
+3. **Laboratorio I+D Desacoplado (`Zero-Bloat`):**
+   - Directorio activo local: `C:\Users\net42\combo_router\` (Fabrica Evolutiva de 10 Departamentos + Incubadora Ciber-Fisica `Gen-2+`).
+   - Archivo historico en Git: `rnd_laboratorio_industria50/` (aislado de produccion y excluido de `TODO_EL_REPO_COMPLETO.txt`).
+
+### B. Ergonomia de Comandos y Parches en PowerShell (`Poka-Yoke Anti-Error`)
+- **Bloques Cortos y Atomicos:** Toda instruccion de PowerShell o AWS SSM debe entregarse en bloques compactos (`<= 35 lineas` por bloque) para evitar truncamientos al copiar/pegar.
+- **Parches Python Seguros:** Para editar archivos en Windows desde PowerShell, usar siempre tuberias `@' ... '@ | py -` (evitando declarar variables `$var` en PowerShell que puedan escaparse al copiarse y evitando comillas anidadas en `py -c "..."`).
+- **Aislamiento RAM (`$env:TEMP`):** Todo experimento exploratorio, Monte Carlo o *Blind Walk* se escribe y ejecuta en `$env:TEMP` (`C:\Users\net42\AppData\Local\Temp\`), dejando `git status -s` completamente limpio.
