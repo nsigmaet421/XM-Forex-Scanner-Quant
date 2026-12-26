@@ -1,4 +1,4 @@
-﻿"""
+"""
 DIRECTOR CORPORATIVO APICS S&OP (FLUJO ENCADENADO ZERO-BLOAT)
 Fase A: Fabrica Teorica & Meta-Kaizen (10 min) -> Fase B: Incubadora Ciber-Fisica MT5 (10 min)
 """

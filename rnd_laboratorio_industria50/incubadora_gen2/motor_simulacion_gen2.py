@@ -1,4 +1,4 @@
-﻿"""
+"""
 MOTOR DE SIMULACION CIBER-FISICA GEN-2+ (MT5 READ-ONLY + MONTE CARLO + BLIND WALK +35%)
 Prohibido llamar order_send(). Opera exclusivamente sobre velas historicas en memoria.
 """

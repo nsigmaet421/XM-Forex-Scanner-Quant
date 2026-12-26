@@ -17,7 +17,7 @@ def _cache_set(k, v):
     if len(d) > 500: d = dict(list(d.items())[-400:])
     _CACHE_F.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
-﻿from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 import time

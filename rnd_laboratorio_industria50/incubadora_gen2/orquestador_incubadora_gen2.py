@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 import json, math, random, subprocess, sys, time
 from pathlib import Path
 
