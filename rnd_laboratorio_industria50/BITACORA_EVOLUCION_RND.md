@@ -31,3 +31,7 @@ outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.exa
 - **Microcambio `v3.1` (Tokenomics):** `temperature = 0.15` determinista + cach? SHA-256 (`cache_sha256_pool.json`) para evitar re-procesar consultas id?nticas.
 - **Microcambio `v3.2` (Jidoka Pre-QA):** Validaci?n sint?ctica AST en Python (`0.1 ms`, `0` tokens) antes de invocar al `QA Engineer` en la Incubadora `Gen-2+`.
 - **Microcambio `v3.3` (Little's Law & Estr?s):** Calibraci?n de estabilidad bajo `WIP = 3` (`L = ? ? W <= 3.0`) y documentaci?n formal en **Secci?n 17** de `MANUAL_OPERACION_ISO_APICS.md`.
+
+## Etapa 8: Fundaci?n del Instituto `NII-PLAN-GOS` (`WI-NII-11` ? 26 Dic 2026)
+- **Carta Constitutiva (`WI_NII_11_PLAN_GOS.md`):** Formaliza el departamento de planificaci?n ?ptima y calidad `GOST / Saratov` uniendo las escuelas de la **URSS** (`Kantor?vich`, `Pontriaguin`, `Glushkov`, `Gnedenko`), **Hungr?a** (`Entrop?a de R?nyi`), **Polonia** (`Banach`) y **RDA** (`Metrolog?a de Precisi?n`).
+- **Despliegue Dual:** Activo con prioridad ejecutiva **`UCB1 = 11.0`** en la F?brica Evolutiva (`B11-NII-GOST-BLOC`) y como enfoque causal en la Incubadora `Gen-2+` (`TRIZ-GOST-PONTRYAGIN`).

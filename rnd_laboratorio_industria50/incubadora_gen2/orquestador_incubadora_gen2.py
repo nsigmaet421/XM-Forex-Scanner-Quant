@@ -15,7 +15,8 @@ ENFOQUES = [
     ("TRIZ-HMM", "Arquitecto TRIZ + Cadenas Markov", "Disena ruptura solo cuando regimen >= 0.55 Y compresion previa (ATR14 < 0.85*ATR60) seguida de expansion > 1.25*ATR60 con momentum de 3 velas."),
     ("TRIZ-LYAPUNOV", "Fisico Sistemas Complejos (Lyapunov/Hurst)", "Disena funcion usando eficiencia fractal KER > 0.35, persistencia tipo Hurst y ruptura de 24 velas con filtro RSI."),
     ("TRIZ-LIQUIDEZ", "Ing. Microestructura + Cibernetica OGAS", "Disena barrido de liquidez (Liquidity Sweep): ruptura falsa de extremo de 20 velas con cierre dentro del rango y vela > 1.4*ATR14."),
-        ("TRIZ-ECON-GARCH", "Econometrista No-Lineal (GARCH / Markov-Switching)", "Disena senal causal usando agrupamiento de volatilidad (ratio varianza corta 5v vs larga 40v + asimetria de retornos) para entrar solo en transicion a alta volatilidad direccional."),
+            ("TRIZ-GOST-PONTRYAGIN", "Ing. Control Optimo Pontriaguin + Metrologia RDA", "Disena ley de control causal ultra-estricta usando filtracion de mediana robusta (metrologia RDA), eficiencia direccional KER > 0.40 y control de trayectoria de volatilidad sin mirar el futuro."),
+    ("TRIZ-ECON-GARCH", "Econometrista No-Lineal (GARCH / Markov-Switching)", "Disena senal causal usando agrupamiento de volatilidad (ratio varianza corta 5v vs larga 40v + asimetria de retornos) para entrar solo en transicion a alta volatilidad direccional."),
     ("TRIZ-CONTROL-HINF", "Ing. Control Robusto H-Infinito", "Disena filtro causal robusto a ruido extremo usando mediana movil y desviacion absoluta mediana (MAD) en lugar de medias sensibles a outliers."),
     ("TRIZ-MULTI-TF", "Investigador Operaciones + Forecasting", "Disena alineacion multi-escala (tendencia 80 velas + aceleracion 20 velas + gatillo 5 velas) bajo regimen >= 0.50."),
 ]
