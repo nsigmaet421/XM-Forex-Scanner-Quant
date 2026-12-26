@@ -35,3 +35,7 @@ outer_multi.py, pool_guards.py, orquestador_kanban_planta.py) junto con .env.exa
 ## Etapa 8: Fundaci?n del Instituto `NII-PLAN-GOS` (`WI-NII-11` ? 26 Dic 2026)
 - **Carta Constitutiva (`WI_NII_11_PLAN_GOS.md`):** Formaliza el departamento de planificaci?n ?ptima y calidad `GOST / Saratov` uniendo las escuelas de la **URSS** (`Kantor?vich`, `Pontriaguin`, `Glushkov`, `Gnedenko`), **Hungr?a** (`Entrop?a de R?nyi`), **Polonia** (`Banach`) y **RDA** (`Metrolog?a de Precisi?n`).
 - **Despliegue Dual:** Activo con prioridad ejecutiva **`UCB1 = 11.0`** en la F?brica Evolutiva (`B11-NII-GOST-BLOC`) y como enfoque causal en la Incubadora `Gen-2+` (`TRIZ-GOST-PONTRYAGIN`).
+
+## Etapa 9: Econom?a Pol?tica Cuantitativa y Aduana Anti-Fetichismo (`B12-ECON-POLITICA-MATERIAL` ? 26 Dic 2026)
+- **Nuevo Departamento (`B12-ECON-POLITICA-MATERIAL`):** Traduce fuerzas materiales estructurales (choques geopol?ticos, flujos hacia activos reales `GOLD#/SILVER#` frente a divisas fiduciarias, liquidez y fricci?n real de br?ker) en variables num?ricas `[0.0?1.0]` y filtros econom?tricos no-lineales, prohibiendo ensayos ret?ricos sin ecuaci?n o c?digo causal.
+- **Aduana Anti-Fetichismo:** Integrada en el Comit? Bimodal para descartar cualquier indicador sin base f?sica verificable.
