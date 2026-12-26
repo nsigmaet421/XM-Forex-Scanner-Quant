@@ -11,6 +11,7 @@ sys.path.insert(0, r"C:\Users\net42\combo_router\incubadora_gen2")
 
 import fabrica_evolutiva_kaizen as fab_teoria
 import orquestador_incubadora_gen2 as inc_gen2
+from destilador_ejecutivo_sop import destilar_boletin_unico
 
 def ejecutar_turno_corporativo(ciclos: int = 1):
     for c in range(1, ciclos + 1):
@@ -27,6 +28,7 @@ def ejecutar_turno_corporativo(ciclos: int = 1):
         # Fase B: 10 minutos de Incubacion Disruptiva Gen-2+ contra Velas Reales MT5
         inc_gen2.DURACION_SESION_SEG = 600
         inc_gen2.correr()
+        destilar_boletin_unico()
 
 if __name__ == "__main__":
     ejecutar_turno_corporativo(ciclos=1)

@@ -178,6 +178,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                 c_ms = int((time.perf_counter() - c_t0) * 1000)
 
                 valid, reason = GUARDS.validate_response(provider, model, status, raw_out)
+                if valid: GUARDS.record_latency(provider, model, c_ms)
                 attempts.append({
                     "provider": provider,
                     "model": model,

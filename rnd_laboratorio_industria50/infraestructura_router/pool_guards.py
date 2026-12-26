@@ -113,3 +113,42 @@ class PoolGuards:
             self.state.tokens_usados[provider] = self.state.tokens_usados.get(provider, 0) + tot_tok
         self._guardar_persistente()
         return True, "OK"
+
+    def record_latency(self, provider: str, model: str, ms: int) -> None:
+        k = self.key(provider, model)
+        prev = getattr(self, "_lat_ema", {}).get(k, float(ms))
+        if not hasattr(self, "_lat_ema"):
+            self._lat_ema = {}
+        self._lat_ema[k] = round(0.7 * prev + 0.3 * float(ms), 1)
+
+    def oee_score(self, provider: str, model: str) -> float:
+        ok, _ = self.is_available(provider, model)
+        if not ok:
+            return 0.0
+        k = self.key(provider, model)
+        rpm = self.state.rpm_dinamico.get(provider, float(self.rpm_caps.get(provider, 12.0)))
+        lat = getattr(self, "_lat_ema", {}).get(k, 1500.0)
+        return round((rpm * 1000.0) / max(200.0, lat), 3)
+
+    def andon_report(self, chains: dict) -> dict:
+        now = time.monotonic()
+        rutas = {}
+        for dept, lista in chains.items():
+            for prov, mod in lista:
+                k = self.key(prov, mod)
+                if k not in rutas:
+                    ok, motivo = self.is_available(prov, mod, now)
+                    estado = "VERDE_ACTIVO" if ok else ("ROJO_AGOTADO" if "LOCKED" in motivo or "EXHAUSTED" in motivo else "AMARILLO_COOLDOWN")
+                    rutas[k] = {
+                        "estado": estado,
+                        "motivo": motivo,
+                        "rpm_aimd": round(self.state.rpm_dinamico.get(prov, float(self.rpm_caps.get(prov, 12.0))), 1),
+                        "latencia_ema_ms": getattr(self, "_lat_ema", {}).get(k, None),
+                        "oee_score": self.oee_score(prov, mod),
+                    }
+        return {
+            "status": "ANDON_ONLINE",
+            "tokens_por_proveedor": self.state.tokens_usados,
+            "bloqueados_permanentes": sorted(self.state.blocked_session),
+            "rutas": rutas,
+        }
