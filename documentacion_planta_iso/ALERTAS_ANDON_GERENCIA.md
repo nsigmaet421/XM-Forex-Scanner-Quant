@@ -46,3 +46,16 @@ Traceback (most recent call last):
 ModuleNotFoundError: No module named 'numpy'
 ```
 ---
+
+## [ANDON ROJO - ESCALACION A GERENCIA] 2026-12-26 21:22:52
+- **Tarea / Modulo:** `GEN2-S10-01` -> Destino: `C:\Users\net42\combo_router\sandbox_jidoka\validado_GEN2-S10-01_SILVER.py`
+- **Estado:** Produccion intacta (bloqueado en Sandbox tras 9 ciclos de reparacion)
+- **Ultimo Traceback Diagnosticado:**
+```text
+Traceback (most recent call last):
+  File "C:\Users\net42\combo_router\sandbox_jidoka\_runner_GEN2-S10-01_validado_GEN2-S10-01_SILVER.py", line 8, in <module>
+    s1 = np.asarray(mod.generar_senal(c1, c1+0.5, c1-0.5, c1, np.ones(120, dtype=int)))
+                    ^^^^^^^^^^^^^^^^^
+AttributeError: module 'mod_test' has no attribute 'generar_senal'
+```
+---

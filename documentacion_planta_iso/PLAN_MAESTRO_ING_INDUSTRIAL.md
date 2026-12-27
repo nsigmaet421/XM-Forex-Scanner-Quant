@@ -65,3 +65,13 @@
 4. **Acción Gerencial:** **APROBADO CON RESTRICCIÓN.** Autorizar pausa inmediata de GEN2-S9. Ejecutar refactorización de `router.py` para eliminar duplicidad antes de reactivar. Prohibido nuevo despliegue hasta reducir scripts raíz a <8 mediante encapsulamiento.
 
 ---
+
+## [AUDITORIA ING. INDUSTRIAL & ISO] 2026-12-26 21:28:40 | Trigger: CALIBRACION_BLOQUE_1
+**DICTAMEN DE INGENIERIA INDUSTRIAL: CALIBRACION_BLOQUE_1 (v66.2 SDCA)**
+
+1.  **Diagnostico de Flujo:** Se identifica **Muda de Espera y Retrabajo** en `GEN2-S10-01` (9 intentos fallidos escalados a Gerencia) y variabilidad excesiva en `GEN2-S10-04` (intento 8/9). La discrepancia temporal T1 (710s) vs T2 (500s) sugiere un cuello de botella en la sincronización de colas JSON (`cola_jidoka_profunda.json`) o latencia no amortiguada en la escritura atómica. Los 16 scripts activos generan ruido operacional; se requiere consolidación para reducir la complejidad cognitiva y el riesgo de interferencia.
+2.  **SOP Estandarizado (ISO 9001):** Implementar protocolo **"Handshake Binario"**: si un nodo Jidoka supera 3 intentos, debe aislarse automáticamente en `sandbox_jidoka` sin escalar a Gerencia hasta diagnóstico root-cause. Definir interfaces estrictas: solo `router.py` escribe en colas; los bots leen. Prohibida la modificación directa de JSON por scripts auxiliares para garantizar integridad referencial.
+3.  **KPIs y Continuidad (ISO 22301):** KPI crítico: **Tasa de Primer Pase (FPY) > 95%** por nodo. Si FPY < 90%, activar FMEA preventivo: revisión de filtros SNR y entropía. Plan de contención: si `watchdog` detecta frescura > 120s, ejecutar `pool_guards.py` para reinicio limpio de hilos, evitando corrupción de estado.
+4.  **Acción Concreta:** Aprobar inmediatamente la **cuarentena de `GEN2-S10-01`** para auditoría de parámetros de entrada. Reducir scripts activos a 8 esenciales mediante fusión lógica en `fabrica_evolutiva_kaizen.py`. Congelar cambios en `v66.2` hasta que la mediana de intentos sea <= 2.
+
+---

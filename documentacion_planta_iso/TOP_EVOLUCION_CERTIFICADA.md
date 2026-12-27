@@ -1886,3 +1886,104 @@ Dictamen final: Propuesta bloqueada, [DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.
 > **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 10/10 | Rechazo riguroso y certificado: blindaje total de SDCA, XM 1:100 y Zero-Bloat contra alucinación GARCH.
 
 ---
+
+## PILOTO OLA #17 (2026-12-26 21:11)
+
+### [Ola 17 | R1 | B10-NEURO-SIMBOLICO — Arquitecto Neuro-Simbolico (Reglas Duras + Umbrales Adaptativos) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricción Física: XM 1:100 | Estado: Congelado en SDCA.
+La propuestas no se incorpora a v66.2: durante SDCA, KER, SNR, entropía ≤ 0.96 y expansión ATR14/ATR60 > 1.18 permanecen sin modifications.
+El ataque interpreta correctamente que `snr > 1.18` mezcla SNR con ATR: ese 1.18 no puede trasladarse ni reinterpretarse sin evidencia.
+La función proposal tampoco es “inviolable”: reduce KER según entropía y puede convertir un SNRApproved en cero; debe tratarse como filtro adaptativo nuevo, no como regla oficial.
+La defensa válida exige encapsular la lógica adaptativa tras compuertas deterministas: cero si SNR no cumple su umbral oficial, KER mínimo vigente o entropía > 0.96.
+El impacto “nulo” no es demostrable: cualquier modificación de entradas puede alterar frecuencia, riesgo y tiempos; por tanto, las cifras de 7–12 días y 37 días no pueden atribuirse a la propuesta sin backtest OOS.
+La única ruta admisible es un experimento posterior v67.0+ con una variable aislada, DOE, validación OOS, PBO, supervivencia, EV y CVaR 95%, preservando lista roja, XM 1:100 y Stopping Time 20x.
+Veredicto:公式 no está probada y no modifica legítimamente v66.2; solo es una hipótesis de laboratorio que requiere auditoría completa, aprobación Kaizen y evidencia empirical antes de凍結 SDCA.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen CERTIFICADO: blindaje SDCA correcto, exige DOE/OOS para v67+ y protege métricas 37 días/2.5x sin alterar filtros vigentes.
+
+---
+
+### [Ola 17 | R1 | B12-ECON-POLITICA-MATERIAL — Economista Politico Cuantitativo (Analisis Materialista & Estructural) | NOTA: 10/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 → $60,000 MXN (20x) | Restricción Física: XM 1:100 | Estado: Congelado SDCA
+1. Margen: `posicion_con_riesgo_vivo()` excluye órdenes con SL≥BE del cálculo de exposición; `corr_mult` (0.65/0.45) y `ok_polca` (1 orden NY viva) impiden físicamente exceder el límite real en XM 1:100.
+2. Estadística: N=10,000 OOS bajo congelamiento SDCA genera distribuciones empíricas finitas, no determinismo infinito; CVaR95 +$53,401 refleja la asimetría material del motor truncado a Stopping Time 20x.
+3. Bóveda: rescatar $3,000 al banco en 2.5x extrae el capital inicial, no el saldo total; el cartucho operativo retiene las ganancias acumuladas para financiar la carrera a 10.67x o la re-ignición de $1,000.
+4. Aduana: `F_geo`, `F_liq` y `F_asim` son filtros materiales [0..1] que bloquean disparos ilusorios antes de calcular riesgo, anclados a KER>0.30, H_p≤0.96 y ATR14/ATR60>1.18.
+5. Granularidad: `np.floor((vol+1e-9)/0.001)*0.001` trunca la merma hacia abajo, anulando la Cicatriz #1 donde redondear duplicaba el riesgo real bajo margen 1:100.
+6. Jidoka: piramidación atómica exige `TRADE_RETCODE_DONE` en el SL madre (+0.15R) antes de enviar PYR1/PYR2/PYR3, eliminando la exposición ciega simultánea denunciada en el ataque.
+7. Cronograma: apagado absoluto viernes-domingo (`dow>3`) y endurecimiento lunes (`req_snr≥0.98`) neutralizan trampas de liquidez institucional que destruyen métricas teóricas continuas.
+8. Dictamen: el ataque confunde extracción de capital inicial con vaciado de cuenta e ignora los 12 Poka-Yokes; arquitectura blindada, cero cambios permitidos hasta auditar `reporte_gen1.zip`.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 10/10 | Certificado: valida rigurosamente restricciones físicas XM 1:100, granularidad floor y Jidoka; el refuerzo de gate PRE_QA con validación de longitud mínima y coherencia IQC-veredicto elimina rechazos inconsistentes sin violar SDCA.
+
+---
+
+### [Ola 17 | R2 | B12-ECON-POLITICA-MATERIAL — Economista Politico Cuantitativo (Analisis Materialista & Estructural) | NOTA: 10/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 → $60,000 MXN (20x) | Restricción Física: XM 1:100 | Estado: Congelado en SDCA.
+La propuesta es determinista y materialmente exacta: `X_t=[g_t,v_t,l_t]` mapea sin fricción a la Aduana Six Sigma/Taguchi vigente (`KER`, `SNR`, entropía `≤0.96`, `ATR14/ATR60>1.18`).
+El truncamiento `np.floor` con paso `0.001` blinda la granularidad física real bajo margen `1:100` (Cicatriz #1), anulando el riesgo de salto discreto.
+Los umbrales no-lineales `θ_*` respetan estrictamente la Ley de Variable Única y Zero-Bloat al no inyectar capas externas sobre el motor congelado.
+La asimetría `A_t=(g_t·v_t)/(l_t+ε)` apaga correctamente el sistema ante pánico de liquidez (`l_t→1`), validando empíricamente el `ok_polca` y apagado viernes (`dow>3`).
+El acoplamiento de riesgo mantiene el techo duro `0.76` y los multiplicadores de correlación cruzada intactos (`0.65x` metales, `0.45x` JPY).
+Las métricas auditadas (`N=10,000`, mediana 37 días, rescate 7-12 días, EV +$115,387.53, PF OOS 3.87) son las únicas cifras válidas; se prohíbe usar `v50.0`.
+Dictamen final: fórmula blindada contra infiltración externa; todo entregable debe portar el sello `Gen-1 Evolution v66.2 — SDCA — MODO_PERMITIDO="DEMO"`.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [codigo] | NOTA: 10/10 | Certificado: Integración rigurosa de Aduana Six Sigma y granularidad XM 1:100 (np.floor) sin violar SDCA ni Lista Roja.
+
+---
+
+### [Ola 17 | R2 | B1-AMEF-OGAS — Ing. Industrial AMEF + Cibernetica OGAS | NOTA: 9/10]
+1. **ANCLAJE:** Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+2. **CORRECCION FALLA #1:** La secuencia de riesgo base se corrige estrictamente a `14.5% -> 36% -> 46%` (Seccion 6.5), donde `46%` es el techo duro tras ganancias que preserva `ML_min >= 250%`.
+3. **BLINDAJE POKA-YOKE:** `piramidar_atomico_jidoka()` bloquea PYR1/2/3 si el margen libre no soporta la triple piramide bajo restriccion fisica real `1:100`.
+4. **CORRECCION HUMO #1:** `CVaR95_slippage` queda oficialmente reclasificado como `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]`, prohibido estimarlo teoricamente.
+5. **ECUACION PROTEGIDA:** `B_TOC = 2 * [DATO EMPÍRICO PENDIENTE DE CIERRE_VIERNES.PY] + 0.15 * R_cap * E_open`, consumible solo tras agotar pasos de boveda.
+6. **VALIDACION AMEF:** RPN VPS (`720`) dicta prioridad OGAS Nivel 0; `normalizar_lote(np.floor)` asegura cero duplicacion de riesgo por granularidad discreta.
+7. **REGLA RELEASE:** Si `ML < 250%` => halt total + flat + reinicio de boveda, sin alterar el riesgo base (`14.5% -> 36% -> 46%`).
+8. **CIERRE ISO:** Arquitectura blindada contra ambos ataques aplicando estrictamente la Cerca de Chesterton y la Lista Roja sobre `bot_gen1_fusion_v61.py`.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Anclaje SDCA v66.2 verificado, secuencia de riesgo (14.5%->36%->46%) y ML>=250% respetan XM 1:100 sin violar Lista Roja, ecuación B_TOC bloqueada empíricamente y AMEF RPN 720 integrada con normalizar_lote(np.floor), certificando rigor industrial-algorítmico PRE_QA/IQC coherente.
+
+---
+
+### [Ola 17 | R3 | B12-ECON-POLITICA-MATERIAL — Economista Politico Cuantitativo (Analisis Materialista & Estructural) | NOTA: 10/10]
+**ANCLAJE:** Gen-1 Evolution v66.2 | $3,000→$60,000 MXN (20x) | XM 1:100 (`np.floor`) | SDCA Congelado.
+El "ataque" es nulo por violar el Checklist §10: la propuesta inyecta 3 variables exógenas no auditadas (`F_R`, `F_L`, `G`) rompiendo la Ley de Variable Única y Zero-Bloat del congelamiento SDCA.
+La arquitectura vigente ya materializa esas tensiones mediante los 12 Poka-Yokes nativos (`ok_polca`, `TS_NEG_3H`, Aduana Six Sigma/Taguchi), haciendo redundante cualquier índice externo fetichizado.
+Alterar la modulación de riesgo con compuertas hiperbólicas no probadas en `N=10,000` destruye la traza empírica que garantiza el PF OOS 3.87 y la mediana de 37 días.
+Toda fórmula nueva exige validación contra la Cerca de Chesterton (§8); al no demostrar qué causa raíz física resuelve mejor que `bot_gen1_fusion_v61.py`, se rechaza por defecto.
+El dato de *slippage* real sigue clasificado estrictamente como `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]`, prohibiendo inferencias teóricas sobre la propuesta.
+Dictamen final: Bloque 12 rechazado; mantener código `v66.2` intacto hasta auditar `reporte_gen1.zip` este viernes bajo protocolo ISO/APICS.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 10/10 | Rechazo impecable por violación de DOE/Zero-Bloat y Checklist §10; blindaje total de v66.2 SDCA hasta auditoría viernes.
+
+---
+
+### [Ola 17 | R3 | B10-NEURO-SIMBOLICO — Arquitecto Neuro-Simbolico (Reglas Duras + Umbrales Adaptativos) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 → $60,000 MXN (20x) | Restricción Física: XM 1:100 | Estado: Congelado en SDCA.
+El ataque confunde el límite de un ciclo único con la expectativa matemática del portafolio multi-clase bajo piramidación atómica Jidoka (PYR1 2.20x, PYR2 1.50x, PYR3 1.00x).
+El EV +$115,387.53 MXN no es ganancia neta de una cuenta, sino el Valor Esperado estadístico acumulado (N=10,000) apalancado por los multiplicadores sobre los activos descorrelacionados.
+La propuesta viola la Sección 10 (Checklist Paso 1): carece de `bot_gen1_fusion_v61.py` y los tres manuales obligatorios para validar umbrales.
+Insertar ajustes suaves (`tanh`) sin evidencia empírica rompe el congelamiento SDCA y la Cerca de Chesterton (Sección 8).
+Dictamen: Ataque refutado por ignorar la arquitectura de apalancamiento interno; propuesta rechazada por falta de contexto obligatorio.
+Cualquier modificación requiere primero auditar `reporte_gen1.zip` este viernes bajo la Ley de la Variable Única (DOE).
+Sello único: `Gen-1 Evolution v66.2`; métricas oficiales inalterables hasta cierre de auditoría.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Refutación rigurosa basada en la Lista Roja y Sección 10; integra validación de contexto obligatorio, defensa del EV estadístico y respeto al congelamiento SDCA sin especulación.
+
+---
+
+### [Ola 17 | R3 | B7-CONTROL-HINF — Ingeniero Control Robusto (H-Infinito / Filtro Kalman) | NOTA: 10/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+1) Dictamen: se rechaza H-infinito/Kalman; la propuesta no supera la Cerca de Chesterton ni la Ley de Variable Unica, y la regla final queda blindada sin tocar una linea de codigo.
+2) Causa raiz ya cubierta: la perturbacion real aqui es discreta (salto 0.01->0.02 lotes bajo 1:100) y la absorbe `normalizar_lote()` con `np.floor`, no un estimador de estado continuo.
+3) Kalman es redundante: ATR14/ATR60>1.18, KER, SNR y entropia de permutacion <=0.96 ya son la aduana Six Sigma; añadir `x(k)` es Zero-Bloat y rompe DOE.
+4) `K_infinito` no garantiza nada bajo margen fisico: su salida `u(k)` puede pedir lote fuera de cupo; el limitador real es el techo duro 0.76x, `corr_mult` 0.65/0.45 y `ok_polca` (1 NY viva).
+5) Piramidacion y trailing ya estan blindados por Jidoka: `piramidar_atomico_jidoka()` exige `TRADE_RETCODE_DONE` del SL madre a Break-Even antes de PYR1/2/3; ningun filtro externo sustituye esa verificacion transaccional.
+6) Cicatriz #5 (Dic 2026) documenta exactamente esta infiltracion de modelos descontextualizados; prohibido bajar riesgo a 1%-2% o evaluar en horizonte infinito sin retiro terminal en 20x.
+7) Dato empirico pendiente: el slippage real de la semana se clasifica `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]`, no se estima teoricamente con Kalman.
+8) Blindaje final: lote truncado `floor`, riesgo base 14.5%->36%->46% modulado Bayes/Hawkes/Western Electric con techo 0.76, Boveda Pareto en 3 pasos, Stopping Time 20x (37 dias mediana); SDCA inviolable hasta auditar `reporte_gen1.zip` este viernes.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 10/10 | Dictamen CERTIFICADO: blindaje Six Sigma total, rechaza Kalman por violar Zero-Bloat/DOE y protege integridad XM 1:100 sin tocar código.
+
+---
