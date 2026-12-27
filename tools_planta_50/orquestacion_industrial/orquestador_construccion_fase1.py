@@ -15,7 +15,8 @@ from pathlib import Path
 sys.path.insert(0, r"C:\Users\net42\combo_router")
 from planta_completa_50 import REPO_DIR, OUT_DIR, despachar_con_reintento
 from supervisor_supply_chain import verificar_salud_suministro, registrar_consumo
-from ingenieria_industrial_iso import auditar_y_estandarizar_proceso, ejecutar_mejora_continua_jidoka
+from ingenieria_industrial_iso import auditar_y_estandarizar_proceso
+from ing_sistemas import disenar_y_construir_software
 from inspector_antialucinaciones import auditoria_cruzada_dos_ojos
 
 BITACORA_FASE1 = OUT_DIR / "BITACORA_CONSTRUCCION_FASE1.md"
@@ -62,10 +63,10 @@ def ejecutar_ciclos_construccion_fase1(ciclos: int = 3):
             continue
 
         # 3. Ejecucion Tecnica + Verificacion Real en Jidoka Sandbox
-        res_kaizen = ejecutar_mejora_continua_jidoka(despachar_con_reintento, dictamen, sumario)
+        _, _, res_kaizen = disenar_y_construir_software(despachar_con_reintento, dictamen, sumario)
         registrar_consumo("xkiro_coder", 4500)
         dt = round(time.perf_counter() - t0, 1)
-        print(f"    [TECNICOS + JIDOKA] {res_kaizen} ({dt}s)")
+        print(f"    [ING. SISTEMAS + JIDOKA] {res_kaizen} ({dt}s)")
 
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         with BITACORA_FASE1.open("a", encoding="utf-8") as f:
