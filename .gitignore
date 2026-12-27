@@ -6,3 +6,9 @@ logs/
 data/
 backups/
 *.zip
+proveedores_extra.json
+hermes_combo_endpoint.json
+estado_proveedores_persistente.json
+*.pyc
+*.bak_jidoka
+sandbox_jidoka/
