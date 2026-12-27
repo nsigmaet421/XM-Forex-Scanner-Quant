@@ -39,7 +39,7 @@ def _llamar_router(depto: str, mision: str, ctx: str, timeout_s: int = 35) -> st
     payload = {
         "model": depto,
         "messages": [
-            {"role": "system", "content": f"Eres especialista del departamento '{depto}' bajo este Contrato ISO/APICS:\n{ctx}\nNO intentes leer archivos de disco ni uses ingles; toda la verdad esta en el texto anterior. Responde en espanol directo (maximo 6 lineas)."},
+            {"role": "system", "content": f"Eres especialista del departamento '{depto}' bajo este Contrato ISO/APICS:\n{ctx}\nNO intentes leer archivos de disco ni uses ingles; toda la verdad esta en el texto anterior. Si escribes codigo Python entrega el bloque completo sin truncar; si es analisis responde en espanol directo (maximo 8 lineas)."},
             {"role": "user", "content": mision},
         ],
         "temperature": 0.15,
