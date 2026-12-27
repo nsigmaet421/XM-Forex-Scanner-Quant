@@ -14,7 +14,7 @@ from planta_completa_50 import REPO_DIR, OUT_DIR, despachar_con_reintento
 import fabrica_evolutiva_kaizen as turno1_teoria
 import orquestador_incubadora_gen2 as turno2_mt5
 from taller_tpm import procesar_taller_tpm
-from ingenieria_industrial_iso import auditar_y_estandarizar_proceso
+from ingenieria_industrial_iso import auditar_y_estandarizar_proceso, ejecutar_mejora_continua_jidoka
 
 CSV_CALIB = OUT_DIR / "TELEMETRIA_CALIBRACION_1DIA.csv"
 
@@ -67,7 +67,8 @@ def correr_bloque_calibracion(bloques: int = 3, seg_t1: int = 240, seg_t2: int =
 
             print("\n>>> [TURNO 4 - AUDITORIA ING. INDUSTRIAL & LOGISTICA] Analizando telemetria del bloque...")
             ctx = f"Bloque {b}/{bloques}: T1 real={dt1}s, T2 real={dt2}s, Rutas verdes={verdes}, TPM={msgs_tpm}"
-            auditar_y_estandarizar_proceso(despachar_con_reintento, f"CALIBRACION_BLOQUE_{b}", contexto_tecnico=ctx, sumario_planta=sumario)
+            dict_iso = auditar_y_estandarizar_proceso(despachar_con_reintento, f"CALIBRACION_BLOQUE_{b}", contexto_tecnico=ctx, sumario_planta=sumario)
+            print("   ", ejecutar_mejora_continua_jidoka(despachar_con_reintento, dict_iso, sumario))
 
 if __name__ == "__main__":
     correr_bloque_calibracion(bloques=1, seg_t1=540, seg_t2=500)

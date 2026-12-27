@@ -13,7 +13,7 @@ from planta_completa_50 import REPO_DIR, despachar_con_reintento
 import fabrica_evolutiva_kaizen as turno1_teoria
 import orquestador_incubadora_gen2 as turno2_mt5
 from taller_tpm import procesar_taller_tpm
-from ingenieria_industrial_iso import auditar_y_estandarizar_proceso
+from ingenieria_industrial_iso import auditar_y_estandarizar_proceso, ejecutar_mejora_continua_jidoka
 from destilador_ejecutivo_sop import destilar_boletin_unico
 from auditor_rrhh_65 import auditar_capital_humano
 
@@ -85,7 +85,8 @@ def correr_jornada_crp(ciclos: int = 2):
         correr_iso, motivo_iso = _debe_ejecutar_ing_industrial(hubo_andon)
         if correr_iso:
             print(f"\n>>> [TURNO 4/4 - ING. INDUSTRIAL & ISO] Trigger activo: {motivo_iso}...")
-            auditar_y_estandarizar_proceso(despachar_con_reintento, motivo_iso, sumario_planta=sumario)
+            dict_iso = auditar_y_estandarizar_proceso(despachar_con_reintento, motivo_iso, sumario_planta=sumario)
+            print("   ", ejecutar_mejora_continua_jidoka(despachar_con_reintento, dict_iso, sumario))
 
         destilar_boletin_unico()
         auditar_capital_humano()

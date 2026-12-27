@@ -10,6 +10,11 @@ def _key():
 BIVIA_BASE = "https://" + "api.articul8.ai/bivia"
 
 def _post_bivia(endpoint: str, payload: dict) -> dict:
+    if not isinstance(endpoint, str) or not endpoint.strip():
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+
     k = _key()
     if not k:
         return {}
@@ -23,6 +28,12 @@ def _post_bivia(endpoint: str, payload: dict) -> dict:
 
 def auditar_y_despachar_iqc(state: str, mode: str = "fast") -> dict:
     """Rol Industrial: Control de Calidad de Recepcion (IQC multi-criterio en /set) + Despachador (/choice)."""
+    if not isinstance(state, str) or not state.strip():
+        return {"aprobado": False, "depto": "descarte", "motivo": "Estado vacio o nulo: auditoria Bivia omitida"}
+
+    if not isinstance(mode, str) or not mode.strip():
+        return {"aprobado": False, "depto": "descarte", "motivo": "Modo vacio o nulo: auditoria Bivia omitida"}
+
     if not _key():
         return {"aprobado": True, "depto": "analisis", "motivo": "Sin llave Bivia (bypass)"}
 
