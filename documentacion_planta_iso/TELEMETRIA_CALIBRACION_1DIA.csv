@@ -1,3 +1,6 @@
 timestamp,bloque,dur_t1_s,dur_t2_s,rutas_verdes,tpm_msg,observacion
 2026-12-26 20:52:37,1,444.0,292.7,19,TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-01 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-02 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-03 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-04 escalado tras 9 intentos en carril profundo),Rutas verdes=19
 2026-12-26 21:28:25,1,710.9,500.5,19,TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S10-01 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> JIDOKA_OK (GEN2-S10-02 verificado en intento 1/9) | TPM-JIDOKA PROFUNDO -> JIDOKA_OK (GEN2-S10-03 verificado en intento 1/9) | TPM-JIDOKA PROFUNDO -> JIDOKA_OK (GEN2-S10-04 verificado en intento 8/9),Rutas verdes=19
+2026-12-26 22:00:28,1,873.4,519.6,19,TPM-JIDOKA PROFUNDO -> JIDOKA_OK (GEN2-S10-05 verificado en intento 2/9) | TPM-JIDOKA PROFUNDO -> JIDOKA_OK (GEN2-S10-06 verificado en intento 1/9) | TPM: Cola limpia (0 fallos pendientes).,Rutas verdes=19
+2026-12-26 22:22:48,2,828.2,500.5,19,TPM: Cola limpia (0 fallos pendientes).,Rutas verdes=19
+2026-12-26 22:44:25,3,788.0,498.3,18,TPM: Cola limpia (0 fallos pendientes).,Rutas verdes=18

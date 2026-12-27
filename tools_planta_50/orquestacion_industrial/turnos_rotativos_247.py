@@ -28,8 +28,8 @@ def calcular_punto_dulce_crp(cuota_llamadas_ciclo: int = 520) -> tuple[int, int,
             rpm_efectivo = max(12.0, min(25.0, sum(rpms) * 0.65))
     except Exception:
         pass
-    seg_t1 = 720  # Punto Dulce medido: 3 rondas Kaizen x 6 celulas
-    seg_t2 = 480  # Punto Dulce medido: 6 estrategias MT5 + Smoke Causal
+    seg_t1 = 540  # Punto Dulce medido: 3 rondas Kaizen x 6 celulas
+    seg_t2 = 500  # Punto Dulce medido: 6 estrategias MT5 + Smoke Causal
     return seg_t1, seg_t2, round(rpm_efectivo, 2)
 
 def _debe_ejecutar_ing_industrial(hubo_andon: bool) -> tuple[bool, str]:

@@ -75,3 +75,35 @@
 4.  **Acción Concreta:** Aprobar inmediatamente la **cuarentena de `GEN2-S10-01`** para auditoría de parámetros de entrada. Reducir scripts activos a 8 esenciales mediante fusión lógica en `fabrica_evolutiva_kaizen.py`. Congelar cambios en `v66.2` hasta que la mediana de intentos sea <= 2.
 
 ---
+
+## [AUDITORIA ING. INDUSTRIAL & ISO] 2026-12-26 22:00:39 | Trigger: CALIBRACION_BLOQUE_1
+**DICTAMEN DE INGENIERIA INDUSTRIAL: CALIBRACION_BLOQUE_1 (v66.2 SDCA)**
+
+1.  **Diagnostico de Flujo:** Se detecta **Muda de Movimiento y Espera** en la raíz (16 scripts dispersos). El `router.py` vs `router_multi.py` genera ambigüedad de ruta (cuello de botella lógico). Los tiempos T1/T2 son asimétricos; T1 (873s) indica sobrecarga en validación inicial. Los "remanentes improvisados" (`sandbox_*`, `piloto_*`) violan el principio de trazabilidad ISO 9001 si interactúan con producción.
+2.  **SOP Estandarizado:** Centralizar orquestación en `planta_corporativa_sop.py` como único punto de entrada. Definir interfaces JSON estrictas para `hermes_combo_endpoint.json`. Regla de Armonía: Prohibida comunicación directa entre bots; todo flujo debe pasar por `cola_jidoka_profunda.json` (patrón Publisher/Subscriber) para desacoplar carga.
+3.  **KPIs y Continuidad (ISO 22301):** Monitorear **Throughput Balanceado** (T1 ≈ T2 ±10%). FMEA: Si `TPM-JIDOKA` falla >2 intentos, activar aislamiento automático del nodo (Andon) y desvío a cola de re-procesamiento sin detener la planta. Meta: Cero fallos pendientes en cola al cierre de turno.
+4.  **Acción Concreta:** Aprobar **consolidación inmediata**: Mover scripts de prueba a `HISTORIAL_EVOLUCION_KAIZEN.md` o eliminar. Unificar routers en una sola instancia `router_master.py` con balanceo de carga round-robin. Congelar cambios en `v66.2` hasta verificar estabilidad de T1 < 600s en Bloque 2.
+
+---
+
+## [AUDITORIA ING. INDUSTRIAL & ISO] 2026-12-26 22:22:58 | Trigger: CALIBRACION_BLOQUE_2
+**DICTAMEN DE INGENIERÍA INDUSTRIAL: CALIBRACIÓN BLOQUE 2 (v66.2 SDCA)**
+
+1.  **Diagnóstico de Flujo:** T1 (828.2s) excede T2 (500.5s) en 65%, creando un cuello de botella crítico en la etapa inicial que subutiliza la capacidad downstream. La presencia de 16 scripts raíz dispersos y carpetas `sandbox` indica *Muda* (desperdicio) por falta de estandarización y riesgo de versiones obsoletas.
+2.  **Proceso Estandarizado (SOP):** Consolidar los 16 scripts en una arquitectura modular única bajo `ingenieria_industrial_iso.py`. Establecer interfaz JSON estricta para comunicación inter-bot, eliminando dependencias de archivos sueltos. Aplicar regla de armonía: ningún script nuevo sin integración en el router central.
+3.  **KPIs y Continuidad (ISO 22301):** KPI crítico: Ratio T1/T2 ≤ 1.1. Implementar FMEA preventivo: si T1 > 600s, activar protocolo de escalado automático o pausa de admisión. Auditoría semanal obligatoria de `reporte_gen1.zip` para validar integridad SDCA.
+4.  **Acción Concreta:** Aprobar inmediatamente la refactorización para equilibrar T1 con T2 (objetivo < 550s) y archivar todos los scripts no esenciales del directorio raíz hacia `HISTORIAL_EVOLUCION_KAIZEN.md`, dejando solo el binario de producción `bot_gen1_fusion_v61.py` activo.
+
+---
+
+## [AUDITORIA ING. INDUSTRIAL & ISO] 2026-12-26 22:44:40 | Trigger: CALIBRACION_BLOQUE_3
+1. **Diagnóstico:** La planta muestra **cola limpia (0 fallos TPM)** y **18 rutas verdes**, pero conserva una posible **muda de inventario**: 16 scripts activos en raíz, 6 áreas/subcarpetas y 4 JSONsin.owner, versión, expiración ni estado formal; además, la separación entre `router.py`/`router_multi.py` y `pool_guards.py` sugiere posible duplicación o rutas ambiguas.  
+2. **Cuellos de botella/remanentes:** T1=**788.0 s** y T2=**498.3 s** requieren trazabilidad por evento: si son tiempos acumulados, existe una brecha de **289.7 s**; no deben aceptarse como “verdes” sin identificar espera, reintento, bloqueo o duplicación; `bivia_gate.py`, `campanas_masivas_100m.py` y `planta_corporativa_sop.py` deben validarse contra scripts de propósito similar.  
+3. **Muda ISO 9001:** Eliminar archivos huérfanos, resultados caducados y estados JSON sin ciclo de vida; clasificar cada elemento como **activo, archivado o retirable**, con propietario, propósito, versión, entrada/salida, SLA, evidencia y revisión anual; preservar trazabilidad, nunca borrar silenciosamente.  
+4. **Proceso estándar:** Definir un flujo único **Solicitud→Validación→Priorización→Ejecución→Control→Cierre→Kaizen**, con un solo调度 maestro,�اد deugeصف de concurrencia, heartbeat, reintentos idempotentes y quarantine; asignar a `router.py` la autoridad de despacho y a `router_multi.py` únicamente la ejecución multiruta.  
+5. **Interfaces/armonía:** Tablero de entradas/salidas por proceso, RACI, contratos JSON versionados, handoff con acuse de recibo y SLA por cola; aplicar **TOC**: eliminar capacidad atrapada, clasificar calidad, release,* release&& release control weekly para bloquear trabajo WIP y revisar exactamente los 289.7 s disponibles.  
+6. **KPIs/control:** Flujo touched-to-done, T1/T2 por etapa,.utilización, cola WIP, % rutas verdes, % transiciones sin reproceso, fail-safe Poka-Yoke, tasa de duplicación, freshness y backlog; metas iniciales: **WIP≤2 por flujo, duplicación=0%, 100% estados con owner/fecha, P95 por ruta**, y delta T1→T2 de al menos 35%.  
+7. **Continuidad/FMEA:** Mapa de modos de falla —pérdida de router, JSON corrupto, estado obsoleto, doble ejecución, sobreconsumo, bloqueo de cola— con severidad, ocurrencia, detección, RPN, acción, owner y respaldo; conmutación manual, checkpoint atómico, snapshots firmados, revisión D30 y rollback probado bajo ISO 22301/31000.  
+8. **Aprobación Gerencia:** Autorizar fase de **60 días**: (1) congelar nuevas entradas al inventario; (2)普查 y clasificación por owner; (3) trazear los 289.7 s de diferencia T1–T2; (4) emitir SOP, contratos y KPIs; (5) piloto en rutas verdes; (6) aceptar cierre solo con duplicación 0%, WIP limitado, 100% trazabilidad, respaldo probado y reducción ≥35% de T1, manteniendo TPM=0 fallos pendientes.
+
+---

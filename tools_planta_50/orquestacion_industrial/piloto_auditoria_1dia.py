@@ -70,4 +70,4 @@ def correr_bloque_calibracion(bloques: int = 3, seg_t1: int = 240, seg_t2: int =
             auditar_y_estandarizar_proceso(despachar_con_reintento, f"CALIBRACION_BLOQUE_{b}", contexto_tecnico=ctx, sumario_planta=sumario)
 
 if __name__ == "__main__":
-    correr_bloque_calibracion(bloques=1, seg_t1=720, seg_t2=480)
+    correr_bloque_calibracion(bloques=1, seg_t1=540, seg_t2=500)

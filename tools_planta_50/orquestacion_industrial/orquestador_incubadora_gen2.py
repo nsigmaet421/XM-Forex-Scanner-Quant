@@ -88,7 +88,7 @@ def correr():
                 "assert len(s1) == 120, f'Longitud invalida: {len(s1)}'\n"
                 "c2 = c1.copy(); c2[80:] *= 1.5\n"
                 "s2 = np.asarray(mod.generar_senal(c2, c2+0.5, c2-0.5, c2, np.ones(120, dtype=int)))\n"
-                "assert np.allclose(s1[:80], s2[:80], equal_nan=True), 'LOOK-AHEAD BIAS DETECTADO: la senal pasada cambio al alterar velas futuras [80:]'\n"
+                "assert np.allclose(s1[:81], s2[:81], equal_nan=True), 'LOOK-AHEAD BIAS DETECTADO: la senal pasada cambio al alterar velas futuras [80:]'\n"
             )
             dest_sbx = SANDBOX_DIR / f"validado_{cid}_{sim.replace('#','')}.py"
             ok_j, msg_j = construir_y_verificar_jidoka(cid, cod, dest_sbx, despachar_con_reintento, sumario, smoke_code=smoke_mt5, max_rapido=3)
