@@ -43,7 +43,17 @@ def _debe_ejecutar_ing_industrial(hubo_andon: bool) -> tuple[bool, str]:
         return True, "CIERRE_DIARIO_ISO (Auditoria Integral de Procesos, Remanentes y Armonia Multi-Bot)"
     return False, ""
 
+def _verificar_router_vivo() -> bool:
+    try:
+        r = urllib.request.urlopen("http://localhost:8318/health", timeout=4).read().decode("utf-8")
+        return '"ok"' in r
+    except Exception:
+        return False
+
 def correr_jornada_crp(ciclos: int = 2):
+    if not _verificar_router_vivo():
+        print('[PARO ANDON INICIAL] El router en puerto 8318 NO esta encendido. Abre una pestana y ejecuta router_multi.py primero.')
+        return
     sumario = (REPO_DIR / "SUMARIO_ARQUITECTURA_KAIZEN.md").read_text(encoding="utf-8")
     for c in range(1, ciclos + 1):
         seg_t1, seg_t2, rpm_ef = calcular_punto_dulce_crp(cuota_llamadas_ciclo=520)

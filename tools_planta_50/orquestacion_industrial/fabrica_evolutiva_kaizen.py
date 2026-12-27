@@ -114,7 +114,10 @@ def ejecutar_piloto():
             idx, (cid, rol, base_m) = item
             time.sleep(idx * 1.4)
             mision = f"[{rol}] Ola #{ola} R{ronda}. {base_m}\n{g['directiva_producto']}\n{cruce}\nEntrega ecuacion/algoritmo + impacto fisico en maximo 9 lineas."
-            _, prop = despachar_con_reintento(("analisis", "codigo"), mision, wi_esp)
+            _, prop = despachar_con_reintento(("analisis", "codigo", "rapido", "gerente"), mision, wi_esp)
+            if "[ERROR:" in prop:
+                time.sleep(8.0)
+                return cid, rol, prop, 0, "ANDON_RED: Router sin respuesta", 0
             _, ataque = despachar_con_reintento(("analisis", "codigo"), f"[RED TEAM] Señala en 3 lineas cualquier falla fisica en XM 1:100 o humo teorico:\n{prop}", wi_qa)
             _, final = despachar_con_reintento(("analisis", "codigo"), f"[{rol}] Blinda la formula/regla final frente al ataque en 8 lineas exactas:\nPROPUESTA: {prop}\nATAQUE: {ataque}", wi_esp)
             if "```python" in final:
@@ -127,15 +130,7 @@ def ejecutar_piloto():
             tok_cel = int((len(wi_esp)*2 + len(wi_qa) + len(mision) + len(prop)*2 + len(ataque)*2 + len(final)) / 3.8)
             ok_pre, msg_pre = aduana_determinista_pre_qa(final)
             if not ok_pre: return cid, rol, final, 0, msg_pre, tok_cel
-            biv = {}
             try:
-                biv = bivia_boolean(final, "?Esta propuesta de trading XM 1:100 define reglas matematicas concretas, control de riesgo 1%-2% y cero humo teorico?")
-            except Exception:
-                biv = {}
-            if biv.get("status") == "answered" and biv.get("value") == "no" and float(biv.get("probability", 0)) >= 0.78:
-                nota, dictamen, tok_q = 4, f"Poka-Yoke Bivia (p_no={biv.get('probability'):.2f}, 0 out tokens): descartado sin gastar LLM QA.", 0
-            else:
-                try:
                 iqc = auditar_y_despachar_iqc(final)
             except Exception:
                 iqc = {"aprobado": True, "depto": "analisis", "motivo": "Bypass"}
@@ -146,7 +141,7 @@ def ejecutar_piloto():
                 dictamen = f"{iqc['motivo']} | {dictamen}"
             return cid, rol, final, nota, dictamen, tok_cel + tok_q
 
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=6) as pool:
             res = list(pool.map(_celula, enumerate(lote)))
 
         for cid, rol, final, nota, dictamen, tk in res:

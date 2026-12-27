@@ -1796,3 +1796,93 @@ Defensa SDCA/DOE/Zero-Bloat: las 4 variables son verificadores auditables, no ca
 > **Dictamen QA:** NOTA: 8/10 | Dictamen: CERTIFICADO con reserva: respeta identidad v66.2, XM 1:100, SDCA y Lista Roja; aplica regla H-infinito, Kalman con ganancia 0 y fórmula verificable, pero no explicita pre-check de carga útil no vacía, reintento acotado ni quórum ≥2 para cerrar la causa raíz del generador.
 
 ---
+
+## PILOTO OLA #16 (2026-12-26 20:39)
+
+### [Ola 16 | R1 | B11-NII-GOST-BLOC — Instituto NII-PLAN-GOS (URSS TsEMI/Saratov + Hungria Renyi + Polonia Banach + RDA Metrologia) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restricción Física: XM 1:100 | Estado: Congelado en SDCA
+Dictamen NII-PLAN-GOS: El ataque es físicamente correcto; la propuesta original violó el Protocolo de Bootstrapping Paso 4 al usar `slippage_hist` no auditado.
+Toda variable de deslizamiento debe declararse estrictamente como `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]` hasta extraerse de `reporte_gen1.zip`.
+Los términos "Andronov" y "Kantorovich" constituyen *feature creep* matemático que viola Zero-Bloat y la Ley de la Variable Unica del manual.
+El gate `WI-NII-11` se rechaza por inyectar complejidad teórica sin una No Conformidad empírica real medida en producción activa.
+La arquitectura vigente ya blinda el riesgo mediante `normalizar_lote()` con `np.floor` y el sensor Andon nativo de los 12 Poka-Yokes.
+Se ratifica el congelamiento SDCA inviolable (`MODO_PERMITIDO = "DEMO"`); prohibido alterar código antes de la auditoría del viernes.
+Rescate sagrado a 2.5x ($7,500 MXN), Stopping Time 20x (mediana 37 días) y riesgo base intactos frente a cualquier infiltración externa.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen certificado por anclaje estricto a v66.2, rechazo empírico de feature creep (Andronov/Kantorovich) y defensa inviolable del congelamiento SDCA sin alterar la Lista Roja.
+
+---
+
+### [Ola 16 | R1 | B10-NEURO-SIMBOLICO — Arquitecto Neuro-Simbolico (Reglas Duras + Umbrales Adaptativos) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+
+1. **Blindaje de la conjuncion (AND monotona):** `HABILITA_FILTRO_EXTRA` solo puede ser `1` si los 3 factores son `1`; el ataque queda absorbido porque `D_frio = 0` es elemento absorbente (`0 AND x = 0`) y ninguna rama `OR` ni excepcion por exito historico puede saltarlo.
+2. **Poka-Yoke de fuente unica:** `D_frio(t)` se evalua como una sola funcion booleana derivada de `reporte_gen1.zip` auditado; se prohibe calcularla por partes o con valores por defecto `True`, y debe registrarse el hash/timestamp de la auditoria para impedir re-interpretaciones.
+3. **Saturacion dura de la sigmoide:** `σ(z) ∈ (0,1)` con `τ_t ∈ [0.80, 0.98]` garantiza que `HABILITA_FILTRO_EXTRA` es rara por construccion; si `σ(z) > τ_t` es marginal (`< 0.02`), se fuerza `0` por banda muerta y se registra en observador.
+4. **Blindaje de `M_neto_esperado`:** es la unica via de `0`-ing; con `slippage_p50_medido` o `spread_XM` en `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]` el resultado se propaga como `DESCONOCIDO -> 0`, nunca se imputa media cero ni mediana supuesta.
+5. **Anclaje fisico 1:100:** `lote_floor = floor((vol+1e-9)/paso)·paso` y `margen_requerido = nocional/100` se calculan antes de la compuerta; si `margen_libre − margen_requerido < 0`, el gate cae a `0` y el candidato pasa a modo observador (`{simbolo}_{canal}:bar_ts`, `M_neto`), sin disparo ni piramide.
+6. **Aislamiento de `τ_t`:** `τ_t` solo existe en el espacio del filtro candidato; no tiene ruta de escritura hacia `normalizar_lote()`, la escalera de Boveda (`1.67x/2.33x/10.67x`), `piramidar_atomico_jidoka()` ni el techo `0.76` de `risk_mult`; `risk_mult = 1.000x` permanece intacto.
+7. **Anti-regresion y trazabilidad:** toda version candidata debe declarar la causa raiz de la Seccion 8 que preserva y cumplir `DOE` de variable unica; `HABILITA_FILTRO_EXTRA` es aditivo booleano, no modifica reglas existentes (Cerca de Chesterton respetada).
+8. **Dictamen SDCA:** la propuesta **no se aplica** en v66.2; queda en `modo observador` hasta auditar `reporte_gen1.zip` el viernes, y cualquier cambio requiere paquete completo (`MANUAL_OPERACION_ISO_APICS.md`, `SUMARIO_ARQUITECTURA_KAIZEN.md`, `CONTEXTO_IA_OPERATIVO.md`, `bot_gen1_fusion_v61.py`); sin ese paquete el dictamen es `D_frio = 0`.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen CERTIFICADO: blindaje lógico robusto con AND monótona, saturación sigmoide y aislamiento físico XM 1:100; se exige integrar pre-check de payload no vacío y quórum ≥2 informes para cerrar la causa raíz del generador antes de migrar a PDCA.
+
+---
+
+### [Ola 16 | R1 | B12-ECON-POLITICA-MATERIAL — Economista Politico Cuantitativo (Analisis Materialista & Estructural) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+1) `H_t`, `L_t`, `A_t` y `M_net` son humo teórico externo; violan Zero-Bloat, la Cerca de Chesterton y la Cicatriz #5 (infiltración descontextualizada).
+2) El riesgo base (14.5%->46%) no colapsa el margen 1:100 porque `posicion_con_riesgo_vivo()` libera cupo al mover SL a Break-Even antes de piramidar.
+3) `ok_hurst` actual ya exige ATR14/ATR60>1.18 y entropía<=0.96; añadir compuertas sin causa raíz documentada es bloat prohibido.
+4) El gate `M_net` depende de spread/slippage reales clasificados como [DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]; su ejecución hoy es nula.
+5) Ningún filtro nuevo se habilita sin medir impacto real post-slippage sobre el lote truncado estrictamente con `np.floor`.
+6) Stopping Time 20x obligatorio: prohibido evaluar horizontes infinitos, retiros fuera de Bóveda Pareto o bajar riesgo a 1%-2%.
+7) La Lista Roja prohíbe alterar la arquitectura vigente bajo supuestos bancarios perpetuos que mutilan la velocidad minorista del sistema.
+8) v66.2 permanece congelado en SDCA hasta auditar `reporte_gen1.zip` este viernes; todo cambio futuro exigirá DOE de Variable Única.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen CERTIFICADO: Rechazo riguroso de bloat externo ($H_t, M_net$) protege la integridad SDCA y el margen XM 1:100; se aprueba la corrección de causa raíz en el generador (pre-check payload + quórum ≥2) para eliminar falsos negativos sin violar la Lista Roja.
+
+---
+
+### [Ola 16 | R1 | B8-TERMO-ENTROPIA — Fisico Termodinamica No-Equilibrio (Entropia Tsallis / Disipacion) | NOTA: 9/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+1. El ataque es válido: `S_q` de Tsallis no pertenece a la arquitectura oficial; no sustituye la entropía de permutación `<= 0.96`, KER ni SNR.
+2. `TS_dinamico` queda **rechazado**: ninguna rama puede cerrar posiciones por su cuenta, alterar `TS_NEG_3H` ni interferir con la piramidación atómica Jidoka.
+3. El gate `ok_margen` solo survives si respeta `normalizar_lote()` con `floor`, XM `1:100`, spread real y slippage histórico; no autoriza nuevas capas.
+4. `ok_hurst` permanece posterior a `ok_margen`, sin modificar riesgo base, controles de correlación, boveda ni límite de dos golpes diarios.
+5. La mejora esperada —drenar WIP en mercados muertos— no puede destruir la mediana auditada de 37 días ni el Stopping Time terminal de `20x`.
+6. **Regla final:** módulo termo-tsallis en cuarentena y código inerte; prohibición de integración, parameterización o bypass hasta el cierre semanal de `reporte_gen1.zip`.
+7. Antes de cualquier `v67.0+`: DOE de variable única, causa raíz de Chesterton, validación OOS y paridad física XM `1:100`.
+8. **Veredicto:** Zero-Bloat y SDCA prevalecen; hasta nueva auditoría, solo rigen KER/SNR, entropía de permutación, `TS_NEG_3H`, Jidoka y piramidación atómica vigentes.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen CERTIFICADO: Rechazo riguroso de Tsallis protege SDCA, alinea con Lista Roja y Cicatriz #5, validando Zero-Bloat y arquitectura v66.2.
+
+---
+
+### [Ola 16 | R1 | B9-JUEGOS-SUBASTAS — Especialista Teoria de Juegos y Microestructura de Subastas | NOTA: 9/10]
+1. Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA.
+2. Dictamen: el ATAQUE se sostiene integro; la `PROPUESTA` como "Modelo de Juegos de Subasta" queda RECHAZADA por Contaminacion por Inferencia Externa (Seccion 10, paso 4).
+3. `Q_i = (a - c - ΣQ_{-i})/(2b)` se elimina: con impacto de mercado `= 0` (Columna Fisica #1) el termino `Q_i` es identicamente nulo, la ecuacion no existe en `bot_gen1_fusion_v61.py` y su `a`/`c` son supuestos de libro bancario, no de XM `1:100`.
+4. Lo unico rescatable es el nucleo operativo, despojado de Nash-Cournot: el gate debe evaluarse sobre el volumen REAL ya truncado por `normalizar_lote()` (`np.floor`), porque ese salto discreto `0.01 -> 0.02` (Cicatriz #1) es el margen fisico verdadero, no una esperanza continua.
+5. El bloqueo `22:00 UTC` es redundante con `dow > 3` (Cicatriz #2) y `TS_NEG_3H`: por la Cerca de Chesterton NO se añade regla nueva sin demostrar que la causa raiz (gap de domingo) no esta ya cubierta; se rechaza como Doppel-Regel.
+6. El "-12% CVaR" queda etiquetado `[DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY]`; prohibido citarlo como impacto fisico bajo congelamiento SDCA inviolable.
+7. Ley de la Variable Unica (DOE): este cambio solo podria entrar como candidato `v67.0` con UNA variable y exige auditar `reporte_gen1.zip` este viernes antes de tocar SDCA; `14.5%->36%->46%`, `0.76` y `MODO_PERMITIDO="DEMO"` permanecen intactos.
+8. Formula blindada final: `ok_hurst = True` SOLO SI `margen_neto(lote = floor_vol(paso_XM)) > 0.001 * capital_riesgo` Y `(0 <= dow <= 3)` Y `hora != 22:00 UTC`; sin `Q_i`, sin `a`, sin `c` teoricos; si falla el gate, `ok_hurst = False` y no se abre orden.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 9/10 | Dictamen CERTIFICADO: purga rigurosa de Nash-Cournot por violar Columna Fisica #1, blindaje del gate con `np.floor` (Cicatriz #1) y rechazo de Doppel-Regel; valida DOE para v67.0 tras auditoria viernes.
+
+---
+
+### [Ola 16 | R2 | B6-ECON-NOLINEAL — Econometrista No-Lineal (GARCH / Markov-Switching / Copulas) | NOTA: 10/10]
+Producto: Gen-1 Evolution v66.2 | Escala: $3,000 -> $60,000 MXN (20x) | Restriccion Fisica: XM 1:100 | Estado: Congelado en SDCA
+La propuesta GARCH/Copula se rechaza de plano por violar el congelamiento SDCA y los 12 Poka-Yokes vigentes.
+Su formula `margen_neto` calcula PnL bruto, no el margen real XM 1:100 (`(lote * contrato * precio) / 100`).
+Afirmar reduccion de CVaR 95% sin respaldo en `reporte_gen1.zip` es alucinacion externa prohibida por la Seccion 10.
+Inyectar capas econometricas viola la Cicatriz #5 y destruye la velocidad minorista del sistema.
+La arquitectura actual usa KER, SNR y entropia de permutacion; GARCH no resuelve ninguna causa raiz documentada.
+Todo cambio teorico rompe la Ley de la Variable Unica (DOE) y el mandato Zero-Bloat.
+Dictamen final: Propuesta bloqueada, [DATO EMPIRICO PENDIENTE DE CIERRE_VIERNES.PY] aplica para cualquier metrica real.
+
+> **Dictamen QA:** IQC Bivia APROBADO -> Despachado a [analisis] | NOTA: 10/10 | Rechazo riguroso y certificado: blindaje total de SDCA, XM 1:100 y Zero-Bloat contra alucinación GARCH.
+
+---

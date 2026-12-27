@@ -1,0 +1,2 @@
+timestamp,bloque,dur_t1_s,dur_t2_s,rutas_verdes,tpm_msg,observacion
+2026-12-26 20:52:37,1,444.0,292.7,19,TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-01 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-02 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-03 escalado tras 9 intentos en carril profundo) | TPM-JIDOKA PROFUNDO -> ANDON_ROJO_GERENCIA (GEN2-S9-04 escalado tras 9 intentos en carril profundo),Rutas verdes=19
