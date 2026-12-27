@@ -54,5 +54,25 @@ def auditar_antialucinacion(contenido: str, tipo: str = "general", despachar_fn=
 
     return True, "PASS_ANTIALUCINACION: Verificado contra Ground Truth y sintaxis real."
 
+
+def auditoria_cruzada_dos_ojos(contenido: str, familia_autor: str, despachar_fn, sumario: str = "") -> tuple[bool, str]:
+    """Regla de Dos Pares de Ojos: un modelo de distinta familia audita contra alucinaciones y errores logicos."""
+    ok_det, msg_det = auditar_antialucinacion(contenido)
+    if not ok_det:
+        return False, msg_det
+    # Si autor fue Qwen, audita analisis (DeepSeek/MiniMax); si fue DeepSeek/MiniMax, audita gerente (Qwen 397B)
+    canal_auditor = ("analisis",) if "qwen" in familia_autor.lower() else ("gerente",)
+    p_cross = (
+        "Eres el INSPECTOR ANTI-ALUCINACIONES (Auditoria Cruzada Independiente).\n"
+        "Revisa este entregable buscando: 1) funciones/archivos inventados, 2) cifras falsas o mezcla de v50.0, 3) errores logicos o look-ahead bias.\n"
+        "Responde OBLIGATORIAMENTE iniciando con 'APROBADO_CROSS:' o 'RECHAZADO_CROSS:' seguido de 1 linea.\n\n"
+        f"ENTREGABLE:\n{contenido[:5000]}"
+    )
+    _, res = despachar_fn(canal_auditor, p_cross, sumario)
+    u = res.upper()
+    if "RECHAZADO_CROSS" in u:
+        return False, f"ALUCINACION/DEFECTO CROSS-AUDIT: {res[:160]}"
+    return True, f"PASS_DOS_PARES_DE_OJOS ({canal_auditor[0]}): {res[:120]}"
+
 if __name__ == "__main__":
     print(auditar_antialucinacion("Gen-1 Evolution v66.2 opera con XM 1:100, escala $3,000 a $60,000 MXN (20x) con mediana 37 dias."))

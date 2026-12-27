@@ -1,5 +1,5 @@
 # PROGRAMA MAESTRO DE PRODUCCION (MPS), PRESUPUESTO DE TOKENS Y CONTENCION DE SHOCKS
-**Ubicacion:** Puebla, Mexico (`America/Mexico_City`) | **Fecha:** 2026-12-27 | **Estado:** BORRADOR v1.0 EN REVISION LOGISTICA
+**Ubicacion:** Puebla, Mexico (`America/Mexico_City`) | **Fecha:** 2026-12-27 | **Estado:** APROBADO v2.0 (OPCION A: 6.1M/DIA BOLSAS EN FASE I + DOS PARES DE OJOS)
 
 ## 1. Inventario de Capacidad y Ventanas de Reinicio (Hora Puebla)
 - **Articul8 Bivia (Capa 0):** 6,000 decisiones/dia (`0` output tokens) | Reset cada 24h | `4.16 RPM`.
