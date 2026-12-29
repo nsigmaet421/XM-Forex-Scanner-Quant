@@ -1,6 +1,6 @@
 > ## 🧭 DOCUMENTO RECTOR DEL PROYECTO (ÚNICA FUENTE DE VERDAD)
 > **Para entender la arquitectura completa, la gobernanza industrial, los roles, los gates de validación (`TRL 1–9`) y las reglas operativas de este repositorio, consulta obligatoriamente:**
-> 👉 **[Plano Maestro de la Planta de I+D+i Industrial (`v2.6`)](research/shared/PLANO_MAESTRO_PLANTA_v2.6.md)**
+> 👉 **[Plano Maestro de la Planta de I+D+i Industrial (`v2.6`)](research/shared/PLANO_MAESTRO_PLANTA_v2.9.md)**
 >
 > *Toda IA, colaborador o script que opere sobre este proyecto debe leer dicho documento antes de ejecutar cualquier tarea.*
 
