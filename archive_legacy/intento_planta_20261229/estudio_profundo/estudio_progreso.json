@@ -1,0 +1,458 @@
+{
+  "ronda_actual": 15,
+  "tokens_renovables_gastados": 7865293,
+  "tokens_bolsa_fija_gastados": 403596,
+  "tope_bolsa_fija_tokens": 10000000,
+  "historial": [
+    {
+      "ronda": 1,
+      "duracion_s": 224.9,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 173917,
+          "chars": 32148,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_01.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 171204,
+          "chars": 23523,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_01.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 176936,
+          "chars": 39600,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_01.md"
+        }
+      ]
+    },
+    {
+      "ronda": 2,
+      "duracion_s": 215.7,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 195749,
+          "chars": 29166,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_02.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197035,
+          "chars": 27924,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_02.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 198163,
+          "chars": 34027,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_02.md"
+        }
+      ]
+    },
+    {
+      "ronda": 3,
+      "duracion_s": 524.7,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197600,
+          "chars": 33755,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_03.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 196545,
+          "chars": 28952,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_03.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "100milionseek",
+          "es_bolsa_fija": true,
+          "tokens": 0,
+          "chars": 0,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_03.md"
+        }
+      ]
+    },
+    {
+      "ronda": 4,
+      "duracion_s": 212.9,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 188462,
+          "chars": 31317,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_04.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 187254,
+          "chars": 27532,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_04.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 188783,
+          "chars": 26228,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_04.md"
+        }
+      ]
+    },
+    {
+      "ronda": 5,
+      "duracion_s": 413.0,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197642,
+          "chars": 35608,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_05.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 195699,
+          "chars": 28861,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_05.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 196930,
+          "chars": 29815,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_05.md"
+        }
+      ]
+    },
+    {
+      "ronda": 6,
+      "duracion_s": 191.2,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 199960,
+          "chars": 41205,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_06.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 195665,
+          "chars": 27204,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_06.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 196568,
+          "chars": 29758,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_06.md"
+        }
+      ]
+    },
+    {
+      "ronda": 7,
+      "duracion_s": 258.9,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 198018,
+          "chars": 33903,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_07.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 198542,
+          "chars": 35172,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_07.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 196970,
+          "chars": 28117,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_07.md"
+        }
+      ]
+    },
+    {
+      "ronda": 8,
+      "duracion_s": 192.5,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 196175,
+          "chars": 28277,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_08.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 195627,
+          "chars": 25823,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_08.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 198652,
+          "chars": 35701,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_08.md"
+        }
+      ]
+    },
+    {
+      "ronda": 9,
+      "duracion_s": 572.8,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "100milionseek",
+          "es_bolsa_fija": true,
+          "tokens": 0,
+          "chars": 0,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_09.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 196395,
+          "chars": 31148,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_09.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197500,
+          "chars": 15471,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_09.md"
+        }
+      ]
+    },
+    {
+      "ronda": 10,
+      "duracion_s": 240.8,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 187635,
+          "chars": 32266,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_10.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 185044,
+          "chars": 27674,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_10.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 189043,
+          "chars": 19891,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_10.md"
+        }
+      ]
+    },
+    {
+      "ronda": 11,
+      "duracion_s": 223.6,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197006,
+          "chars": 32806,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_11.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 195880,
+          "chars": 30376,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_11.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 200541,
+          "chars": 15185,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_11.md"
+        }
+      ]
+    },
+    {
+      "ronda": 12,
+      "duracion_s": 457.4,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197806,
+          "chars": 40065,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_12.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 195649,
+          "chars": 32656,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_12.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "100milionseek",
+          "es_bolsa_fija": true,
+          "tokens": 0,
+          "chars": 0,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_12.md"
+        }
+      ]
+    },
+    {
+      "ronda": 13,
+      "duracion_s": 460.7,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 190243,
+          "chars": 33272,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_13.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 189768,
+          "chars": 31977,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_13.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 149938,
+          "chars": 45092,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_13.md"
+        }
+      ]
+    },
+    {
+      "ronda": 14,
+      "duracion_s": 357.7,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 197370,
+          "chars": 31222,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_14.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 196663,
+          "chars": 29742,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_14.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 162902,
+          "chars": 36393,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_14.md"
+        }
+      ]
+    },
+    {
+      "ronda": 15,
+      "duracion_s": 910.0,
+      "entregas": [
+        {
+          "track": "track_1_auditor",
+          "motor": "xkiro_coder",
+          "es_bolsa_fija": false,
+          "tokens": 199764,
+          "chars": 36095,
+          "archivo": "research\\estudio_profundo\\track_1_auditor\\iter_15.md"
+        },
+        {
+          "track": "track_2_viabilidad",
+          "motor": "xkiro_max",
+          "es_bolsa_fija": false,
+          "tokens": 198050,
+          "chars": 31490,
+          "archivo": "research\\estudio_profundo\\track_2_viabilidad\\iter_15.md"
+        },
+        {
+          "track": "track_3_constructor",
+          "motor": "100milionseek",
+          "es_bolsa_fija": true,
+          "tokens": 403596,
+          "chars": 45360,
+          "archivo": "research\\estudio_profundo\\track_3_constructor\\iter_15.md"
+        }
+      ]
+    }
+  ]
+}

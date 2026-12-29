@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "checks": {
+    "longitud": true,
+    "no_vacia": true,
+    "tablas": false,
+    "sin_invasion": true,
+    "vocabulario": true,
+    "sin_reapertura": true,
+    "ratio": false
+  },
+  "inv": [],
+  "re": [],
+  "ratio": 0.0,
+  "filas": 0
+}

@@ -1,11 +1,4 @@
-> ## 🧭 DOCUMENTO RECTOR DEL PROYECTO (ÚNICA FUENTE DE VERDAD)
-> **Para entender la arquitectura completa, la gobernanza industrial, los roles, los gates de validación (`TRL 1–9`) y las reglas operativas de este repositorio, consulta obligatoriamente:**
-> 👉 **[Plano Maestro de la Planta de I+D+i Industrial (`v2.6`)](research/shared/PLANO_MAESTRO_PLANTA_v2.9.md)**
->
-> *Toda IA, colaborador o script que opere sobre este proyecto debe leer dicho documento antes de ejecutar cualquier tarea.*
-
----
-> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
+﻿> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
 > **ESTADO OPERATIVO VIGENTE (`ANDON`):** **CONGELADO EN `SDCA`** — `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`) operando en **AWS Demo (`i-01616ca1ab4159717`)**. Prohibido modificar parámetros en vivo hasta auditar `reporte_gen1.zip`.
 
 # XM Forex Scanner Quant — Escalada Industrial 20x (`Gen-1 Evolution v66.2`)

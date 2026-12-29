@@ -1,0 +1,360 @@
+{
+  "v": "v3",
+  "doc": "C:\\Users\\net42\\Downloads\\XM_Forex_Scanner_Python\\XM_Forex_Scanner_Final\\PLANO_MAESTRO_PLANTA_v2.8.md",
+  "sha": "2f086103ac4f11640318afa98ed7cb2ef4894ce6c5bcda9d86efc1e163c72635",
+  "ronda": 8,
+  "max": 8,
+  "ren": 509072,
+  "bolsa": 470224,
+  "in": 688185,
+  "out": 291111,
+  "tope": 8000000,
+  "ok": 21,
+  "mal": 3,
+  "hist": [
+    {
+      "ronda": 1,
+      "fase": "DIVERGENCIA",
+      "seg": 1482.9,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 15604,
+          "out": 5217,
+          "total": 20821,
+          "chars": 16291,
+          "gate": "APROBADO",
+          "ratio": 0.762,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_max",
+          "bolsa": false,
+          "in": 17721,
+          "out": 3692,
+          "total": 21413,
+          "chars": 11819,
+          "gate": "APROBADO",
+          "ratio": 0.521,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "dahl_ds",
+          "bolsa": true,
+          "in": 18384,
+          "out": 12242,
+          "total": 30626,
+          "chars": 22757,
+          "gate": "APROBADO",
+          "ratio": 0.694,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "ronda": 2,
+      "fase": "DIVERGENCIA",
+      "seg": 607.9,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 16502,
+          "out": 13022,
+          "total": 29524,
+          "chars": 44926,
+          "gate": "FUERA_DE_ROL",
+          "ratio": 0.0,
+          "ok": false
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 18460,
+          "out": 4244,
+          "total": 22704,
+          "chars": 13316,
+          "gate": "APROBADO",
+          "ratio": 0.658,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 18528,
+          "out": 5101,
+          "total": 23629,
+          "chars": 17606,
+          "gate": "APROBADO",
+          "ratio": 0.49,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "ronda": 3,
+      "fase": "DIVERGENCIA",
+      "seg": 217.7,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 40766,
+          "out": 21011,
+          "total": 61777,
+          "chars": 33929,
+          "gate": "APROBADO",
+          "ratio": 0.775,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_max",
+          "bolsa": false,
+          "in": 18552,
+          "out": 4213,
+          "total": 22765,
+          "chars": 14437,
+          "gate": "APROBADO",
+          "ratio": 0.517,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "dahl_ds",
+          "bolsa": true,
+          "in": 19146,
+          "out": 10187,
+          "total": 29333,
+          "chars": 28257,
+          "gate": "APROBADO",
+          "ratio": 0.669,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "ronda": 4,
+      "fase": "VETOS",
+      "seg": 351.0,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 57335,
+          "out": 46285,
+          "total": 103620,
+          "chars": 28964,
+          "gate": "APROBADO",
+          "ratio": 0.618,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 19576,
+          "out": 3147,
+          "total": 22723,
+          "chars": 10663,
+          "gate": "APROBADO",
+          "ratio": 0.484,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 19701,
+          "out": 4330,
+          "total": 24031,
+          "chars": 15096,
+          "gate": "APROBADO",
+          "ratio": 0.33,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "ronda": 5,
+      "fase": "VETOS",
+      "seg": 702.7,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 37483,
+          "out": 30181,
+          "total": 67664,
+          "chars": 21211,
+          "gate": "APROBADO",
+          "ratio": 0.849,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_max",
+          "bolsa": false,
+          "in": 20327,
+          "out": 3984,
+          "total": 24311,
+          "chars": 13002,
+          "gate": "APROBADO",
+          "ratio": 0.397,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 41539,
+          "out": 8283,
+          "total": 49822,
+          "chars": 13438,
+          "gate": "FUERA_DE_ROL",
+          "ratio": 0.529,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "ronda": 6,
+      "fase": "VETOS",
+      "seg": 477.1,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 58501,
+          "out": 28342,
+          "total": 86843,
+          "chars": 30645,
+          "gate": "APROBADO",
+          "ratio": 0.961,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 20436,
+          "out": 3767,
+          "total": 24203,
+          "chars": 12912,
+          "gate": "APROBADO",
+          "ratio": 0.3,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 75164,
+          "out": 26559,
+          "total": 101723,
+          "chars": 39247,
+          "gate": "FUERA_DE_ROL",
+          "ratio": 0.605,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "ronda": 7,
+      "fase": "CIERRE",
+      "seg": 189.2,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 18594,
+          "out": 9519,
+          "total": 28113,
+          "chars": 15178,
+          "gate": "APROBADO",
+          "ratio": 0.838,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_max",
+          "bolsa": false,
+          "in": 20490,
+          "out": 3541,
+          "total": 24031,
+          "chars": 11671,
+          "gate": "APROBADO",
+          "ratio": 0.833,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 56261,
+          "out": 21881,
+          "total": 78142,
+          "chars": 56853,
+          "gate": "APROBADO",
+          "ratio": 0.378,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "ronda": 8,
+      "fase": "CIERRE",
+      "seg": 129.4,
+      "res": [
+        {
+          "track": "t1_gestion",
+          "prov": "100milionseek",
+          "bolsa": true,
+          "in": 18789,
+          "out": 13935,
+          "total": 32724,
+          "chars": 17936,
+          "gate": "APROBADO",
+          "ratio": 0.813,
+          "ok": true
+        },
+        {
+          "track": "t2_construccion",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 20986,
+          "out": 3374,
+          "total": 24360,
+          "chars": 11020,
+          "gate": "APROBADO",
+          "ratio": 0.813,
+          "ok": true
+        },
+        {
+          "track": "t3_competencias",
+          "prov": "xkiro_coder",
+          "bolsa": false,
+          "in": 19340,
+          "out": 5054,
+          "total": 24394,
+          "chars": 17753,
+          "gate": "APROBADO",
+          "ratio": 0.931,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}
