@@ -38,3 +38,24 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 | **v52.0** | `#172` - `#176` | **EOQ Friccion Maxima (`Spread <= 11% ATR14` en lugar de `18%`, `176B`)** | **`4.38`** | **`100.0%`** | **`100.0%`** | **`+$116,494.00`** | **`+$57,664.96`** | **`2.0m`** | **`3.1m`** |
 
 
+
+---
+
+## Actualización Operativa — 2026-12-29: Retorno al Flujo Kaizen + Simulación en RAM
+
+### 1. Decisión de Retorno y Causa Raíz
+* **Qué se intentó:** Durante el 28–29 de diciembre de 2026 se exploró la construcción de una planta de I+D+i completamente autónoma (`v2.0` a `v2.9`, 9 procesos ISO transversales, orquestadores multi-track y estudio automatizado).
+* **Por qué se detiene esa vía:** Se comprobó empíricamente que construir un departamento autónomo antes de estabilizar y validar el prototipo desvía el esfuerzo hacia infraestructura compleja ("inventar una fábrica nueva" y fontanería de agentes), deteniendo la evolución directa del motor cuantitativo que sí produjo las 169 iteraciones Kaizen y la versión `v66.2`.
+* **Resolución:** Todo el material de diseño y estudios de esa etapa queda archivado sin pérdida en `archive_legacy/intento_planta_20261229/`. El proyecto regresa formalmente a su **flujo de trabajo probado: Operador + IA enfocada en iteraciones Kaizen incrementales con validación inmediata mediante simulación en RAM (`xm_forex/mc_robust.py`, `motor_3h_mc.py`, `montecarlo.py`)**.
+
+### 2. Estado Físico Actual del Proyecto (`2026-12-29`)
+* **Código Base Vigente:** `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`).
+* **Entorno AWS Demo (`i-01616ca1ab4159717`):** Instancia **detenida (`Stopped`)** para preservar créditos gratuitos y disco EBS tras verificar que el bot conectó a MT5 con los 7 símbolos cargados (`simbolos_ok: 7`, `ALIVE_SCANNING`), pero registró `0` operaciones durante su ventana de observación.
+* **Hallazgos Técnicos Abiertos sobre `v66.2` (Base para los Próximos Kaizen):**
+  1. **Diagnóstico de silencio operativo:** Verificar mediante simulación y prueba controlada la causa exacta de `0` trades en vivo (desfase horario `tk.time` servidor vs. UTC en `tick_fresco_valido` y/o umbral de spread `(ask-bid)/ATR <= 0.12`).
+  2. **Alineación de auditoría:** Unificar `MAGIC_GEN1 = 66202600` y ruta de estado (`logs/gen1_fusion_state.json`) entre el bot y `auditoria_sdca_control.py`, además de registrar rechazos de señal para visibilidad completa.
+  3. **Validación pre-despliegue:** Ninguna versión `v66.3+` sube a AWS Demo sin pasar primero por simulación en RAM y verificación local de entradas/salidas.
+
+### 3. Regla de Trabajo a Partir de Hoy
+* **Un solo ciclo enfocado:** `Hipótesis puntual (Kaizen N+1) -> Implementación limpia -> Prueba de estrés en RAM -> Decisión por evidencia`.
+* **Cero desvío hacia meta-infraestructura:** No se construyen nuevos departamentos ni orquestadores multi-agente; toda capacidad de cómputo y tokens se dedica exclusivamente a mejorar y validar el prototipo `v66.x`.
