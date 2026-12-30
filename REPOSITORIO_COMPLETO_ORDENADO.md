@@ -1,6 +1,6 @@
 # REPOSITORIO COMPLETO ORDENADO: XM_Forex_Scanner_Final
-- **Fecha de generación:** 2026-12-29 10:42:09
-- **Total de archivos incluidos:** 108
+- **Fecha de generación:** 2026-12-29 20:40:29
+- **Total de archivos incluidos:** 117
 
 ## ÍNDICE GENERAL
 1. [Mapa de Estructura del Repositorio](#1-mapa-de-estructura-del-repositorio)
@@ -17,10 +17,22 @@
 📄 .env.example (199 bytes)
 📄 .gitignore (205 bytes)
 📄 ARRANCAR_GEN1_FUSION.bat (440 bytes)
-📄 BITACORA_KAIZEN.md (7,144 bytes)
+📄 BITACORA_KAIZEN.md (9,882 bytes)
 📄 config.json (5,000 bytes)
 📄 CONTEXTO_IA_OPERATIVO.md (7,105 bytes)
 📄 dashboard.py (2,289 bytes)
+📁 estudio_probabilidad_grafica/
+📄 estudio_probabilidad_grafica/backtest_v66_vs_probabilidad.py (9,017 bytes)
+📄 estudio_probabilidad_grafica/barrido_1971_2026.py (6,960 bytes)
+📄 estudio_probabilidad_grafica/calculador_probabilidad_m15.py (7,642 bytes)
+📄 estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py (5,435 bytes)
+📄 estudio_probabilidad_grafica/experimento_v66_real_vs_modulob.py (12,201 bytes)
+📄 estudio_probabilidad_grafica/modulo_ab_ram.py (11,210 bytes)
+📄 estudio_probabilidad_grafica/multiactivo_y_filtro_cono.py (9,334 bytes)
+📄 estudio_probabilidad_grafica/usdjpy_1971_2026_daily.csv (253,080 bytes)
+📄 estudio_probabilidad_grafica/walkforward_mensual_completo.py (7,572 bytes)
+📄 estudio_probabilidad_grafica/walkforward_multicanal_y_1971.py (13,713 bytes)
+📄 estudio_probabilidad_grafica/x time.xlsx (228,518 bytes)
 📁 experimento_tiro_unico_500/
 📄 experimento_tiro_unico_500/auditoria_sdca_control.py (5,790 bytes)
 📄 experimento_tiro_unico_500/base_tiro_unico.py (8,165 bytes)
@@ -167,7 +179,7 @@
 
 ---
 
-### 📄 `BITACORA_KAIZEN.md` *(7,144 bytes)*
+### 📄 `BITACORA_KAIZEN.md` *(9,882 bytes)*
 
 ```md
 ﻿# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
@@ -231,6 +243,28 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 ### 3. Regla de Trabajo a Partir de Hoy
 * **Un solo ciclo enfocado:** `Hipótesis puntual (Kaizen N+1) -> Implementación limpia -> Prueba de estrés en RAM -> Decisión por evidencia`.
 * **Cero desvío hacia meta-infraestructura:** No se construyen nuevos departamentos ni orquestadores multi-agente; toda capacidad de cómputo y tokens se dedica exclusivamente a mejorar y validar el prototipo `v66.x`.
+
+---
+
+## Kaizen Experimental — 2026-12-29: Herramienta de Probabilidad de Gráfica (`Módulo A GBM` + `Módulo B EWMA Empírico`)
+
+### 1. Objetivo y Alcance
+* Validar en RAM la herramienta matemática de distribución de probabilidad de la gráfica (`estudio_probabilidad_grafica/`) sobre datos históricos reales (`1971-01-04` a `2026-12-09`, `642` meses diarios y `59,736` velas intradía `M15` de `USDJPY`) y evaluar su integración en `Gen-1 Evolution v66.2`.
+
+### 2. Resultados Verificados en RAM (Evidencia Determinista)
+1. **Barrido Walk-Forward Mensual 55 Años (`barrido_1971_2026.py` | `642` meses, `1971-02 -> 2026-12`):**
+   * **Cobertura Global:** `68% = 69.63%` (`447/642`), `95% = 90.65%` (`582/642`), `99% = 96.11%` (`617/642`), sesgo medio `z* = -0.023`, ejecutado en `1.08s`.
+   * **Convergencia Moderna (`2000s–2020s`):** Cobertura `95%` alcanza `94.2%` (2000s), `95.8%` (2010s) y `96.4%` (2020s), confirmando que las rupturas (`|z*| > 1.96`) se concentraron en shocks macroeconómicos históricos (`1971-08` Nixon Shock `z*=-71.68`, `1973-02` `z*=-9.04`, `1998-10` `z*=-5.41`).
+2. **Calibración Intradía `M15` y `1H` (`experimento2_modulo_b_ewma.py` | `59,736` velas `M15`):**
+   * `USDJPY M15` presenta colas pesadas extremas (**curtosis `51.18`** vs `3.0` normal) y agrupamiento de volatilidad (`AC(r^2) = 0.1387`).
+   * **Módulo B (`Centro estable mu=0 + Volatilidad EWMA span=60 + Cuantiles Empíricos`):** Logra **`95.0%` de cobertura exacta** en la banda del `95%` (`1.09%` ancho a 8h) y **`100.0%`** en la del `99%` (`35.49 ms` por consulta en vivo en `calculador_probabilidad_m15.py`).
+3. **Pruebas de Integración en `v66.2` (`walkforward_multicanal_y_1971.py`):**
+   * **Falsado como filtro direccional de entrada:** Por simetría de retornos centrados, filtrar señales por `P(TP1 antes SL)` o `z_4h` no mejora el edge (`PF 0.89 -> 0.68`).
+   * **Dimensionador Híbrido Acotado (`V2_ModB_Hibrido_Acotado`):** En intradía multi-canal (`M5_APER + M15_NY + M30_CONT + H1_TEND`) mejora el `PF` de `0.69` a `0.78` y meses positivos de `8/25` a `10/25`, pero en tendencias prolongadas de 55 años (`1971–2026`, `2,239` trades) el `SL = 2.75 × ATR14` estático de `v66.2` mantiene ventaja (`PF 2.86` vs `2.68`).
+
+### 3. Decisión Operativa Resultante
+* **Conservar intactos** los multiplicadores `SL = 2.75 × ATR14` y piramidación `PYR1–PYR3` de `v66.2`.
+* **Adoptar `calculador_probabilidad_m15.py` (`Módulo B EWMA + Empírico`)** como herramienta diagnóstica de **Radar de Régimen (`|z*| > 1.96`)**, **Conos de Proyección (`8h/24h`)** y **Probabilidad First-Passage** en tiempo real (`35 ms`), y preparar el siguiente experimento multi-activo incluyendo `GOLD#` y los 7 pares del portafolio.
 ```
 
 ---
@@ -3664,6 +3698,15 @@ streamlit>=1.41.0
 ## 4. MOTORES DE SIMULACIÓN EN RAM, ANÁLISIS Y TESTS
 
 - `dashboard.py`
+- `estudio_probabilidad_grafica/backtest_v66_vs_probabilidad.py`
+- `estudio_probabilidad_grafica/barrido_1971_2026.py`
+- `estudio_probabilidad_grafica/calculador_probabilidad_m15.py`
+- `estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py`
+- `estudio_probabilidad_grafica/experimento_v66_real_vs_modulob.py`
+- `estudio_probabilidad_grafica/modulo_ab_ram.py`
+- `estudio_probabilidad_grafica/multiactivo_y_filtro_cono.py`
+- `estudio_probabilidad_grafica/walkforward_mensual_completo.py`
+- `estudio_probabilidad_grafica/walkforward_multicanal_y_1971.py`
 - `INICIAR.bat`
 - `iniciar_router.bat`
 - `INSTALAR.bat`
@@ -3814,6 +3857,1882 @@ with t2:
 
 with t3:
     st.json(CFG)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/backtest_v66_vs_probabilidad.py` *(9,017 bytes)*
+
+```py
+﻿import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def cargar_usdjpy_m15_ohlc() -> pd.DataFrame:
+    dfs = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_c = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_c:
+            sub = pd.DataFrame()
+            sub["date"] = df[col_t]
+            sub["close"] = pd.to_numeric(df[col_c], errors="coerce")
+            sub["open"] = pd.to_numeric(df[cols_low["open"]], errors="coerce") if "open" in cols_low else sub["close"]
+            sub["high"] = pd.to_numeric(df[cols_low["high"]], errors="coerce") if "high" in cols_low else sub["close"]
+            sub["low"] = pd.to_numeric(df[cols_low["low"]], errors="coerce") if "low" in cols_low else sub["close"]
+            sub = sub[sub["close"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            dfs.append(sub)
+
+    df_m1 = pd.concat(dfs, ignore_index=True).sort_values("date").drop_duplicates("date").set_index("date")
+    ohlc = pd.DataFrame({
+        "open": df_m1["open"].resample("15min").first(),
+        "high": df_m1["high"].resample("15min").max(),
+        "low":  df_m1["low"].resample("15min").min(),
+        "close": df_m1["close"].resample("15min").last(),
+    }).dropna().reset_index()
+    return ohlc
+
+def simular_senales_y_filtros(df: pd.DataFrame) -> pd.DataFrame:
+    """Evalua señales v66.2 sobre USDJPY M15 y calcula en cada señal la probabilidad Modulo B."""
+    df = df.copy()
+    c = df["close"].values
+    h = df["high"].values
+    l = df["low"].values
+
+    # Indicadores base v66.2 (EMA21, EMA55, ATR14, KER10)
+    df["ema21"] = df["close"].ewm(span=21, adjust=False).mean()
+    df["ema55"] = df["close"].ewm(span=55, adjust=False).mean()
+    tr = np.maximum(h - l, np.maximum(np.abs(h - np.roll(c, 1)), np.abs(l - np.roll(c, 1))))
+    tr[0] = h[0] - l[0]
+    df["atr14"] = pd.Series(tr).rolling(14).mean()
+
+    cambio_neto = np.abs(df["close"] - df["close"].shift(10))
+    suma_pasos = df["close"].diff().abs().rolling(10).sum()
+    df["ker10"] = (cambio_neto / suma_pasos.replace(0, np.nan)).fillna(0.0)
+
+    # Volatilidad EWMA del Modulo B (span=60) y z*_4h de ruptura de regimen
+    df["r"] = np.log(df["close"] / df["close"].shift(1))
+    df["sig_ewma"] = df["r"].ewm(span=60, adjust=False).std(bias=False)
+    ret_4h = np.log(df["close"] / df["close"].shift(16))
+    df["z_4h"] = (ret_4h / (df["sig_ewma"] * np.sqrt(16.0)).replace(0, np.nan)).fillna(0.0)
+
+    # Precalcular innovaciones estandarizadas para First-Passage vectorizado rapido
+    z_innov_all = (df["r"] / df["sig_ewma"].replace(0, np.nan)).values
+    rng = np.random.default_rng(42)
+
+    eventos = []
+    n = len(df)
+    cooldown_hasta = 0
+
+    for i in range(400, n - 96):
+        if i < cooldown_hasta:
+            continue
+
+        # Filtro dias Pareto (Mar=1, Mie=2, Jue=3, Vie=4) y sesion activa
+        dow = df["date"].iloc[i].dayofweek
+        if dow not in (1, 2, 3, 4):
+            continue
+
+        atr = float(df["atr14"].iloc[i])
+        sig_act = float(df["sig_ewma"].iloc[i])
+        ker = float(df["ker10"].iloc[i])
+        if np.isnan(atr) or atr <= 0 or np.isnan(sig_act) or sig_act <= 0 or ker < 0.25:
+            continue
+
+        e21 = float(df["ema21"].iloc[i])
+        e55 = float(df["ema55"].iloc[i])
+        e21_prev = float(df["ema21"].iloc[i - 1])
+        p0 = float(c[i])
+
+        direccion = None
+        if e21 > e55 and p0 > e21 and c[i - 1] <= e21_prev:
+            direccion = "BUY"
+        elif e21 < e55 and p0 < e21 and c[i - 1] >= e21_prev:
+            direccion = "SELL"
+
+        if not direccion:
+            continue
+
+        # Calcular probabilidad First-Passage (3,000 trayectorias bootstrap causal hasta i)
+        z_pool = z_innov_all[max(60, i - 3000) : i]
+        z_pool = z_pool[~np.isnan(z_pool)]
+        shocks = rng.choice(z_pool, size=(3000, 96), replace=True) * sig_act
+        paths = p0 * np.exp(np.cumsum(shocks, axis=1))
+
+        sl_dist = 1.5 * atr
+        signo = 1.0 if direccion == "BUY" else -1.0
+        sl_px = p0 - signo * sl_dist
+        tp1_px = p0 + signo * (1.35 * sl_dist)
+        tp2_px = p0 + signo * (2.75 * sl_dist)
+        tp3_px = p0 + signo * (4.00 * sl_dist)
+
+        if signo > 0:
+            hit_sl = paths <= sl_px
+            hit_tp1 = paths >= tp1_px
+            hit_tp2 = paths >= tp2_px
+        else:
+            hit_sl = paths >= sl_px
+            hit_tp1 = paths <= tp1_px
+            hit_tp2 = paths <= tp2_px
+
+        idx_sl = np.where(hit_sl.any(axis=1), hit_sl.argmax(axis=1), 999)
+        idx_t1 = np.where(hit_tp1.any(axis=1), hit_tp1.argmax(axis=1), 999)
+        idx_t2 = np.where(hit_tp2.any(axis=1), hit_tp2.argmax(axis=1), 999)
+
+        p_tp1 = float(np.mean((idx_t1 < 999) & (idx_t1 < idx_sl))) * 100.0
+        p_tp2 = float(np.mean((idx_t2 < 999) & (idx_t2 < idx_sl))) * 100.0
+        z_reg = float(df["z_4h"].iloc[i])
+
+        # Simular resultado real en las siguientes 96 velas (24h) con gestion v66.2 (BE tras +1.35R + friccion 0.08R)
+        pnl_r = -0.08  # friccion base (spread + slippage)
+        be_activo = False
+        toco_t1 = False
+        toco_t2 = False
+        velas_dur = 96
+
+        for k in range(1, 97):
+            hi_k = float(h[i + k])
+            lo_k = float(l[i + k])
+            sl_actual = (p0 + signo * 0.05 * sl_dist) if be_activo else sl_px
+
+            if (signo > 0 and lo_k <= sl_actual) or (signo < 0 and hi_k >= sl_actual):
+                pnl_r += (0.05 if be_activo else -1.0)
+                velas_dur = k
+                break
+
+            if not toco_t1 and ((signo > 0 and hi_k >= tp1_px) or (signo < 0 and lo_k <= tp1_px)):
+                toco_t1 = True
+                be_activo = True
+                pnl_r += 0.40 * 1.35  # cierre parcial 40% en PYR1
+
+            if not toco_t2 and ((signo > 0 and hi_k >= tp2_px) or (signo < 0 and lo_k <= tp2_px)):
+                toco_t2 = True
+                pnl_r += 0.35 * 2.75  # cierre parcial 35% en PYR2
+
+            if (signo > 0 and hi_k >= tp3_px) or (signo < 0 and lo_k <= tp3_px):
+                pnl_r += 0.25 * 4.00  # cierre final 25% en PYR3
+                velas_dur = k
+                break
+        else:
+            # Cierre por tiempo a las 24h
+            rem = 0.25 if toco_t2 else (0.60 if toco_t1 else 1.0)
+            ret_fin = signo * (float(c[i + 96]) - p0) / sl_dist
+            pnl_r += rem * ret_fin
+
+        eventos.append({
+            "date": df["date"].iloc[i],
+            "dir": direccion,
+            "z_4h": z_reg,
+            "ruptura": abs(z_reg) > 1.96,
+            "p_tp1": p_tp1,
+            "p_tp2": p_tp2,
+            "pnl_r": pnl_r,
+            "dur": velas_dur,
+        })
+        cooldown_hasta = i + max(4, velas_dur // 2)
+
+    return pd.DataFrame(eventos)
+
+def evaluar_escenarios(ev: pd.DataFrame) -> None:
+    escenarios = {
+        "S0_v66_Baseline (Sin filtro)": ev,
+        "S1_Filtro_Regimen (|z4h|<=1.96)": ev[~ev["ruptura"]],
+        "S2_Filtro_Prob_Media (P1>=48%)": ev[(~ev["ruptura"]) & (ev["p_tp1"] >= 48.0)],
+        "S3_Filtro_Prob_Alta (P1>=50% & P2>=30%)": ev[(~ev["ruptura"]) & (ev["p_tp1"] >= 50.0) & (ev["p_tp2"] >= 30.0)],
+    }
+
+    print("=" * 106)
+    print(" BACKTEST EN RAM: v66.2 BASE vs. v66.2 + HERRAMIENTA PROBABILIDAD MODULO B (USDJPY M15 2024-2026)")
+    print("=" * 106)
+    print(" Escenario                               | Trades | WinRate | ProfitFactor | Expectancy | MaxDD_R | Suma_R")
+    print("-" * 106)
+
+    for nom, sub in escenarios.items():
+        if len(sub) == 0:
+            continue
+        r = sub["pnl_r"].values
+        wins = r[r > 0]
+        losses = r[r <= 0]
+        wr = len(wins) / len(r) * 100.0
+        pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 and abs(losses.sum()) > 0 else 99.0
+        exp_r = float(np.mean(r))
+        eq = np.cumsum(r)
+        dd_r = float(np.max(np.maximum.accumulate(eq) - eq))
+        print(f" {nom:39s} | {len(r):6d} | {wr:6.1f}% | {pf:12.2f} | {exp_r:+9.3f}R | {dd_r:6.2f}R | {eq[-1]:+7.2f}R")
+    print("=" * 106)
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    ohlc = cargar_usdjpy_m15_ohlc()
+    print(f"[OK] Cargadas {len(ohlc):,} velas M15 reales de USDJPY ({ohlc['date'].iloc[0]} -> {ohlc['date'].iloc[-1]})")
+    ev = simular_senales_y_filtros(ohlc)
+    evaluar_escenarios(ev)
+    print(f"[TIEMPO TOTAL BACKTEST EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/barrido_1971_2026.py` *(6,960 bytes)*
+
+```py
+import time
+import urllib.request
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_CSV = ROOT / "estudio_probabilidad_grafica" / "usdjpy_1971_2026_daily.csv"
+
+def construir_serie_1971_2026() -> pd.DataFrame:
+    """Descarga FRED DEXJPUS (1971-presente) y fusiona con los datos locales hasta dic 2026."""
+    df_fred = None
+    # 1. Buscar si 'x time.xlsx' ya existe en cualquier carpeta de C:\Users\net42
+    for local_x in Path(r"C:\Users\net42").rglob("x time.xlsx"):
+        try:
+            print(f"  [1/3] Encontrado archivo local original: {local_x}")
+            df_fred = pd.read_excel(local_x)
+            break
+        except Exception:
+            continue
+
+    # 2. Si no esta en disco, descargar directo desde el endpoint CSV de FRED
+    if df_fred is None:
+        host = "https://stlouisfed.org"
+        ruta = "/graph/fredgraph.csv?id=DEXJPUS"
+        fred_url = host + ruta
+        print(f"  [1/3] Descargando serie diaria oficial USD/JPY desde 1971 ({fred_url})...")
+        req = urllib.request.Request(fred_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            df_fred = pd.read_csv(resp)
+
+    df_fred.columns = ["date", "price"]
+    df_fred["price"] = pd.to_numeric(df_fred["price"], errors="coerce")
+    df_fred = df_fred.dropna(subset=["price"])
+    df_fred = df_fred[df_fred["price"] > 0]
+    df_fred["date"] = pd.to_datetime(df_fred["date"])
+
+    # Fusionar con cierres diarios reales de tus CSV locales (2024-2026)
+    dfs_local = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_p = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_p:
+            sub = df[[col_t, col_p]].rename(columns={col_t: "date", col_p: "price"}).dropna()
+            sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+            sub = sub[sub["price"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            sub_d = sub.set_index("date")["price"].resample("1D").last().dropna().reset_index()
+            sub_d["date"] = sub_d["date"].dt.normalize()
+            dfs_local.append(sub_d)
+
+    if dfs_local:
+        df_loc = pd.concat(dfs_local, ignore_index=True).sort_values("date").drop_duplicates("date")
+        df_full = pd.concat([df_fred, df_loc], ignore_index=True).sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+    else:
+        df_full = df_fred.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+
+    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+    df_full.to_csv(OUT_CSV, index=False)
+    print(f"  [2/3] Serie maestra guardada en {OUT_CSV.name}: {len(df_full):,} dias ({df_full['date'].iloc[0].date()} -> {df_full['date'].iloc[-1].date()})")
+    return df_full
+
+def ejecutar_barrido_total(df: pd.DataFrame) -> None:
+    t0 = time.perf_counter()
+    df = df.copy()
+    df["ym"] = df["date"].dt.to_period("M")
+    df["r"] = np.log(df["price"] / df["price"].shift(1))
+    meses = sorted(df["ym"].unique())
+
+    # Empezar desde Febrero 1971 (usando Enero 1971 como primer bloque) hasta el ultimo mes disponible
+    registros = []
+    for i in range(1, len(meses)):
+        mes_obj = meses[i]
+        df_train = df[df["ym"] < mes_obj]
+        df_test = df[df["ym"] == mes_obj]
+
+        r_tr = df_train["r"].dropna().values
+        if len(r_tr) < 10 or len(df_test) == 0:
+            continue
+
+        P0 = float(df_train["price"].iloc[-1])
+        real = float(df_test["price"].iloc[-1])
+        n_pasos = len(df_test)
+        T = n_pasos / 252.0
+
+        mu_a = float(np.mean(r_tr) * 252.0)
+        sig_a = float(np.std(r_tr, ddof=1) * np.sqrt(252.0))
+        drift = (mu_a - 0.5 * sig_a ** 2) * T
+        vol = sig_a * np.sqrt(T)
+        if vol <= 1e-12:
+            continue
+
+        mediana = P0 * np.exp(drift)
+        z_star = (np.log(real / P0) - drift) / vol
+        pct = float(stats.norm.cdf(z_star) * 100.0)
+
+        registros.append({
+            "mes": str(mes_obj),
+            "decada": (mes_obj.year // 10) * 10,
+            "P0": P0,
+            "real": real,
+            "mediana": mediana,
+            "z_star": z_star,
+            "pct": pct,
+            "ok_68": abs(z_star) <= 1.000,
+            "ok_95": abs(z_star) <= 1.960,
+            "ok_99": abs(z_star) <= 2.576,
+            "ruptura": abs(z_star) > 1.960,
+            "error_abs": abs(real - mediana),
+        })
+
+    res = pd.DataFrame(registros)
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    n_m = len(res)
+
+    print("\n" + "=" * 98)
+    print(f" BARRIDO MENSUAL COMPLETO USD/JPY (1971 -> 2026) | Total meses evaluados: {n_m} ({res['mes'].iloc[0]} -> {res['mes'].iloc[-1]}) | {dt_ms:.1f} ms")
+    print("=" * 98)
+    print(f"  TASA DE ACIERTO 68% (meta ~68.0%): {res['ok_68'].sum():3d} / {n_m} = {res['ok_68'].mean()*100:5.2f}%")
+    print(f"  TASA DE ACIERTO 95% (meta ~95.0%): {res['ok_95'].sum():3d} / {n_m} = {res['ok_95'].mean()*100:5.2f}%")
+    print(f"  TASA DE ACIERTO 99% (meta ~99.0%): {res['ok_99'].sum():3d} / {n_m} = {res['ok_99'].mean()*100:5.2f}%")
+    print(f"  Rupturas formales (|z*| > 1.96):   {res['ruptura'].sum():3d} / {n_m} = {res['ruptura'].mean()*100:5.2f}%")
+    print(f"  Sesgo medio z* (ideal 0.00):       {res['z_star'].mean():+6.3f} | Desv. z* (ideal 1.00): {res['z_star'].std():5.3f}")
+    print(f"  MAE Mediana Global:                {res['error_abs'].mean():6.2f}")
+
+    grp = res.groupby("decada").agg(
+        meses=("mes", "count"),
+        cob_68=("ok_68", lambda s: round(s.mean() * 100, 1)),
+        cob_95=("ok_95", lambda s: round(s.mean() * 100, 1)),
+        cob_99=("ok_99", lambda s: round(s.mean() * 100, 1)),
+        z_medio=("z_star", lambda s: round(s.mean(), 3)),
+        rupturas=("ruptura", "sum"),
+    )
+    print("\n  Desglose historico por decada (1970s -> 2020s):")
+    print(grp.to_string())
+
+    peores = res.reindex(res["z_star"].abs().sort_values(ascending=False).index).head(12)
+    print("\n  Top 12 meses con mayor ruptura en 55 anos:")
+    for _, row in peores.iterrows():
+        print(f"    {row['mes']} | P0={row['P0']:7.2f} -> Real={row['real']:7.2f} (Med={row['mediana']:7.2f}) | z*={row['z_star']:+6.2f} (pct {row['pct']:5.1f}%)")
+    print()
+
+if __name__ == "__main__":
+    df_1971_2026 = construir_serie_1971_2026()
+    ejecutar_barrido_total(df_1971_2026)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/calculador_probabilidad_m15.py` *(7,642 bytes)*
+
+```py
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def evaluar_probabilidad_m15(
+    cierres_m15: np.ndarray,
+    direccion: str = "BUY",
+    sl_distancia: float = 0.25,
+    horizontes_velas: tuple[int, ...] = (32, 96),
+    n_sim_mc: int = 10_000,
+    seed: int = 42,
+) -> dict:
+    """
+    Calculador operativo M15 (Modulo B EWMA + Cuantiles Empiricos + First-Passage Monte Carlo).
+    - cierres_m15: array cronologico de precios de cierre M15 (minimo 500 velas).
+    - direccion: 'BUY' o 'SELL'.
+    - sl_distancia: distancia absoluta al Stop Loss (1R) en unidades de precio (ej. 0.25 en USDJPY).
+    """
+    t0 = time.perf_counter()
+    precios = np.asarray(cierres_m15, dtype=float)
+    precios = precios[precios > 0]
+    if len(precios) < 300:
+        raise ValueError("Se requieren al menos 300 velas M15 para calibrar cuantiles empiricos.")
+
+    P0 = float(precios[-1])
+    r = np.log(precios[1:] / precios[:-1])
+
+    # Volatilidad EWMA causal (span=60 velas M15 = 15 horas)
+    sig_ewma_serie = pd.Series(r).ewm(span=60, adjust=False).std(bias=False).values
+    sig_actual = float(sig_ewma_serie[-1])
+
+    # Deteccion de ruptura de regimen reciente (ultimas 16 velas = 4 horas)
+    ret_4h = float(np.log(precios[-1] / precios[-17]))
+    z_regimen_4h = ret_4h / max(sig_actual * np.sqrt(16.0), 1e-12)
+    ruptura_activa = abs(z_regimen_4h) > 1.96
+
+    # Conos proyectados (M2 EWMA + M3 Cuantiles Empiricos)
+    conos = {}
+    for H in horizontes_velas:
+        vol_H = sig_actual * np.sqrt(H)
+        drift_H = -0.5 * (sig_actual ** 2) * H
+
+        # Cuantiles empiricos estandarizados sobre historial
+        acc_r = pd.Series(r).rolling(H).sum().values
+        sig_base = np.roll(sig_ewma_serie, H)
+        valid = (~np.isnan(acc_r)) & (np.arange(len(acc_r)) >= H)
+        z_emp = acc_r[valid] / np.maximum(sig_base[valid] * np.sqrt(H), 1e-12)
+
+        q68 = np.nanquantile(z_emp, [0.16, 0.84])
+        q95 = np.nanquantile(z_emp, [0.025, 0.975])
+        q99 = np.nanquantile(z_emp, [0.005, 0.995])
+
+        conos[f"H_{H}_velas"] = {
+            "horas": round(H * 0.25, 1),
+            "mediana": round(float(P0 * np.exp(drift_H)), 3),
+            "banda_68_empirica": [round(float(P0 * np.exp(q68[0] * vol_H)), 3), round(float(P0 * np.exp(q68[1] * vol_H)), 3)],
+            "banda_95_ewma":     [round(float(P0 * np.exp(drift_H - 1.96 * vol_H)), 3), round(float(P0 * np.exp(drift_H + 1.96 * vol_H)), 3)],
+            "banda_95_empirica": [round(float(P0 * np.exp(q95[0] * vol_H)), 3), round(float(P0 * np.exp(q95[1] * vol_H)), 3)],
+            "banda_99_empirica": [round(float(P0 * np.exp(q99[0] * vol_H)), 3), round(float(P0 * np.exp(q99[1] * vol_H)), 3)],
+        }
+
+    # Probabilidad First-Passage: tocar +1.35R / +2.75R / +4.00R antes de -1R (Bootstrap Empirico Escalado por EWMA)
+    # Normalizamos innovaciones historicas para conservar curtosis real (51.18) y re-escalamos a sig_actual
+    z_innov = r[60:] / np.maximum(sig_ewma_serie[60:], 1e-12)
+    rng = np.random.default_rng(seed)
+    H_max = max(horizontes_velas)
+    shocks = rng.choice(z_innov, size=(n_sim_mc, H_max), replace=True) * sig_actual
+    trayectorias = P0 * np.exp(np.cumsum(shocks, axis=1))
+
+    signo = 1.0 if direccion.upper() == "BUY" else -1.0
+    nivel_sl = P0 - signo * sl_distancia
+    objetivos_R = {"PYR1_1.35R": 1.35, "PYR2_2.75R": 2.75, "PYR3_4.00R": 4.00}
+
+    prob_objetivos = {}
+    for nombre_tp, mult_r in objetivos_R.items():
+        nivel_tp = P0 + signo * (mult_r * sl_distancia)
+        if signo > 0:
+            toco_tp = trayectorias >= nivel_tp
+            toco_sl = trayectorias <= nivel_sl
+        else:
+            toco_tp = trayectorias <= nivel_tp
+            toco_sl = trayectorias >= nivel_sl
+
+        # Primer paso en que toca TP vs primer paso en que toca SL
+        idx_tp = np.where(toco_tp.any(axis=1), toco_tp.argmax(axis=1), H_max + 1)
+        idx_sl = np.where(toco_sl.any(axis=1), toco_sl.argmax(axis=1), H_max + 1)
+
+        gana_antes_sl = int(np.sum((idx_tp <= H_max) & (idx_tp < idx_sl)))
+        pierde_antes_tp = int(np.sum((idx_sl <= H_max) & (idx_sl <= idx_tp)))
+        abierta_sin_tocar = int(n_sim_mc - gana_antes_sl - pierde_antes_tp)
+
+        prob_objetivos[nombre_tp] = {
+            "precio_tp": round(nivel_tp, 3),
+            "prob_tocar_tp_antes_sl_pct": round(gana_antes_sl / n_sim_mc * 100.0, 2),
+            "prob_tocar_sl_antes_tp_pct": round(pierde_antes_tp / n_sim_mc * 100.0, 2),
+            "prob_en_rango_sin_tocar_pct": round(abierta_sin_tocar / n_sim_mc * 100.0, 2),
+        }
+
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    return {
+        "P0": round(P0, 3),
+        "direccion": direccion.upper(),
+        "sl_precio": round(nivel_sl, 3),
+        "sl_distancia_1R": sl_distancia,
+        "sigma_ewma_m15_pct": round(sig_actual * 100.0, 4),
+        "z_regimen_4h": round(z_regimen_4h, 3),
+        "ruptura_regimen_activa": ruptura_activa,
+        "conos_proyectados": cones if False else conos,
+        "probabilidades_tp_antes_sl": prob_objetivos,
+        "tiempo_calculo_ms": round(dt_ms, 2),
+    }
+
+if __name__ == "__main__":
+    # Probar sobre las velas reales M15 de USDJPY
+    dfs = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_p = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_p:
+            sub = df[[col_t, col_p]].rename(columns={col_t: "date", col_p: "price"}).dropna()
+            sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+            sub = sub[sub["price"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            dfs.append(sub)
+
+    df_m1 = pd.concat(dfs, ignore_index=True).sort_values("date").drop_duplicates("date")
+    df_m15 = df_m1.set_index("date")["price"].resample("15min").last().dropna()
+
+    # Simular consulta en vivo al cierre de la serie con SL = 0.25 JPY (25 pips)
+    res = evaluar_probabilidad_m15(df_m15.values[-5000:], direccion="BUY", sl_distancia=0.25)
+
+    print("=" * 92)
+    print(f" CALCULADOR PROBABILIDAD M15 EN VIVO | P0={res['P0']} | Dir={res['direccion']} | SL={res['sl_precio']} | {res['tiempo_calculo_ms']} ms")
+    print("=" * 92)
+    print(f" Volatilidad EWMA M15: {res['sigma_ewma_m15_pct']}% | z* Regimen 4h: {res['z_regimen_4h']} | Ruptura Activa: {res['ruptura_regimen_activa']}")
+    print("\n [1] CONOS DE PROBABILIDAD PROYECTADOS:")
+    for k, v in res["conos_proyectados"].items():
+        print(f"   - {k} ({v['horas']}h): Mediana={v['mediana']} | 68%={v['banda_68_empirica']} | 95%_Emp={v['banda_95_empirica']} | 99%_Emp={v['banda_99_empirica']}")
+    print("\n [2] PROBABILIDAD FIRST-PASSAGE (TOCAR TP ANTES DE SL EN 24 HORAS):")
+    for tp_nom, info in res["probabilidades_tp_antes_sl"].items():
+        print(f"   - {tp_nom:10s} (TP={info['precio_tp']}): P(TP antes SL) = {info['prob_tocar_tp_antes_sl_pct']:5.2f}% | "
+              f"P(SL antes TP) = {info['prob_tocar_sl_antes_tp_pct']:5.2f}% | Sin tocar = {info['prob_en_rango_sin_tocar_pct']:5.2f}%")
+    print("=" * 92)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py` *(5,435 bytes)*
+
+```py
+﻿import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def cargar_usdjpy_m1() -> pd.DataFrame:
+    dfs = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_p = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_p:
+            sub = df[[col_t, col_p]].rename(columns={col_t: "date", col_p: "price"}).dropna()
+            sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+            sub = sub[sub["price"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            dfs.append(sub)
+    return pd.concat(dfs, ignore_index=True).sort_values("date").drop_duplicates("date").reset_index(drop=True)
+
+def comparar_modelos_intradia(nombre: str, df: pd.DataFrame, horizonte_velas: int = 32, n_cortes: int = 120) -> None:
+    t0 = time.perf_counter()
+    df = df.copy()
+    df["r"] = np.log(df["price"] / df["price"].shift(1))
+    df = df.dropna(subset=["r"]).reset_index(drop=True)
+    df["sig_ewma"] = df["r"].ewm(span=60, adjust=False).std(bias=False)
+    df = df.dropna(subset=["sig_ewma"]).reset_index(drop=True)
+
+    n = len(df)
+    cortes = np.linspace(int(n * 0.25), n - horizonte_velas - 1, n_cortes, dtype=int)
+
+    stats_mod = {
+        "M1_ModA_Clasico":  {"68": 0, "95": 0, "99": 0, "anchos_95": []},
+        "M2_ModB_EWMA":     {"68": 0, "95": 0, "99": 0, "anchos_95": []},
+        "M3_ModB_Empirico": {"68": 0, "95": 0, "99": 0, "anchos_95": []},
+    }
+
+    for idx in cortes:
+        P0 = float(df["price"].iloc[idx])
+        real = float(df["price"].iloc[idx + horizonte_velas])
+        log_ret_real = np.log(real / P0)
+
+        r_hist = df["r"].iloc[: idx + 1].values
+        sig_hist = df["sig_ewma"].iloc[: idx + 1].values
+
+        # M1: Modulo A Clasico (ventana expansiva)
+        mu_1 = float(np.mean(r_hist))
+        sig_1 = float(np.std(r_hist, ddof=1))
+        drift_1 = (mu_1 - 0.5 * sig_1 ** 2) * horizonte_velas
+        vol_1 = sig_1 * np.sqrt(horizonte_velas)
+        for niv, z in [("68", 1.0), ("95", 1.96), ("99", 2.576)]:
+            if (drift_1 - z * vol_1) <= log_ret_real <= (drift_1 + z * vol_1):
+                stats_mod["M1_ModA_Clasico"][niv] += 1
+        stats_mod["M1_ModA_Clasico"]["anchos_95"].append(2 * 1.96 * vol_1 * 100)
+
+        # M2: Modulo B EWMA (centro estable mu=0 + sig_ewma actual)
+        sig_ew = float(sig_hist[-1])
+        drift_2 = -0.5 * (sig_ew ** 2) * horizonte_velas
+        vol_2 = sig_ew * np.sqrt(horizonte_velas)
+        for niv, z in [("68", 1.0), ("95", 1.96), ("99", 2.576)]:
+            if (drift_2 - z * vol_2) <= log_ret_real <= (drift_2 + z * vol_2):
+                stats_mod["M2_ModB_EWMA"][niv] += 1
+        stats_mod["M2_ModB_EWMA"]["anchos_95"].append(2 * 1.96 * vol_2 * 100)
+
+        # M3: Modulo B EWMA + Cuantiles Empiricos de retornos estandarizados
+        acc_r = pd.Series(r_hist).rolling(horizonte_velas).sum().values
+        valid = ~np.isnan(acc_r)
+        sig_base = np.roll(sig_hist, horizonte_velas)
+        valid[:horizonte_velas] = False
+        z_emp = acc_r[valid] / np.maximum(sig_base[valid] * np.sqrt(horizonte_velas), 1e-12)
+
+        q_lo_68, q_hi_68 = np.quantile(z_emp, [0.16, 0.84])
+        q_lo_95, q_hi_95 = np.quantile(z_emp, [0.025, 0.975])
+        q_lo_99, q_hi_99 = np.quantile(z_emp, [0.005, 0.995])
+
+        for niv, (ql, qh) in [("68", (q_lo_68, q_hi_68)), ("95", (q_lo_95, q_hi_95)), ("99", (q_lo_99, q_hi_99))]:
+            if (ql * vol_2) <= log_ret_real <= (qh * vol_2):
+                stats_mod["M3_ModB_Empirico"][niv] += 1
+        stats_mod["M3_ModB_Empirico"]["anchos_95"].append((q_hi_95 - q_lo_95) * vol_2 * 100)
+
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    print("=" * 98)
+    print(f" TORNEO INTRADIARIO EN RAM: {nombre} | Horizonte={horizonte_velas} velas | Cortes={n_cortes} | {dt_ms:.1f} ms")
+    print("=" * 98)
+    print(" Modelo               | Cob 68% (meta 68%) | Cob 95% (meta 95%) | Cob 99% (meta 99%) | Ancho Banda 95%")
+    print("-" * 98)
+    for m_nom, d in stats_mod.items():
+        c68 = d["68"] / n_cortes * 100
+        c95 = d["95"] / n_cortes * 100
+        c99 = d["99"] / n_cortes * 100
+        ancho = float(np.mean(d["anchos_95"]))
+        print(f" {m_nom:20s} | {d['68']:3d}/{n_cortes} ({c68:5.1f}%)   | {d['95']:3d}/{n_cortes} ({c95:5.1f}%)   | "
+              f"{d['99']:3d}/{n_cortes} ({c99:5.1f}%)   |   {ancho:5.2f}%")
+    print()
+
+if __name__ == "__main__":
+    df_m1 = cargar_usdjpy_m1()
+    df_m15 = df_m1.set_index("date")["price"].resample("15min").last().dropna().reset_index()
+    df_1h = df_m1.set_index("date")["price"].resample("1h").last().dropna().reset_index()
+
+    comparar_modelos_intradia("USDJPY_M15 (8 horas = 32 velas)", df_m15, horizonte_velas=32, n_cortes=120)
+    comparar_modelos_intradia("USDJPY_1H (24 horas = 24 velas)", df_1h, horizonte_velas=24, n_cortes=120)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/experimento_v66_real_vs_modulob.py` *(12,201 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex.indicators import perm_entropy
+
+def cargar_usdjpy_m15_y_d1() -> tuple[pd.DataFrame, pd.DataFrame]:
+    dfs = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_c = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_c:
+            sub = pd.DataFrame()
+            sub["date"] = df[col_t]
+            sub["close"] = pd.to_numeric(df[col_c], errors="coerce")
+            sub["open"] = pd.to_numeric(df[cols_low["open"]], errors="coerce") if "open" in cols_low else sub["close"]
+            sub["high"] = pd.to_numeric(df[cols_low["high"]], errors="coerce") if "high" in cols_low else sub["close"]
+            sub["low"] = pd.to_numeric(df[cols_low["low"]], errors="coerce") if "low" in cols_low else sub["close"]
+            sub = sub[sub["close"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            dfs.append(sub)
+
+    df_m1 = pd.concat(dfs, ignore_index=True).sort_values("date").drop_duplicates("date").set_index("date")
+    m15 = pd.DataFrame({
+        "open":  df_m1["open"].resample("15min").first(),
+        "high":  df_m1["high"].resample("15min").max(),
+        "low":   df_m1["low"].resample("15min").min(),
+        "close": df_m1["close"].resample("15min").last(),
+    }).dropna().reset_index()
+
+    d1 = pd.DataFrame({
+        "open":  df_m1["open"].resample("1D").first(),
+        "high":  df_m1["high"].resample("1D").max(),
+        "low":   df_m1["low"].resample("1D").min(),
+        "close": df_m1["close"].resample("1D").last(),
+    }).dropna().reset_index()
+    return m15, d1
+
+def detectar_senales_reales_v66(m15: pd.DataFrame, d1: pd.DataFrame) -> list[dict]:
+    """Replica exactamente los filtros de evaluar_m15_base() de bot_gen1_fusion_v61.py (v66.2)."""
+    h1, l1, c1 = d1["high"], d1["low"], d1["close"]
+    tr1 = np.maximum(h1 - l1, np.maximum((h1 - c1.shift(1)).abs(), (l1 - c1.shift(1)).abs()))
+    d1["ratio_d1"] = (tr1.rolling(14).mean() / tr1.rolling(60).mean().replace(0, np.nan)).shift(1).fillna(1.0)
+    d1["dia"] = d1["date"].dt.normalize()
+    mapa_d1 = dict(zip(d1["dia"], d1["ratio_d1"]))
+
+    cl, hi, lo, op = m15["close"], m15["high"], m15["low"], m15["open"]
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    m15["atr14"] = tr.rolling(14).mean()
+    m15["atr60"] = tr.rolling(60).mean()
+    m15["ker"] = (cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)
+    m15["ent"] = perm_entropy(cl, 30)
+    m15["ef"] = cl.ewm(span=20).mean()
+    m15["es"] = cl.ewm(span=50).mean()
+    m15["e200"] = cl.ewm(span=200).mean()
+    m15["snr"] = (m15["ef"] - m15["es"]).abs() / cl.diff().rolling(20).std().replace(0, 1e-9)
+
+    delta = cl.diff()
+    up = delta.clip(lower=0).rolling(14).mean()
+    dn = (-delta.clip(upper=0)).rolling(14).mean().replace(0, 1e-9)
+    m15["rsi14"] = 100.0 - (100.0 / (1.0 + up / dn))
+    m15["max96"] = hi.shift(1).rolling(96).max()
+    m15["min96"] = lo.shift(1).rolling(96).min()
+
+    m15["r"] = np.log(cl / cl.shift(1))
+    m15["sig_ewma"] = m15["r"].ewm(span=60, adjust=False).std(bias=False)
+
+    senales = []
+    pip_sz = 0.01
+    for i in range(250, len(m15) - 45):
+        dt = m15["date"].iloc[i]
+        dow, hr = dt.weekday(), dt.hour
+        if not (0 <= dow <= 3) or not (12 <= hr < 16):
+            continue
+        if mapa_d1.get(dt.normalize(), 1.0) < 0.60:
+            continue
+
+        atr14 = float(m15["atr14"].iloc[i])
+        atr60 = float(m15["atr60"].iloc[i])
+        if np.isnan(atr14) or np.isnan(atr60) or (atr14 / pip_sz) < 10.0 or (atr14 / max(1e-9, atr60)) <= 1.18:
+            continue
+
+        ker = float(m15["ker"].iloc[i])
+        ent = float(m15["ent"].iloc[i])
+        c_act, o_act = float(cl.iloc[i]), float(op.iloc[i])
+        if ent > 0.96 or ker < 0.26 or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
+            continue
+
+        ef, es, e200 = float(m15["ef"].iloc[i]), float(m15["es"].iloc[i]), float(m15["e200"].iloc[i])
+        snr = float(m15["snr"].iloc[i])
+        req_snr = (0.65 if ker >= 0.35 else 0.80) + 0.03
+        if dow == 0:
+            req_snr = max(req_snr, 0.98)
+        if abs(ef - es) < 0.15 * atr14 or snr < req_snr:
+            continue
+
+        sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
+        if sig == 0:
+            continue
+
+        rsi14 = float(m15["rsi14"].iloc[i])
+        if (sig == 1 and rsi14 < 55.0) or (sig == -1 and rsi14 > 45.0):
+            continue
+
+        r24 = (sig == 1 and c_act > float(m15["max96"].iloc[i])) or (sig == -1 and c_act < float(m15["min96"].iloc[i]))
+        mult_calidad = (1.35 if r24 else 1.0) * (1.25 if snr >= 1.10 else 1.0)
+        sig_ew = float(m15["sig_ewma"].iloc[i])
+
+        radio_68_2h = c_act * (np.exp(1.0 * sig_ew * np.sqrt(8.0)) - 1.0)
+        radio_68_8h = c_act * (np.exp(1.0 * sig_ew * np.sqrt(32.0)) - 1.0)
+
+        senales.append({
+            "idx": i,
+            "date": dt,
+            "sig": sig,
+            "p0": c_act,
+            "atr14": atr14,
+            "mult_calidad": mult_calidad,
+            "radio_68_2h": radio_68_2h,
+            "radio_68_8h": radio_68_8h,
+        })
+    return senales
+
+def simular_gestion_v66(m15: pd.DataFrame, senales: list[dict], modo: str) -> dict:
+    """Simula la piramidacion exacta de v66.2 (PYR1 2.2x, PYR2 1.5x, PYR3 1.0x + BE + Trailing + TS_3H) y escalada 20x."""
+    hi = m15["high"].values
+    lo = m15["low"].values
+    cl = m15["close"].values
+    pip_sz = 0.01
+
+    resultados_r = []
+    cooldown_idx = 0
+
+    for s in senales:
+        i = s["idx"]
+        if i < cooldown_idx:
+            continue
+
+        p0 = s["p0"]
+        atr = s["atr14"]
+        sig = s["sig"]
+
+        if modo == "V0_v66_Estatico":
+            sl_d = max(10.0 * pip_sz, 2.75 * atr)
+            g1, g2, g3 = 0.75, 2.00, 3.20
+        elif modo == "V1_ModB_Puro_EWMA":
+            sl_d = max(10.0 * pip_sz, s["radio_68_2h"])
+            g1, g2, g3 = 0.75, 2.00, 3.20
+        else:
+            sl_d = max(10.0 * pip_sz, min(3.50 * atr, max(1.75 * atr, s["radio_68_2h"])))
+            ratio_cono = s["radio_68_8h"] / max(1e-9, sl_d)
+            escala_tp = min(1.25, max(0.80, ratio_cono / 2.20))
+            g1, g2, g3 = 0.75 * escala_tp, 2.00 * escala_tp, 3.20 * escala_tp
+
+        sl_madre = p0 - sig * sl_d
+        posiciones = [[p0, sl_madre, 1.0, False]]
+        pnl_total_r = -0.06
+        pyr1 = pyr2 = pyr3 = False
+        velas_dur = 40
+
+        for k in range(1, 41):
+            idx_k = i + k
+            hk, lk, ck = float(hi[idx_k]), float(lo[idx_k]), float(cl[idx_k])
+
+            vivas = []
+            for p_in, sl_p, peso, es_p in posiciones:
+                if (sig == 1 and lk <= sl_p) or (sig == -1 and hk >= sl_p):
+                    pnl_total_r += peso * (sig * (sl_p - p_in) / sl_d) - (0.04 * peso)
+                else:
+                    vivas.append([p_in, sl_p, peso, es_p])
+            posiciones = vivas
+            if not posiciones:
+                velas_dur = k
+                break
+
+            if k >= 12:
+                pnl_flot = sum(peso * (sig * (ck - p_in) / sl_d) for p_in, _, peso, _ in posiciones)
+                if pnl_flot < 0:
+                    pnl_total_r += pnl_flot - 0.04 * sum(x[2] for x in posiciones)
+                    velas_dur = k
+                    break
+
+            pr_favorable = hk if sig == 1 else lk
+            r_act = sig * (pr_favorable - p0) / sl_d
+
+            if r_act >= g1 and not pyr1:
+                pyr1 = True
+                be1 = p0 + sig * (0.15 * sl_d)
+                for pos in posiciones:
+                    if (sig == 1 and pos[1] < be1) or (sig == -1 and pos[1] > be1):
+                        pos[1] = be1
+                posiciones.append([ck, be1, 2.20, True])
+
+            if r_act >= g2 and not pyr2:
+                pyr2 = True
+                be2 = p0 + sig * (1.35 * sl_d)
+                for pos in posiciones:
+                    if (sig == 1 and pos[1] < be2) or (sig == -1 and pos[1] > be2):
+                        pos[1] = be2
+                posiciones.append([ck, be2, 1.50, True])
+
+            if r_act >= g3 and not pyr3:
+                pyr3 = True
+                be3 = p0 + sig * (2.60 * sl_d)
+                for pos in posiciones:
+                    if (sig == 1 and pos[1] < be3) or (sig == -1 and pos[1] > be3):
+                        pos[1] = be3
+                posiciones.append([ck, be3, 1.00, True])
+
+            if r_act >= 2.20:
+                tr_m = 0.35 if r_act >= 4.20 else (0.55 if r_act >= 3.20 else 0.80)
+                cand_sl = ck - sig * (tr_m * atr)
+                for pos in posiciones:
+                    if (sig == 1 and cand_sl > pos[1]) or (sig == -1 and cand_sl < pos[1]):
+                        pos[1] = cand_sl
+        else:
+            ck_fin = float(cl[i + 40])
+            pnl_total_r += sum(peso * (sig * (ck_fin - p_in) / sl_d - 0.04) for p_in, _, peso, _ in posiciones)
+
+        resultados_r.append(pnl_total_r)
+        cooldown_idx = i + max(4, velas_dur // 2)
+
+    r_arr = np.asarray(resultados_r, dtype=float)
+    wins = r_arr[r_arr > 0]
+    losses = r_arr[r_arr <= 0]
+    wr = len(wins) / max(1, len(r_arr)) * 100.0
+    pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 and abs(losses.sum()) > 0 else 99.0
+
+    rng = np.random.default_rng(42)
+    coronados = 0
+    dias_corona = []
+    trades_por_dia = max(0.3, len(r_arr) / 500.0)
+    for _ in range(5000):
+        cap = 3000.0
+        bov = 0.0
+        p1 = p2 = False
+        for step in range(1, 600):
+            rk = 0.18 if not p2 else 0.32
+            ret_r = float(rng.choice(r_arr))
+            cap = max(0.0, cap + cap * rk * ret_r)
+            if not p1 and cap >= 5000.0:
+                p1 = True
+                bov += 1500.0
+                cap -= 1500.0
+            if p1 and not p2 and cap >= 7000.0:
+                p2 = True
+                bov += 1500.0
+                cap -= 1500.0
+            if (cap + bov) >= 60000.0:
+                coronados += 1
+                dias_corona.append(step / trades_por_dia)
+                break
+            if (cap + bov) < 450.0:
+                break
+
+    prob_20x = coronados / 5000.0 * 100.0
+    med_dias = float(np.median(dias_corona)) if dias_corona else 999.0
+    return {
+        "trades": len(r_arr),
+        "wr": wr,
+        "pf": pf,
+        "exp_r": float(np.mean(r_arr)),
+        "suma_r": float(np.sum(r_arr)),
+        "prob_20x": prob_20x,
+        "med_dias_20x": med_dias,
+    }
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    m15, d1 = cargar_usdjpy_m15_y_d1()
+    senales = detectar_senales_reales_v66(m15, d1)
+    print("=" * 106)
+    print(f" BACKTEST EN RAM CON REGLAS EXACTAS DE bot_gen1_fusion_v61.py (v66.2) | USDJPY M15 | Senales: {len(senales)}")
+    print("=" * 106)
+    print(" Variante                         | Trades | WinRate | ProfitFactor | Expectancy | Suma_R  | Prob_20x | Med_Dias")
+    print("-" * 106)
+    for modo in ("V0_v66_Estatico", "V1_ModB_Puro_EWMA", "V2_ModB_Hibrido_Acotado"):
+        res = simular_gestion_v66(m15, senales, modo)
+        print(f" {modo:32s} | {res['trades']:6d} | {res['wr']:6.1f}% | {res['pf']:12.2f} | {res['exp_r']:+9.3f}R | "
+              f"{res['suma_r']:+7.1f}R | {res['prob_20x']:6.1f}% | {res['med_dias_20x']:6.1f} d")
+    print("=" * 106)
+    print(f"[TIEMPO TOTAL EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/modulo_ab_ram.py` *(11,210 bytes)*
+
+```py
+import sqlite3
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def buscar_series_reales() -> dict[str, pd.DataFrame]:
+    """Localiza series reales disponibles en el proyecto (x time.xlsx, CSVs, Parquet o SQLite)."""
+    series: dict[str, pd.DataFrame] = {}
+
+    for p in ROOT.rglob("x time.xlsx"):
+        df = pd.read_excel(p)
+        df.columns = ["date", "price"] + list(df.columns[2:])
+        df = df[["date", "price"]].dropna(subset=["price"])
+        df["date"] = pd.to_datetime(df["date"])
+        df = df.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+        series["USDJPY_XTIME_DAILY"] = df
+
+    for ext in ("*.csv", "*.parquet"):
+        for p in ROOT.rglob(ext):
+            if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups")):
+                continue
+            if not any(k in p.name.upper() for k in ("USDJPY", "GOLD", "XAUUSD", "EURJPY", "GBPJPY", "SILVER")):
+                continue
+            try:
+                df = pd.read_csv(p) if p.suffix.lower() == ".csv" else pd.read_parquet(p)
+                cols_low = {c.lower(): c for c in df.columns}
+                col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+                col_p = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+                if col_t and col_p and len(df) >= 200:
+                    sub = df[[col_t, col_p]].rename(columns={col_t: "date", col_p: "price"}).dropna()
+                    sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+                    sub = sub[sub["price"] > 0].dropna()
+                    if pd.api.types.is_numeric_dtype(sub["date"]):
+                        u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+                        sub["date"] = pd.to_datetime(sub["date"], unit=u)
+                    else:
+                        sub["date"] = pd.to_datetime(sub["date"])
+                    sub = sub.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+                    if len(sub) >= 200:
+                        series[p.stem.upper()] = sub
+            except Exception:
+                continue
+
+    for db_p in ROOT.rglob("*.db"):
+        if "archive_legacy" in db_p.parts or "backups" in db_p.parts:
+            continue
+        try:
+            con = sqlite3.connect(db_p)
+            tablas = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+            for t in tablas:
+                cols = [r[1] for r in con.execute(f"PRAGMA table_info({t})").fetchall()]
+                cols_low = {c.lower(): c for c in cols}
+                col_t = next((cols_low[k] for k in ("time", "date", "timestamp") if k in cols_low), None)
+                col_p = next((cols_low[k] for k in ("close", "price", "bid") if k in cols_low), None)
+                col_s = next((cols_low[k] for k in ("symbol", "pair", "activo") if k in cols_low), None)
+                if col_t and col_p and col_s:
+                    q = f"SELECT {col_s} as sym, {col_t} as date, {col_p} as price FROM {t}"
+                    df_db = pd.read_sql_query(q, con)
+                    for sym, grp in df_db.groupby("sym"):
+                        sub = grp[["date", "price"]].dropna()
+                        sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+                        sub = sub[sub["price"] > 0].dropna()
+                        if pd.api.types.is_numeric_dtype(sub["date"]):
+                            sub["date"] = pd.to_datetime(sub["date"], unit="s")
+                        else:
+                            sub["date"] = pd.to_datetime(sub["date"])
+                        sub = sub.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+                        if len(sub) >= 200:
+                            series[f"DB_{sym}"] = sub
+            con.close()
+        except Exception:
+            continue
+
+    return series
+
+def tests_supuestos(r: np.ndarray) -> dict:
+    """Parte VII: Tests obligatorios de estacionariedad, colas y autocorrelacion."""
+    n = len(r)
+    curt = float(stats.kurtosis(r, fisher=False))
+    asim = float(stats.skew(r))
+    _, jb_p = stats.jarque_bera(r)
+    ac_r1 = float(pd.Series(r).autocorr(lag=1)) if n > 5 else 0.0
+    ac_r2_1 = float(pd.Series(r ** 2).autocorr(lag=1)) if n > 5 else 0.0
+    sd = float(np.std(r, ddof=1))
+    colas_3s = int(np.sum(np.abs(r - np.mean(r)) > 3.0 * sd))
+    return {
+        "n": n,
+        "curtosis": round(curt, 2),
+        "asimetria": round(asim, 3),
+        "jb_p": round(float(jb_p), 5),
+        "autocorr_r1": round(ac_r1, 4),
+        "autocorr_r2_1": round(ac_r2_1, 4),
+        "colas_3sigma": colas_3s,
+    }
+
+def modulo_b_regimenes(df: pd.DataFrame, ventana_vol: int = 60) -> dict:
+    """Parte VIII: Serie sigma movil -> picos (>2x mediana) -> duraciones -> razones q."""
+    r = np.log(df["price"] / df["price"].shift(1)).dropna()
+    dates = df["date"].iloc[1:].reset_index(drop=True)
+    sig_movil = r.rolling(ventana_vol).std(ddof=1).dropna()
+    dates_sig = df['date'].loc[sig_movil.index].reset_index(drop=True)
+    sig_vals = sig_movil.values
+
+    mediana_sig = float(np.median(sig_vals))
+    umbral_pico = 2.0 * mediana_sig
+    en_pico = sig_vals > umbral_pico
+
+    indices_picos = []
+    ultimo_idx = -ventana_vol * 2
+    for i, flag in enumerate(en_pico):
+        if flag and (i - ultimo_idx) >= ventana_vol:
+            indices_picos.append(i)
+            ultimo_idx = i
+
+    fechas_picos = [dates_sig.iloc[i] for i in indices_picos]
+    duraciones = np.diff(indices_picos).tolist() if len(indices_picos) >= 2 else []
+    razones_q = [round(duraciones[i + 1] / duraciones[i], 3) for i in range(len(duraciones) - 1)] if len(duraciones) >= 2 else []
+
+    fecha_ultimo_pico = fechas_picos[-1] if fechas_picos else df["date"].iloc[0]
+    return {
+        "mediana_sigma": mediana_sig,
+        "umbral_pico": umbral_pico,
+        "num_picos": len(indices_picos),
+        "fechas_picos": [str(d.date()) for d in fechas_picos],
+        "duraciones_obs": duraciones,
+        "razones_q": razones_q,
+        "fecha_ultimo_pico": fecha_ultimo_pico,
+    }
+
+def evaluar_walk_forward(nombre: str, df: pd.DataFrame) -> None:
+    print("=" * 98)
+    print(f" SERIE: {nombre} | Observaciones: {len(df):,} | Rango: {df['date'].iloc[0]} -> {df['date'].iloc[-1]}")
+    print("=" * 98)
+
+    dt_dias = df["date"].diff().dropna().dt.total_seconds().median() / 86400.0
+    factor_anual = 252.0 if dt_dias >= 0.8 else round(252.0 / max(dt_dias, 1e-5), 2)
+    print(f" Paso temporal mediano: {dt_dias:.4f} dias | Factor anualizacion: {factor_anual}")
+
+    r_all = np.log(df["price"] / df["price"].shift(1)).dropna().values
+    sup = tests_supuestos(r_all)
+    print(f" [SUPUESTOS] Curtosis={sup['curtosis']} (ref 3.0) | Asimetria={sup['asimetria']} | "
+          f"JB_p={sup['jb_p']} | AC(r)={sup['autocorr_r1']} | AC(r^2)={sup['autocorr_r2_1']} | "
+          f"|r|>3s={sup['colas_3sigma']}/{sup['n']}")
+
+    mod_b = modulo_b_regimenes(df, ventana_vol=60)
+    print(f" [MODULO B]  Picos detectados={mod_b['num_picos']} | Ultimo pico={str(mod_b['fecha_ultimo_pico'])[:10]} | "
+          f"Duraciones(obs)={mod_b['duraciones_obs'][-6:]} | Razones q={mod_b['razones_q'][-5:]}")
+
+    n = len(df)
+    paso_horizonte = max(20, int(n * 0.04))
+    cortes_idx = np.linspace(int(n * 0.60), n - paso_horizonte - 1, 8, dtype=int)
+
+    aciertos_base = {68: 0, 95: 0, 99: 0}
+    aciertos_mod_b = {68: 0, 95: 0, 99: 0}
+    total = 0
+
+    print("\n Corte        | P0       | Real     | ModA(mu_a / sig_a) | z*_A  | ModB(mu_a / sig_a) | z*_B  | Cob95 A/B")
+    print("-" * 105)
+
+    for idx_c in cortes_idx:
+        df_tr = df.iloc[: idx_c + 1]
+        df_te = df.iloc[idx_c + 1 : idx_c + 1 + paso_horizonte]
+        if len(df_te) < paso_horizonte:
+            continue
+
+        P0 = float(df_tr["price"].iloc[-1])
+        real = float(df_te["price"].iloc[-1])
+        T = paso_horizonte / factor_anual
+
+        r_tr = np.log(df_tr["price"] / df_tr["price"].shift(1)).dropna().values
+        mu_a = float(np.mean(r_tr) * factor_anual)
+        sig_a = float(np.std(r_tr, ddof=1) * np.sqrt(factor_anual))
+        drift_a = (mu_a - 0.5 * sig_a ** 2) * T
+        vol_a = sig_a * np.sqrt(T)
+        z_a = (np.log(real / P0) - drift_a) / max(vol_a, 1e-12)
+
+        mb_tr = modulo_b_regimenes(df_tr, ventana_vol=60)
+        df_post = df_tr[df_tr["date"] >= mb_tr["fecha_ultimo_pico"]]
+        if len(df_post) < 60:
+            df_post = df_tr.iloc[-max(120, len(df_tr) // 4) :]
+        r_b = np.log(df_post["price"] / df_post["price"].shift(1)).dropna().values
+        mu_b = float(np.mean(r_b) * factor_anual)
+        sig_b = float(np.std(r_b, ddof=1) * np.sqrt(factor_anual))
+        drift_b = (mu_b - 0.5 * sig_b ** 2) * T
+        vol_b = sig_b * np.sqrt(T)
+        z_b = (np.log(real / P0) - drift_b) / max(vol_b, 1e-12)
+
+        total += 1
+        for niv, z_crit in [(68, 1.0), (95, 1.96), (99, 2.576)]:
+            if abs(z_a) <= z_crit:
+                aciertos_base[niv] += 1
+            if abs(z_b) <= z_crit:
+                aciertos_mod_b[niv] += 1
+
+        ok_a = "OK" if abs(z_a) <= 1.96 else "RUPT"
+        ok_b = "OK" if abs(z_b) <= 1.96 else "RUPT"
+        f_str = str(df_tr["date"].iloc[-1])[:10]
+        print(f" {f_str} | {P0:8.2f} | {real:8.2f} | {mu_a*100:+6.2f}% / {sig_a*100:5.2f}% | {z_a:+5.2f} | "
+              f"{mu_b*100:+6.2f}% / {sig_b*100:5.2f}% | {z_b:+5.2f} | {ok_a:4s}/{ok_b:4s}")
+
+    if total > 0:
+        print("-" * 105)
+        print(f" COBERTURA WALK-FORWARD (N={total} cortes, horizonte={paso_horizonte} velas):")
+        print(f"   Modulo A (Expansivo): 68%={aciertos_base[68]}/{total} ({aciertos_base[68]/total*100:.1f}%) | "
+              f"95%={aciertos_base[95]}/{total} ({aciertos_base[95]/total*100:.1f}%) | "
+              f"99%={aciertos_base[99]}/{total} ({aciertos_base[99]/total*100:.1f}%)")
+        print(f"   Modulo A+B (Regimen): 68%={aciertos_mod_b[68]}/{total} ({aciertos_mod_b[68]/total*100:.1f}%) | "
+              f"95%={aciertos_mod_b[95]}/{total} ({aciertos_mod_b[95]/total*100:.1f}%) | "
+              f"99%={aciertos_mod_b[99]}/{total} ({aciertos_mod_b[99]/total*100:.1f}%)\n")
+
+if __name__ == "__main__":
+    series = buscar_series_reales()
+    if not series:
+        print("[AVISO] No se encontraron archivos historicos de precios en el repo.")
+    else:
+        print(f"[OK] Series reales localizadas en RAM: {list(series.keys())}\n")
+        dfs_usdjpy = [df for k, df in series.items() if "USDJPY" in k]
+        if len(dfs_usdjpy) >= 2:
+            df_full = pd.concat(dfs_usdjpy, ignore_index=True).sort_values("date").drop_duplicates("date").reset_index(drop=True)
+            for tf, regla in [("DAILY_1D", "1D"), ("HORARIO_1H", "1h"), ("INTRADIA_M15", "15min")]:
+                df_tf = df_full.set_index("date")["price"].resample(regla).last().dropna().reset_index()
+                evaluar_walk_forward(f"USDJPY_COMPLETO_{tf}", df_tf)
+        else:
+            for nom, df_s in list(series.items())[:5]:
+                evaluar_walk_forward(nom, df_s)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/multiactivo_y_filtro_cono.py` *(9,334 bytes)*
+
+```py
+﻿import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def buscar_todos_los_activos() -> dict[str, pd.DataFrame]:
+    por_sym: dict[str, list[pd.DataFrame]] = {}
+    claves = ("USDJPY", "GOLD", "XAUUSD", "SILVER", "XAGUSD", "EURJPY", "GBPJPY", "CHFJPY", "CADJPY", "EURUSD", "GBPUSD")
+
+    for base in (ROOT, Path(r"C:\Users\net42\Desktop"), Path(r"C:\Users\net42\Downloads")):
+        if not base.exists():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in (".csv", ".parquet", ".xlsx"):
+                continue
+            if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+                continue
+            sym = next((k for k in claves if k in p.name.upper()), None)
+            if not sym:
+                continue
+            try:
+                if p.suffix.lower() == ".csv":
+                    df = pd.read_csv(p)
+                elif p.suffix.lower() == ".parquet":
+                    df = pd.read_parquet(p)
+                else:
+                    df = pd.read_excel(p)
+                cols_low = {c.lower(): c for c in df.columns}
+                col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+                col_c = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+                if col_t and col_c and len(df) >= 200:
+                    sub = pd.DataFrame()
+                    sub["date"] = df[col_t]
+                    sub["close"] = pd.to_numeric(df[col_c], errors="coerce")
+                    sub["high"] = pd.to_numeric(df[cols_low["high"]], errors="coerce") if "high" in cols_low else sub["close"]
+                    sub["low"] = pd.to_numeric(df[cols_low["low"]], errors="coerce") if "low" in cols_low else sub["close"]
+                    sub = sub[sub["close"] > 0].dropna()
+                    if pd.api.types.is_numeric_dtype(sub["date"]):
+                        u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+                        sub["date"] = pd.to_datetime(sub["date"], unit=u)
+                    else:
+                        sub["date"] = pd.to_datetime(sub["date"])
+                    por_sym.setdefault(sym, []).append(sub)
+            except Exception:
+                continue
+
+    resultado = {}
+    for sym, lista in por_sym.items():
+        df_cat = pd.concat(lista, ignore_index=True).sort_values("date").drop_duplicates("date").set_index("date")
+        ohlc_m15 = pd.DataFrame({
+            "high": df_cat["high"].resample("15min").max(),
+            "low":  df_cat["low"].resample("15min").min(),
+            "close": df_cat["close"].resample("15min").last(),
+        }).dropna().reset_index()
+        if len(ohlc_m15) >= 500:
+            resultado[sym] = ohlc_m15
+    return resultado
+
+def diagnostico_multiactivo(activos: dict[str, pd.DataFrame]) -> None:
+    print("=" * 102)
+    print(" [PARTE 1] RADIODIANOSTICO MULTI-ACTIVO EN RAM (M15 — VOLATILIDAD EWMA, CURTOSIS Y COBERTURA)")
+    print("=" * 102)
+    print(" Activo   | Velas M15 | Curtosis | Sig_EWMA_M15 | Banda95_8h(%) | Cob95_EWMA | Cob95_Empirica")
+    print("-" * 102)
+
+    for sym, df in activos.items():
+        r = np.log(df["close"] / df["close"].shift(1)).dropna()
+        sig_ew = r.ewm(span=60, adjust=False).std(bias=False)
+        curt = float(stats.kurtosis(r.values, fisher=False))
+        sig_act = float(sig_ew.iloc[-1])
+
+        # Validar cobertura en 100 cortes a H=32 velas (8h)
+        acc_r = r.rolling(32).sum().values
+        sig_base = np.roll(sig_ew.values, 32)
+        valid = (~np.isnan(acc_r)) & (np.arange(len(acc_r)) >= 92)
+        z_emp = acc_r[valid] / np.maximum(sig_base[valid] * np.sqrt(32.0), 1e-12)
+
+        cob_ewma = float(np.mean(np.abs(z_emp) <= 1.96)) * 100.0
+        ql95, qh95 = np.nanquantile(z_emp, [0.025, 0.975])
+        cob_emp = float(np.mean((z_emp >= ql95) & (z_emp <= qh95))) * 100.0
+        ancho_95 = 2 * 1.96 * sig_act * np.sqrt(32.0) * 100.0
+
+        print(f" {sym:8s} | {len(df):9,d} | {curt:8.2f} | {sig_act*100:10.4f}% | {ancho_95:11.2f}% | {cob_ewma:8.1f}% | {cob_emp:12.1f}%")
+    print("=" * 102 + "\n")
+
+def probar_filtro_cono_correcto(df: pd.DataFrame) -> None:
+    """Prueba los filtros correctos del cono: No-Agotamiento (|z4h|<=1.25) y Alcance Realista (TP1 dentro del cono 68%)."""
+    df = df.copy()
+    c = df["close"].values
+    h = df["high"].values
+    l = df["low"].values
+
+    df["ema21"] = df["close"].ewm(span=21, adjust=False).mean()
+    df["ema55"] = df["close"].ewm(span=55, adjust=False).mean()
+    tr = np.maximum(h - l, np.maximum(np.abs(h - np.roll(c, 1)), np.abs(l - np.roll(c, 1))))
+    tr[0] = h[0] - l[0]
+    df["atr14"] = pd.Series(tr).rolling(14).mean()
+
+    cambio_neto = np.abs(df["close"] - df["close"].shift(10))
+    suma_pasos = df["close"].diff().abs().rolling(10).sum()
+    df["ker10"] = (cambio_neto / suma_pasos.replace(0, np.nan)).fillna(0.0)
+
+    df["r"] = np.log(df["close"] / df["close"].shift(1))
+    df["sig_ewma"] = df["r"].ewm(span=60, adjust=False).std(bias=False)
+    ret_4h = np.log(df["close"] / df["close"].shift(16))
+    df["z_4h"] = (ret_4h / (df["sig_ewma"] * np.sqrt(16.0)).replace(0, np.nan)).fillna(0.0)
+
+    eventos = []
+    cooldown_hasta = 0
+    for i in range(400, len(df) - 96):
+        if i < cooldown_hasta or df["date"].iloc[i].dayofweek not in (1, 2, 3, 4):
+            continue
+        atr = float(df["atr14"].iloc[i])
+        sig_act = float(df["sig_ewma"].iloc[i])
+        ker = float(df["ker10"].iloc[i])
+        if np.isnan(atr) or atr <= 0 or np.isnan(sig_act) or sig_act <= 0 or ker < 0.25:
+            continue
+
+        e21, e55, e21_prev, p0 = float(df["ema21"].iloc[i]), float(df["ema55"].iloc[i]), float(df["ema21"].iloc[i - 1]), float(c[i])
+        direccion = "BUY" if (e21 > e55 and p0 > e21 and c[i - 1] <= e21_prev) else ("SELL" if (e21 < e55 and p0 < e21 and c[i - 1] >= e21_prev) else None)
+        if not direccion:
+            continue
+
+        sl_dist = 1.5 * atr
+        signo = 1.0 if direccion == "BUY" else -1.0
+        sl_px = p0 - signo * sl_dist
+        tp1_px = p0 + signo * (1.35 * sl_dist)
+        tp2_px = p0 + signo * (2.75 * sl_dist)
+        tp3_px = p0 + signo * (4.00 * sl_dist)
+
+        # Radio del cono 68% a 8h (32 velas M15) en precio
+        radio_cono_68 = p0 * (np.exp(1.0 * sig_act * np.sqrt(32.0)) - 1.0)
+        tp1_cabe_en_cono68 = (1.35 * sl_dist) <= radio_cono_68
+        z_4h_favor = signo * float(df["z_4h"].iloc[i])  # positivo = ya subio/bajo mucho antes de entrar
+
+        pnl_r = -0.08
+        be_activo = toco_t1 = toco_t2 = False
+        velas_dur = 96
+        for k in range(1, 97):
+            hi_k, lo_k = float(h[i + k]), float(l[i + k])
+            sl_act = (p0 + signo * 0.05 * sl_dist) if be_activo else sl_px
+            if (signo > 0 and lo_k <= sl_act) or (signo < 0 and hi_k >= sl_act):
+                pnl_r += (0.05 if be_activo else -1.0)
+                velas_dur = k
+                break
+            if not toco_t1 and ((signo > 0 and hi_k >= tp1_px) or (signo < 0 and lo_k <= tp1_px)):
+                toco_t1 = be_activo = True
+                pnl_r += 0.40 * 1.35
+            if not toco_t2 and ((signo > 0 and hi_k >= tp2_px) or (signo < 0 and lo_k <= tp2_px)):
+                toco_t2 = True
+                pnl_r += 0.35 * 2.75
+            if (signo > 0 and hi_k >= tp3_px) or (signo < 0 and lo_k <= tp3_px):
+                pnl_r += 0.25 * 4.00
+                velas_dur = k
+                break
+        else:
+            rem = 0.25 if toco_t2 else (0.60 if toco_t1 else 1.0)
+            pnl_r += rem * (signo * (float(c[i + 96]) - p0) / sl_dist)
+
+        eventos.append({
+            "z_4h_favor": z_4h_favor,
+            "cabe_cono68": tp1_cabe_en_cono68,
+            "pnl_r": pnl_r,
+        })
+        cooldown_hasta = i + max(4, velas_dur // 2)
+
+    ev = pd.DataFrame(eventos)
+    filtros = {
+        "F0_Baseline_Sin_Filtro": ev,
+        "F1_No_Agotado (z_4h_favor <= 1.0)": ev[ev["z_4h_favor"] <= 1.0],
+        "F2_TP1_Cabe_En_Cono_68%": ev[ev["cabe_cono68"]],
+        "F3_Combo (No_Agotado + Cabe_Cono68)": ev[(ev["z_4h_favor"] <= 1.0) & (ev["cabe_cono68"])],
+    }
+
+    print("=" * 102)
+    print(" [PARTE 2] PRUEBA DE FILTROS DE CONO CORRECTOS (NO-AGOTAMIENTO + ALCANCE REALISTA EN CONO 68%)")
+    print("=" * 102)
+    print(" Escenario                            | Trades | WinRate | ProfitFactor | Expectancy | MaxDD_R | Suma_R")
+    print("-" * 102)
+    for nom, sub in filtros.items():
+        if len(sub) == 0:
+            continue
+        r = sub["pnl_r"].values
+        wins, losses = r[r > 0], r[r <= 0]
+        wr = len(wins) / len(r) * 100.0
+        pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 and abs(losses.sum()) > 0 else 99.0
+        eq = np.cumsum(r)
+        dd = float(np.max(np.maximum.accumulate(eq) - eq))
+        print(f" {nom:36s} | {len(r):6d} | {wr:6.1f}% | {pf:12.2f} | {np.mean(r):+9.3f}R | {dd:6.2f}R | {eq[-1]:+7.2f}R")
+    print("=" * 102)
+
+if __name__ == "__main__":
+    activos = buscar_todos_los_activos()
+    diagnostico_multiactivo(activos)
+    if "USDJPY" in activos:
+        probar_filtro_cono_correcto(activos["USDJPY"])
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/walkforward_mensual_completo.py` *(7,572 bytes)*
+
+```py
+﻿import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+BUSCAR_DIRS = [ROOT, Path(r"C:\Users\net42\Desktop"), Path(r"C:\Users\net42\Downloads")]
+
+def localizar_todas_las_series() -> dict[str, pd.DataFrame]:
+    series: dict[str, pd.DataFrame] = {}
+
+    # 1. Buscar x time.xlsx (serie historica desde 1971)
+    for base in BUSCAR_DIRS:
+        if not base.exists():
+            continue
+        for p in base.rglob("x time.xlsx"):
+            if "archive_legacy" in p.parts:
+                continue
+            try:
+                df = pd.read_excel(p)
+                df.columns = ["date", "price"] + list(df.columns[2:])
+                df = df[["date", "price"]].dropna()
+                df["price"] = pd.to_numeric(df["price"], errors="coerce")
+                df = df[df["price"] > 0].dropna()
+                df["date"] = pd.to_datetime(df["date"])
+                df = df.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+                if len(df) >= 200:
+                    series["USDJPY_1971_DAILY"] = df
+                    break
+            except Exception:
+                continue
+        if "USDJPY_1971_DAILY" in series:
+            break
+
+    # 2. Buscar series CSV / Parquet del repositorio y concatenar por simbolo
+    por_simbolo: dict[str, list[pd.DataFrame]] = {}
+    for p in ROOT.rglob("*"):
+        if not p.is_file() or p.suffix.lower() not in (".csv", ".parquet"):
+            continue
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups")):
+            continue
+        sym = next((k for k in ("USDJPY", "GOLD", "XAUUSD", "EURJPY", "GBPJPY", "CHFJPY", "CADJPY", "SILVER") if k in p.name.upper()), None)
+        if not sym:
+            continue
+        try:
+            df = pd.read_csv(p) if p.suffix.lower() == ".csv" else pd.read_parquet(p)
+            cols_low = {c.lower(): c for c in df.columns}
+            col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+            col_p = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+            if col_t and col_p and len(df) >= 200:
+                sub = df[[col_t, col_p]].rename(columns={col_t: "date", col_p: "price"}).dropna()
+                sub["price"] = pd.to_numeric(sub["price"], errors="coerce")
+                sub = sub[sub["price"] > 0].dropna()
+                if pd.api.types.is_numeric_dtype(sub["date"]):
+                    u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+                    sub["date"] = pd.to_datetime(sub["date"], unit=u)
+                else:
+                    sub["date"] = pd.to_datetime(sub["date"])
+                por_simbolo.setdefault(sym, []).append(sub)
+        except Exception:
+            continue
+
+    for sym, lista in por_simbolo.items():
+        df_cat = pd.concat(lista, ignore_index=True).sort_values("date").drop_duplicates("date").reset_index(drop=True)
+        df_daily = df_cat.set_index("date")["price"].resample("1D").last().dropna().reset_index()
+        if len(df_daily) >= 60:
+            series[f"{sym}_REPO_DAILY"] = df_daily
+        df_h1 = df_cat.set_index("date")["price"].resample("1h").last().dropna().reset_index()
+        if len(df_h1) >= 500:
+            series[f"{sym}_REPO_H1"] = df_h1
+
+    return series
+
+def barrido_mensual_walk_forward(nombre: str, df: pd.DataFrame, min_meses_warmup: int = 6) -> None:
+    t0 = time.perf_counter()
+    df = df.copy()
+    df["ym"] = df["date"].dt.to_period("M")
+    meses = sorted(df["ym"].unique())
+
+    if len(meses) <= min_meses_warmup + 2:
+        print(f"[SKIP] {nombre}: pocos meses ({len(meses)}) para barrido mensual.")
+        return
+
+    dt_dias = df["date"].diff().dropna().dt.total_seconds().median() / 86400.0
+    factor_anual = 252.0 if dt_dias >= 0.8 else round(252.0 / max(dt_dias, 1e-5), 2)
+
+    df["r"] = np.log(df["price"] / df["price"].shift(1))
+    registros = []
+
+    for i in range(min_meses_warmup, len(meses)):
+        mes_obj = meses[i]
+        df_train = df[df["ym"] < mes_obj]
+        df_test = df[df["ym"] == mes_obj]
+
+        r_tr = df_train["r"].dropna().values
+        if len(r_tr) < 30 or len(df_test) == 0:
+            continue
+
+        P0 = float(df_train["price"].iloc[-1])
+        real = float(df_test["price"].iloc[-1])
+        n_pasos = len(df_test)
+        T = n_pasos / factor_anual
+
+        mu_a = float(np.mean(r_tr) * factor_anual)
+        sig_a = float(np.std(r_tr, ddof=1) * np.sqrt(factor_anual))
+        drift = (mu_a - 0.5 * sig_a ** 2) * T
+        vol = sig_a * np.sqrt(T)
+        if vol <= 1e-12:
+            continue
+
+        mediana = P0 * np.exp(drift)
+        z_star = (np.log(real / P0) - drift) / vol
+        pct = float(stats.norm.cdf(z_star) * 100.0)
+
+        registros.append({
+            "mes": str(mes_obj),
+            "anio": mes_obj.year,
+            "P0": P0,
+            "real": real,
+            "mediana": mediana,
+            "z_star": z_star,
+            "pct": pct,
+            "ok_68": abs(z_star) <= 1.000,
+            "ok_95": abs(z_star) <= 1.960,
+            "ok_99": abs(z_star) <= 2.576,
+            "ruptura": abs(z_star) > 1.960,
+            "error_abs": abs(real - mediana),
+        })
+
+    res = pd.DataFrame(registros)
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    n_m = len(res)
+
+    print("=" * 98)
+    print(f" BARRIDO MENSUAL WALK-FORWARD: {nombre} | Meses evaluados: {n_m} ({res['mes'].iloc[0]} -> {res['mes'].iloc[-1]}) | Tiempo: {dt_ms:.1f} ms")
+    print("=" * 98)
+    print(f"  Cobertura 68% (esperado ~68.0%): {res['ok_68'].sum():3d} / {n_m} = {res['ok_68'].mean()*100:5.2f}%")
+    print(f"  Cobertura 95% (esperado ~95.0%): {res['ok_95'].sum():3d} / {n_m} = {res['ok_95'].mean()*100:5.2f}%")
+    print(f"  Cobertura 99% (esperado ~99.0%): {res['ok_99'].sum():3d} / {n_m} = {res['ok_99'].mean()*100:5.2f}%")
+    print(f"  Rupturas formales (|z*| > 1.96): {res['ruptura'].sum():3d} / {n_m} = {res['ruptura'].mean()*100:5.2f}%")
+    print(f"  Sesgo medio z* (ideal 0.00):     {res['z_star'].mean():+6.3f} | Desv. z* (ideal 1.00): {res['z_star'].std():5.3f}")
+    print(f"  MAE Mediana:                     {res['error_abs'].mean():6.2f}")
+
+    # Desglose por decadas o anos
+    res["bloque"] = (res["anio"] // 10) * 10 if res["anio"].nunique() > 10 else res["anio"]
+    grp = res.groupby("bloque").agg(
+        meses=("mes", "count"),
+        cob_68=("ok_68", lambda s: round(s.mean() * 100, 1)),
+        cob_95=("ok_95", lambda s: round(s.mean() * 100, 1)),
+        cob_99=("ok_99", lambda s: round(s.mean() * 100, 1)),
+        z_medio=("z_star", lambda s: round(s.mean(), 3)),
+        rupturas=("ruptura", "sum"),
+    )
+    print("\n  Desglose historico por periodo:")
+    print(grp.to_string())
+
+    # Top 8 rupturas mas extremas
+    peores = res.reindex(res["z_star"].abs().sort_values(ascending=False).index).head(8)
+    print("\n  Top 8 meses con mayor desviacion (rupturas / cisnes negros):")
+    for _, row in peores.iterrows():
+        print(f"    {row['mes']} | P0={row['P0']:7.2f} -> Real={row['real']:7.2f} (Med={row['mediana']:7.2f}) | z*={row['z_star']:+6.2f} (pct {row['pct']:5.1f}%)")
+    print()
+
+if __name__ == "__main__":
+    series = localizar_todas_las_series()
+    if not series:
+        print("[AVISO] No se encontraron series historicas.")
+    else:
+        for nom, df_s in series.items():
+            warmup = 12 if "1971" in nom else 4
+            barrido_mensual_walk_forward(nom, df_s, min_meses_warmup=warmup)
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/walkforward_multicanal_y_1971.py` *(13,713 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex.indicators import perm_entropy
+
+def cargar_m1_usdjpy() -> pd.DataFrame:
+    dfs = []
+    for p in ROOT.rglob("*.csv"):
+        if any(x in p.parts for x in (".git", "__pycache__", "archive_legacy", "backups", "estudio_probabilidad_grafica")):
+            continue
+        if "USDJPY" not in p.name.upper():
+            continue
+        try:
+            df = pd.read_csv(p)
+        except Exception:
+            continue
+        cols_low = {c.lower(): c for c in df.columns}
+        col_t = next((cols_low[k] for k in ("time", "date", "datetime", "timestamp") if k in cols_low), None)
+        col_c = next((cols_low[k] for k in ("close", "price", "x", "bid") if k in cols_low), None)
+        if col_t and col_c:
+            sub = pd.DataFrame()
+            sub["date"] = df[col_t]
+            sub["close"] = pd.to_numeric(df[col_c], errors="coerce")
+            sub["open"] = pd.to_numeric(df[cols_low["open"]], errors="coerce") if "open" in cols_low else sub["close"]
+            sub["high"] = pd.to_numeric(df[cols_low["high"]], errors="coerce") if "high" in cols_low else sub["close"]
+            sub["low"] = pd.to_numeric(df[cols_low["low"]], errors="coerce") if "low" in cols_low else sub["close"]
+            sub = sub[sub["close"] > 0].dropna()
+            u = "ms" if sub["date"].iloc[0] > 1e11 else "s"
+            sub["date"] = pd.to_datetime(sub["date"], unit=u)
+            dfs.append(sub)
+    return pd.concat(dfs, ignore_index=True).sort_values("date").drop_duplicates("date").set_index("date")
+
+def _resumir_ohlc(df_m1: pd.DataFrame, regla: str) -> pd.DataFrame:
+    return pd.DataFrame({
+        "open":  df_m1["open"].resample(regla).first(),
+        "high":  df_m1["high"].resample(regla).max(),
+        "low":   df_m1["low"].resample(regla).min(),
+        "close": df_m1["close"].resample(regla).last(),
+    }).dropna().reset_index()
+
+def _preparar_indicadores(df: pd.DataFrame, span_ewma: int = 60, pasos_cono_corto: int = 8, pasos_cono_largo: int = 32) -> pd.DataFrame:
+    df = df.copy()
+    cl, hi, lo = df["close"], df["high"], df["low"]
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    df["atr14"] = tr.rolling(14).mean()
+    df["atr60"] = tr.rolling(60).mean()
+    df["ef"] = cl.ewm(span=20).mean()
+    df["es"] = cl.ewm(span=50).mean()
+    df["e200"] = cl.ewm(span=200).mean()
+    df["snr"] = (df["ef"] - df["es"]).abs() / cl.diff().rolling(20).std().replace(0, 1e-9)
+    df["ker"] = (cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)
+    df["r"] = np.log(cl / cl.shift(1))
+    df["sig_ewma"] = df["r"].ewm(span=span_ewma, adjust=False).std(bias=False)
+    df["radio_corto"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(pasos_cono_corto)) - 1.0)
+    df["radio_largo"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(pasos_cono_largo)) - 1.0)
+    return df
+
+def extraer_senales_4_canales(df_m1: pd.DataFrame) -> dict[str, tuple[pd.DataFrame, list[dict]]]:
+    """Construye los 4 canales exactos de USDJPY en v66.2: M5_APER, M15_NY, M30_CONT, H1_TEND."""
+    pip_sz = 0.01
+    canales_data = {}
+
+    # 1. M15_NY (12..16 UTC, Lun-Jue)
+    d1 = _resumir_ohlc(df_m1, "1D")
+    tr1 = np.maximum(d1["high"] - d1["low"], np.maximum((d1["high"] - d1["close"].shift(1)).abs(), (d1["low"] - d1["close"].shift(1)).abs()))
+    d1["ratio_d1"] = (tr1.rolling(14).mean() / tr1.rolling(60).mean().replace(0, np.nan)).shift(1).fillna(1.0)
+    mapa_d1 = dict(zip(d1["date"].dt.normalize(), d1["ratio_d1"]))
+
+    m15 = _preparar_indicadores(_resumir_ohlc(df_m1, "15min"), 60, 8, 32)
+    m15["ent"] = perm_entropy(m15["close"], 30)
+    delta = m15["close"].diff()
+    m15["rsi14"] = 100.0 - (100.0 / (1.0 + delta.clip(lower=0).rolling(14).mean() / (-delta.clip(upper=0)).rolling(14).mean().replace(0, 1e-9)))
+    sens_m15 = []
+    for i in range(210, len(m15) - 45):
+        dt = m15["date"].iloc[i]
+        if not (0 <= dt.weekday() <= 3 and 12 <= dt.hour < 16) or mapa_d1.get(dt.normalize(), 1.0) < 0.60:
+            continue
+        atr14, atr60 = float(m15["atr14"].iloc[i]), float(m15["atr60"].iloc[i])
+        if np.isnan(atr14) or (atr14 / pip_sz) < 10.0 or (atr14 / max(1e-9, atr60)) <= 1.18:
+            continue
+        ker, ent = float(m15["ker"].iloc[i]), float(m15["ent"].iloc[i])
+        c_act, o_act = float(m15["close"].iloc[i]), float(m15["open"].iloc[i])
+        if ent > 0.96 or ker < 0.26 or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
+            continue
+        ef, es, e200, snr = float(m15["ef"].iloc[i]), float(m15["es"].iloc[i]), float(m15["e200"].iloc[i]), float(m15["snr"].iloc[i])
+        req_snr = max(0.98 if dt.weekday() == 0 else 0.0, (0.65 if ker >= 0.35 else 0.80) + 0.03)
+        if abs(ef - es) < 0.15 * atr14 or snr < req_snr:
+            continue
+        sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
+        rsi = float(m15["rsi14"].iloc[i])
+        if sig == 0 or (sig == 1 and rsi < 55.0) or (sig == -1 and rsi > 45.0):
+            continue
+        sens_m15.append({"idx": i, "date": dt, "sig": sig, "p0": c_act, "atr14": atr14, "rc": float(m15["radio_corto"].iloc[i]), "rl": float(m15["radio_largo"].iloc[i])})
+    canales_data["M15_NY"] = (m15, sens_m15)
+
+    # 2. Canales paralelos: M5_APER (12..14h, 5p), M30_CONT (13..17h, 15p), H1_TEND (7..17h, 20p)
+    specs_par = [
+        ("M5_APER",  "5min",  72, 12, 14,  5.0, 0.35, 0.90, 24, 96),
+        ("M30_CONT", "30min", 48, 13, 17, 15.0, 0.35, 0.95,  4, 16),
+        ("H1_TEND",  "1h",    24,  7, 17, 20.0, 0.35, 1.00,  2,  8),
+    ]
+    for cname, regla, m24, h_ini, h_fin, min_pips, ker_m, snr_m, p_c, p_l in specs_par:
+        df_tf = _preparar_indicadores(_resumir_ohlc(df_m1, regla), 60, p_c, p_l)
+        df_tf["max24"] = df_tf["high"].shift(1).rolling(m24).max()
+        df_tf["min24"] = df_tf["low"].shift(1).rolling(m24).min()
+        sens = []
+        for i in range(210, len(df_tf) - 45):
+            dt = df_tf["date"].iloc[i]
+            if not (0 <= dt.weekday() <= 3 and h_ini <= dt.hour < h_fin):
+                continue
+            atr14, atr60 = float(df_tf["atr14"].iloc[i]), float(df_tf["atr60"].iloc[i])
+            ker, snr = float(df_tf["ker"].iloc[i]), float(df_tf["snr"].iloc[i])
+            if np.isnan(atr14) or (atr14 / pip_sz) < min_pips or (atr14 / max(1e-9, atr60)) <= 1.20 or ker < ker_m or snr < snr_m:
+                continue
+            c_ult, ef, es, e200 = float(df_tf["close"].iloc[i]), float(df_tf["ef"].iloc[i]), float(df_tf["es"].iloc[i]), float(df_tf["e200"].iloc[i])
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > float(df_tf["max24"].iloc[i])) else (-1 if (ef < es and c_ult < e200 and c_ult < float(df_tf["min24"].iloc[i])) else 0)
+            if sig != 0:
+                sens.append({"idx": i, "date": dt, "sig": sig, "p0": c_ult, "atr14": atr14, "rc": float(df_tf["radio_corto"].iloc[i]), "rl": float(df_tf["radio_largo"].iloc[i])})
+        canales_data[cname] = (df_tf, sens)
+
+    return canales_data
+
+def simular_canal_v66(df_tf: pd.DataFrame, senales: list[dict], modo: str, max_velas: int = 40) -> pd.DataFrame:
+    hi = df_tf["high"].values
+    lo = df_tf["low"].values
+    cl = df_tf["close"].values
+    pip_sz = 0.01
+    eventos = []
+    cooldown = 0
+
+    for s in senales:
+        i = s["idx"]
+        if i < cooldown or (i + max_velas) >= len(df_tf):
+            continue
+        p0, atr, sig = s["p0"], s["atr14"], s["sig"]
+
+        if modo == "V0_v66_Estatico":
+            sl_d = max(10.0 * pip_sz, 2.75 * atr)
+            g1, g2, g3 = 0.75, 2.00, 3.20
+        else:
+            sl_d = max(10.0 * pip_sz, min(3.50 * atr, max(1.75 * atr, s["rc"])))
+            esc = min(1.25, max(0.80, (s["rl"] / max(1e-9, sl_d)) / 2.20))
+            g1, g2, g3 = 0.75 * esc, 2.00 * esc, 3.20 * esc
+
+        sl_m = p0 - sig * sl_d
+        posiciones = [[p0, sl_m, 1.0]]
+        pnl_r = -0.06
+        pyr1 = pyr2 = pyr3 = False
+        dur = max_velas
+
+        for k in range(1, max_velas + 1):
+            hk, lk, ck = float(hi[i + k]), float(lo[i + k]), float(cl[i + k])
+            vivas = []
+            for p_in, sl_p, peso in posiciones:
+                if (sig == 1 and lk <= sl_p) or (sig == -1 and hk >= sl_p):
+                    pnl_r += peso * (sig * (sl_p - p_in) / sl_d) - 0.04 * peso
+                else:
+                    vivas.append([p_in, sl_p, peso])
+            posiciones = vivas
+            if not posiciones:
+                dur = k
+                break
+
+            if k >= 12:
+                flot = sum(peso * (sig * (ck - p_in) / sl_d) for p_in, _, peso in posiciones)
+                if flot < 0:
+                    pnl_r += flot - 0.04 * sum(x[2] for x in posiciones)
+                    dur = k
+                    break
+
+            r_act = sig * ((hk if sig == 1 else lk) - p0) / sl_d
+            if r_act >= g1 and not pyr1:
+                pyr1 = True
+                be1 = p0 + sig * 0.15 * sl_d
+                for pos in posiciones:
+                    pos[1] = max(pos[1], be1) if sig == 1 else min(pos[1], be1)
+                posiciones.append([ck, be1, 2.20])
+            if r_act >= g2 and not pyr2:
+                pyr2 = True
+                be2 = p0 + sig * 1.35 * sl_d
+                for pos in posiciones:
+                    pos[1] = max(pos[1], be2) if sig == 1 else min(pos[1], be2)
+                posiciones.append([ck, be2, 1.50])
+            if r_act >= g3 and not pyr3:
+                pyr3 = True
+                be3 = p0 + sig * 2.60 * sl_d
+                for pos in posiciones:
+                    pos[1] = max(pos[1], be3) if sig == 1 else min(pos[1], be3)
+                posiciones.append([ck, be3, 1.00])
+            if r_act >= 2.20:
+                tr_m = 0.35 if r_act >= 4.20 else (0.55 if r_act >= 3.20 else 0.80)
+                cand = ck - sig * tr_m * atr
+                for pos in posiciones:
+                    pos[1] = max(pos[1], cand) if sig == 1 else min(pos[1], cand)
+        else:
+            ck_f = float(cl[i + max_velas])
+            pnl_r += sum(peso * (sig * (ck_f - p_in) / sl_d - 0.04) for p_in, _, peso in posiciones)
+
+        eventos.append({"date": s["date"], "ym": str(s["date"].to_period("M")), "pnl_r": pnl_r})
+        cooldown = i + max(4, dur // 2)
+
+    return pd.DataFrame(eventos)
+
+def ejecutar_validacion_completa() -> None:
+    t0 = time.perf_counter()
+    df_m1 = cargar_m1_usdjpy()
+    canales = extraer_senales_4_canales(df_m1)
+
+    print("=" * 102)
+    print(" [PARTE 1] WALK-FORWARD MULTI-CANAL USDJPY (M5_APER + M15_NY + M30_CONT + H1_TEND | 2024-12 -> 2026-12)")
+    print("=" * 102)
+
+    for modo in ("V0_v66_Estatico", "V2_ModB_Hibrido_Acotado"):
+        dfs_ev = []
+        for cname, (df_tf, sens) in canales.items():
+            ev_c = simular_canal_v66(df_tf, sens, modo)
+            if len(ev_c) > 0:
+                ev_c["canal"] = cname
+                dfs_ev.append(ev_c)
+        tot = pd.concat(dfs_ev, ignore_index=True).sort_values("date")
+        r = tot["pnl_r"].values
+        wins, losses = r[r > 0], r[r <= 0]
+        pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 else 99.0
+        meses_pos = int((tot.groupby("ym")["pnl_r"].sum() > 0).sum())
+        tot_meses = int(tot["ym"].nunique())
+        print(f" {modo:26s} | Trades={len(r):4d} | WR={len(wins)/len(r)*100:5.1f}% | PF={pf:5.2f} | "
+              f"Exp={np.mean(r):+6.3f}R | Suma={np.sum(r):+7.1f}R | MesesPos={meses_pos}/{tot_meses}")
+
+    # Parte 2: Walk-Forward Mes a Mes en 55 anos (1971 -> 2026, 642 meses)
+    csv_55 = ROOT / "estudio_probabilidad_grafica" / "usdjpy_1971_2026_daily.csv"
+    if csv_55.exists():
+        df_d = pd.read_csv(csv_55)
+        df_d["date"] = pd.to_datetime(df_d["date"])
+        df_d["open"] = df_d["price"]
+        df_d["high"] = df_d["price"]
+        df_d["low"] = df_d["price"]
+        df_d["close"] = df_d["price"]
+        df_d = _preparar_indicadores(df_d, span_ewma=30, pasos_cono_corto=5, pasos_cono_largo=20)
+
+        sens_55 = []
+        for i in range(65, len(df_d) - 25):
+            atr14 = float(df_d["atr14"].iloc[i])
+            c_act = float(df_d["close"].iloc[i])
+            ef, es, e200 = float(df_d["ef"].iloc[i]), float(df_d["es"].iloc[i]), float(df_d["e200"].iloc[i])
+            if np.isnan(atr14) or atr14 <= 0:
+                continue
+            sig = 1 if (ef > es and c_act > e200) else (-1 if (ef < es and c_act < e200) else 0)
+            if sig != 0:
+                sens_55.append({"idx": i, "date": df_d["date"].iloc[i], "sig": sig, "p0": c_act, "atr14": atr14,
+                                "rc": float(df_d["radio_corto"].iloc[i]), "rl": float(df_d["radio_largo"].iloc[i])})
+
+        print("\n" + "=" * 102)
+        print(f" [PARTE 2] WALK-FORWARD HISTORICO 55 ANOS (1971 -> 2026) | Senales evaluadas: {len(sens_55)}")
+        print("=" * 102)
+        for modo in ("V0_v66_Estatico", "V2_ModB_Hibrido_Acotado"):
+            ev_55 = simular_canal_v66(df_d, sens_55, modo, max_velas=20)
+            r = ev_55["pnl_r"].values
+            wins, losses = r[r > 0], r[r <= 0]
+            pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 else 99.0
+            print(f" {modo:26s} | Trades={len(r):4d} | WR={len(wins)/len(r)*100:5.1f}% | PF={pf:5.2f} | "
+                  f"Exp={np.mean(r):+6.3f}R | Suma={np.sum(r):+7.1f}R")
+    print("=" * 102)
+    print(f"[TIEMPO TOTAL EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+
+if __name__ == "__main__":
+    ejecutar_validacion_completa()
 ```
 
 ---

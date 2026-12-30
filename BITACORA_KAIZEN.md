@@ -59,3 +59,25 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 ### 3. Regla de Trabajo a Partir de Hoy
 * **Un solo ciclo enfocado:** `Hipótesis puntual (Kaizen N+1) -> Implementación limpia -> Prueba de estrés en RAM -> Decisión por evidencia`.
 * **Cero desvío hacia meta-infraestructura:** No se construyen nuevos departamentos ni orquestadores multi-agente; toda capacidad de cómputo y tokens se dedica exclusivamente a mejorar y validar el prototipo `v66.x`.
+
+---
+
+## Kaizen Experimental — 2026-12-29: Herramienta de Probabilidad de Gráfica (`Módulo A GBM` + `Módulo B EWMA Empírico`)
+
+### 1. Objetivo y Alcance
+* Validar en RAM la herramienta matemática de distribución de probabilidad de la gráfica (`estudio_probabilidad_grafica/`) sobre datos históricos reales (`1971-01-04` a `2026-12-09`, `642` meses diarios y `59,736` velas intradía `M15` de `USDJPY`) y evaluar su integración en `Gen-1 Evolution v66.2`.
+
+### 2. Resultados Verificados en RAM (Evidencia Determinista)
+1. **Barrido Walk-Forward Mensual 55 Años (`barrido_1971_2026.py` | `642` meses, `1971-02 -> 2026-12`):**
+   * **Cobertura Global:** `68% = 69.63%` (`447/642`), `95% = 90.65%` (`582/642`), `99% = 96.11%` (`617/642`), sesgo medio `z* = -0.023`, ejecutado en `1.08s`.
+   * **Convergencia Moderna (`2000s–2020s`):** Cobertura `95%` alcanza `94.2%` (2000s), `95.8%` (2010s) y `96.4%` (2020s), confirmando que las rupturas (`|z*| > 1.96`) se concentraron en shocks macroeconómicos históricos (`1971-08` Nixon Shock `z*=-71.68`, `1973-02` `z*=-9.04`, `1998-10` `z*=-5.41`).
+2. **Calibración Intradía `M15` y `1H` (`experimento2_modulo_b_ewma.py` | `59,736` velas `M15`):**
+   * `USDJPY M15` presenta colas pesadas extremas (**curtosis `51.18`** vs `3.0` normal) y agrupamiento de volatilidad (`AC(r^2) = 0.1387`).
+   * **Módulo B (`Centro estable mu=0 + Volatilidad EWMA span=60 + Cuantiles Empíricos`):** Logra **`95.0%` de cobertura exacta** en la banda del `95%` (`1.09%` ancho a 8h) y **`100.0%`** en la del `99%` (`35.49 ms` por consulta en vivo en `calculador_probabilidad_m15.py`).
+3. **Pruebas de Integración en `v66.2` (`walkforward_multicanal_y_1971.py`):**
+   * **Falsado como filtro direccional de entrada:** Por simetría de retornos centrados, filtrar señales por `P(TP1 antes SL)` o `z_4h` no mejora el edge (`PF 0.89 -> 0.68`).
+   * **Dimensionador Híbrido Acotado (`V2_ModB_Hibrido_Acotado`):** En intradía multi-canal (`M5_APER + M15_NY + M30_CONT + H1_TEND`) mejora el `PF` de `0.69` a `0.78` y meses positivos de `8/25` a `10/25`, pero en tendencias prolongadas de 55 años (`1971–2026`, `2,239` trades) el `SL = 2.75 × ATR14` estático de `v66.2` mantiene ventaja (`PF 2.86` vs `2.68`).
+
+### 3. Decisión Operativa Resultante
+* **Conservar intactos** los multiplicadores `SL = 2.75 × ATR14` y piramidación `PYR1–PYR3` de `v66.2`.
+* **Adoptar `calculador_probabilidad_m15.py` (`Módulo B EWMA + Empírico`)** como herramienta diagnóstica de **Radar de Régimen (`|z*| > 1.96`)**, **Conos de Proyección (`8h/24h`)** y **Probabilidad First-Passage** en tiempo real (`35 ms`), y preparar el siguiente experimento multi-activo incluyendo `GOLD#` y los 7 pares del portafolio.
