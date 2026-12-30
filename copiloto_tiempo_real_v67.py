@@ -24,7 +24,6 @@ ALMACEN_CLASE_A = {
     "GOLD#":   {"pip": 0.10, "base": "GOLD"},
     "CADJPY#": {"pip": 0.01, "base": "CADJPY"},
     "EURJPY#": {"pip": 0.01, "base": "EURJPY"},
-    "GBPJPY#": {"pip": 0.01, "base": "GBPJPY"},
     "USDJPY#": {"pip": 0.01, "base": "USDJPY"},
 }
 
@@ -248,7 +247,7 @@ def correr_copiloto() -> None:
     st = cargar_estado_copiloto(bal_ini)
 
     print("=" * 102)
-    print(" COPILOTO MULTI-CONO v68.1 — CLASE A DEPURADO (GOLD, CADJPY, EURJPY, GBPJPY, USDJPY | 3.23/sem)")
+    print(" COPILOTO MULTI-CONO v68.2 — ELITE INTRADIA (EURJPY PF 1.70, CADJPY PF 2.14, USDJPY, GOLD H1)")
     print(f" Cuenta DEMO #{acc.login} | Balance=${bal_ini:,.2f} {acc.currency} | Regla H1 (25% TP1+BE) + Reloj Weibull")
     print("=" * 102)
 
