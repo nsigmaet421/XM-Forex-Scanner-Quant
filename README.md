@@ -1,4 +1,4 @@
-﻿# XM Forex Scanner & Co-Piloto Cuantitativo en Tiempo Real (`Gen-4` — Humano + IA)
+# XM Forex Scanner & Co-Piloto Cuantitativo en Tiempo Real (`Gen-4` — Humano + IA)
 
 > **[ESPECIFICACIÓN OFICIAL DE LA ESTRATEGIA ACTUAL (`Gen-4 v2.1`)](./ESTRATEGIA_ACTUAL_GEN4_OFICIAL.md)** | **[HISTORIA DEL CONO DE PROBABILIDADES Y ARQUITECTURA](./ARQUITECTURA_Y_HISTORIA_CONO_GEN4.md)** | **[BITÁCORA KAIZEN](./BITACORA_KAIZEN.md)** | **[ARCHIVO HISTÓRICO LEGACY (`Gen-1` VM)](./README_LEGACY_GEN1_VM.md)**
 
