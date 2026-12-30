@@ -1,63 +1,53 @@
-# XM Forex Scanner & Copiloto Cuantitativo en Tiempo Real (`Gen-4`)
+﻿# XM Forex Scanner & Co-Piloto Cuantitativo en Tiempo Real (`Gen-4` — Humano + IA)
 
-> **NUEVA ARQUITECTURA OPERATIVA (`Gen-4` — Dic 2026):** Este proyecto evolucionó desde un bot desatendido en VM (`Gen-1 v66.2`) hacia un **Co-Piloto Cuantitativo en Tiempo Real (Humano + IA)** para **Day Trading Intradía (`<= 3 horas`)** ejecutado localmente sobre MetaTrader 5 (**100% Solo Lectura / Candado `SOLO DEMO`**).  
-> **[Lee aquí la Historia Completa del Cono de Probabilidades, la Evidencia en 55 Años (1971–2026) y el Plan de Ingeniería Gen-4](./ARQUITECTURA_Y_HISTORIA_CONO_GEN4.md)**
-
----
-
-### Lanzadores en Vivo en Tu PC (Modo Solo Señales + Alerta Sonora)
-* **`INICIAR_GEN4_CONOS.bat` (`copiloto_gen4_conos.py` — Motor Puro de Conos `v2.0`):** `0` EMAs, `0` RSI. Combina **`GJR-GARCH(1,1)` + `HAR-RV` + `Cono EWMA` + `Entropía` + `Skewness` + `Monte Carlo t-Student` + `Kelly Bayesiano`** sobre **`USDJPY#` (`PF 1.31`, `57.5%` WR)** y **`BTCUSD#` 24/7 (`PF 1.22`, `56.0%` WR)** con cierre intradía `<= 3 horas` y alerta de retiro **Bóveda Pareto `$3,000 MXN`**.
-* **`INICIAR_COPILOTO.bat` (`copiloto_tiempo_real_v67.py` — Multi-Cono `v68.2`):** Monitor intradía sobre **`EURJPY#` (`PF 1.70`, `68.4%` WR)**, **`CADJPY#` (`PF 2.14`, `60.9%` WR)**, **`USDJPY#`** y **`GOLD# H1`** con **3 Conos Empíricos (`D1 + H1 + M15`)** y **Reloj de Aceleración Weibull**.
-
----
-> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
-> **ESTADO OPERATIVO VIGENTE (`ANDON`):** **CONGELADO EN `SDCA`** — `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`) operando en **AWS Demo (`i-01616ca1ab4159717`)**. Prohibido modificar parámetros en vivo hasta auditar `reporte_gen1.zip`.
-
-# XM Forex Scanner Quant — Escalada Industrial 20x (`Gen-1 Evolution v66.2`)
-
-Sistema cuantitativo de **Escalada Acelerada de Capital Minorista (`$3,000.00 MXN → $60,000.00 MXN`, `20x`)** bajo restricción física real **XM `1:100`**, diseñado mediante **Ingeniería Industrial (`APICS SCOR`, `Six Sigma`, `Lean Manufacturing`, `TOC` e `ISO 9001:2015`)** con extracción temprana del capital propio (`2.5x = $7,500 MXN` en `7–12 días`) y parada terminal (`Stopping Time`) al coronar `20x` (**Mediana: `37 días` / `~1.2 meses`**).
+> **[ESPECIFICACIÓN OFICIAL DE LA ESTRATEGIA ACTUAL (`Gen-4 v2.1`)](./ESTRATEGIA_ACTUAL_GEN4_OFICIAL.md)** | **[HISTORIA DEL CONO DE PROBABILIDADES Y ARQUITECTURA](./ARQUITECTURA_Y_HISTORIA_CONO_GEN4.md)** | **[BITÁCORA KAIZEN](./BITACORA_KAIZEN.md)** | **[ARCHIVO HISTÓRICO LEGACY (`Gen-1` VM)](./README_LEGACY_GEN1_VM.md)**
 
 ---
 
-## 1. Benchmarks Oficiales Auditados (`Gen-1 Evolution v66.2` | `N = 10,000` + `+35%` Estrés)
+## 1. Visión General del Proyecto (Nueva Generación Operativa)
 
-| Métrica Industrial / Financiera | Valor Verificado | Significado Operativo |
-| :--- | :---: | :--- |
-| **Rescate 100% Capital Inicial (`2.5x = $7,500 MXN`)** | **`7–12 días`** (`99.8%` prob.) | Extrae `$3,000 MXN` al banco; riesgo patrimonial propio pasa a **`$0.00 MXN`**. |
-| **Coronación Meta Terminal (`20x = $60,000 MXN`)** | **`37 días` Mediana** (`99.6%` prob.) | `P25: 19 días` \| `P50: 37 días` \| `P75: 65 días` (**Stopping Time** obligatorio). |
-| **Profit Factor Out-of-Sample (`OOS`)** | **`3.87`** (`PBO = 0.0%`) | Validado con *Walk-Forward* y prueba placebo *Blind Walk*. |
-| **Valor Esperado Neto (`EV`) / `CVaR 95%`** | **`+$115,387.53 MXN`** / **`+$53,401.00 MXN`** | Asimetría positiva por piramidación atómica Jidoka (`PYR1/2/3`) tras Break-Even. |
-| **Supervivencia / Racha Negativa Máxima** | **`97.8%`** / **`< 4` trades** | Blindada por freno diario `"Dos golpes y fuera"`, `CUSUM < 4.0` y apagado de viernes. |
+Este proyecto representa la **nueva generación evolutiva (`Gen-4`)** del ecosistema cuantitativo construido sobre MetaTrader 5 (XM). Tras cerrar y archivar las generaciones anteriores (`v1–v66.2`) —que buscaban operar como un bot desatendido en una Máquina Virtual en la nube o una "fábrica virtual automatizada"—, el proyecto se rediseñó por completo hacia un modelo de **Inteligencia Aumentada (Operador Humano + IA)** bajo **mejora continua Kaizen** y disciplina estadística.
 
----
-
-## 2. Arquitectura Corporativa (`Layout Lean 5S` de 4 Células Desacopladas)
-
-```text
-XM_Forex_Scanner_Final/
-├── experimento_tiro_unico_500/       # [LÍNEA 1: PRODUCCIÓN SDCA] Bot v66.2, cierre_viernes.py y SPC
-├── xm_forex/                         # [CORE TÉCNICO] Motores matemáticos, indicadores e ingesta MT5
-├── MANUAL_OPERACION_ISO_APICS.md     # [GOBERNANZA] Manual Maestro (16 Secciones: SIPOC, AMEF, Poka-Yoke)
-├── PROMPT_GERENTE_PLANTA_ISO.md      # [MANDO] Protocolo Shift Handover, Matriz RACI y Lista Roja
-├── CONTEXTO_IA_OPERATIVO.md          # [INDUCCIÓN] Reglas de contexto y protocolo Zero-Bloat
-├── SUMARIO_ARQUITECTURA_KAIZEN.md    # [VERDAD FÍSICA] Las 3 Columnas Físicas y las 5 Cicatrices Empíricas
-├── HISTORIAL_EVOLUCION_KAIZEN.md     # [TRAZABILIDAD] Evolución completa v1.0 -> v66.2
-├── rnd_laboratorio_industria50/      # [LÍNEA 2 & 3: I+D AISLADO] Fábrica Evolutiva + Incubadora Gen-2+ MT5
-└── archive_legacy/                   # [ARCHIVO 5S] Versiones históricas y residuos retirados de raíz
-```
+### Qué Es Este Sistema Hoy
+No es un bot ciego ejecutando órdenes solo en un servidor remoto. Es un **Co-Piloto Cuantitativo en Tiempo Real** que corre localmente en tu PC (en modo **100% Solo Lectura / Candado `SOLO DEMO`**, con `0` ejecución automática) para asistirte en **trading de corto plazo (Day Trading intradía)** y responder en vivo a cuatro decisiones críticas:
+1. **Qué activo operar** en este momento según su ventaja estadística neta frente al spread del bróker.
+2. **Cuándo Comprar (`BUY`) o Vender (`SELL`)** con confirmación física y econométrica.
+3. **Qué `Stop Loss`, `Take Profit` (`TP1` Break-Even y `TP2`) y `Time-Stop` intradía (`<= 3 horas`)** fijar para cerrar dentro del mismo día sin riesgo nocturno.
+4. **Qué lotaje y apalancamiento efectivo** utilizar según el capital disponible y el riesgo de ruina controlado.
 
 ---
 
-## 3. Las 3 Columnas Físicas y Escalera de Bóveda Pareto (`XM 1:100`)
-1. **Granularidad Discreta (`np.floor`):** Todo lotaje en cuentas Micro/Standard (`XM 1:100`) se trunca estrictamente hacia abajo; jamás se redondea al alza.
-2. **Escalera de Bóveda Pareto (Cero Retiros Intermedios):**
-   - **Paso 1 (`$5,000 MXN` = `1.67x`):** Rescate parcial de **`$1,500 MXN`** (`50%` del capital inicial).
-   - **Paso 2 (`$7,000–$7,500 MXN` = `2.33x–2.5x`):** Rescate total de **`$3,000 MXN`** (`100%` del capital propio recuperado; riesgo de bolsillo = `$0`).
-   - **Paso 3 (`$32,000 MXN` = `10.67x`):** Extracción adicional de **`+$6,000 MXN`** (`$9,000 MXN` acumulados en banco).
-   - **Meta Terminal (`$60,000 MXN` = `20x`):** Cierre completo de campaña (**Stopping Time**) y reinicio con nuevo cartucho de `$3,000 MXN`.
-3. **Disciplina Horaria y de Correlación:** Operación exclusiva **Lunes a Jueves (`0 <= dow <= 3`)**, aduana endurecida los lunes (`SNR >= 0.98`), cupo único en Nueva York (`ok_polca`) y reducción por correlación cruzada (`0.65x` metales `GOLD#/SILVER#`, `0.45x` cruces `JPY`).
+## 2. El Motor Central: El Cono de Probabilidades + Arsenal Cuantitativo
+
+El corazón de esta generación es el **Cono de Probabilidades (`Precio × Tiempo × Probabilidad`)** —originalmente concebido para medir transiciones históricas de régimen y validado paso a paso en **55 años de datos (`1971–2026`)** e intradía real de XM—, fusionado con las herramientas matemáticas, econométricas, físicas y de calidad estadística desarrolladas en el repositorio (`xm_forex/`):
+
+* **Proyección Probabilística del Cono (`EWMA` + Cuantiles Empíricos):** Calcula en tiempo real las bandas de confianza (`68%`, `95%`, `99%`) y la velocidad de expansión del régimen ($\sigma_{\text{fast}}$ vs. $\sigma_{\text{slow}}$) junto con el **Reloj de Aceleración Weibull**.
+* **Econometría de Volatilidad Asimétrica (`GJR-GARCH(1,1)` + `HAR-RV`):** Ajusta el ancho del Cono capturando la asimetría entre caídas bruscas y subidas graduales, además de la volatilidad realizada multi-horizonte (`1`, `5` y `22` velas).
+* **Física Estocástica y Teoría de la Información:** Emplea **Entropía de Permutación** y **Asimetría (`Skewness`)** para filtrar ruido aleatorio sin depender de medias móviles rezagadas (`EMA`/`RSI`).
+* **Simulación *First-Passage* de Colas Pesadas (`Monte Carlo t-Student`):** Ejecuta `3,000` trayectorias en vivo antes de cada alerta para calcular la probabilidad real (%) de alcanzar `TP1` y `TP2` antes que `SL`.
+* **Gestión de Riesgo, Calidad Six Sigma y Bóvedas:**
+  * **Kelly Bayesiano (`5%–8%` riesgo por tiro, palanca efectiva `~21x–33x`):** Maximiza supervivencia (`96.82%` en `20,000` simulaciones de ruina).
+  * **Escudo Six Sigma `Cpk` de Spread:** Bloquea señales si el spread de XM supera el `12%` del `Stop Loss`.
+  * **Poka-Yoke en Vivo:** Vigila posiciones abiertas en MT5 para alertar si falta `Stop Loss`, si llegó el momento de cobrar parcial y mover a Break-Even, o si se cumplió el `Time-Stop` de `3 horas`.
+  * **Rescate de Capital Inicial (`$3,000 MXN`):** Prioriza retirar el capital inicial al banco al duplicar el cartucho (`88.35%` de probabilidad en Monte Carlo) para operar después con utilidad neta.
 
 ---
 
-## 4. Protocolo de Auditoría Semanal (`SDCA` — AWS CloudShell)
-Cada **viernes después de las 10:30 AM (hora Puebla)** se audita la instancia Demo ejecutando `cierre_viernes.py` + `auditoria_sdca_control.py` para descargar `reporte_gen1.zip` y verificar cartas **I-MR**, **EWMA**, **CUSUM (`< 4.0`)** y **OEE (`>= 65%`)** antes de autorizar cualquier transición `DEMO → REAL`.
+## 3. Cómo Arrancar el Co-Piloto en Tiempo Real (En Tu PC)
+
+1. Abre tu terminal **MetaTrader 5** conectada a tu cuenta **Demo de XM**.
+2. Ejecuta el lanzador principal de la nueva generación:
+   * **`INICIAR_GEN4_CONOS.bat`** (ejecuta `copiloto_gen4_conos.py` — Motor Puro de Conos `v2.1` con filtro Pareto `80/20` validado en RAM: `WR = 67.6%`, `PF = 2.60`).
+   * *(Opcional)* **`INICIAR_COPILOTO.bat`** (ejecuta `copiloto_tiempo_real_v67.py` — Monitor Multi-Cono `D1 + H1 + M15` sobre cruces `JPY` y `GOLD#`).
+
+---
+
+## 4. Estructura del Repositorio
+
+* `copiloto_gen4_conos.py` & `INICIAR_GEN4_CONOS.bat`: **Sistema principal vigente (`Gen-4 v2.1`)** en tiempo real.
+* `ESTRATEGIA_ACTUAL_GEN4_OFICIAL.md`: Especificación técnica formal para auditores (deslinde explícito de estrategias pasadas).
+* `ARQUITECTURA_Y_HISTORIA_CONO_GEN4.md`: Origen matemático del Cono, validación `1971–2026` y hoja de ruta de desarrollo Humano + IA.
+* `BITACORA_KAIZEN.md`: Registro cronológico de hipótesis, pruebas en RAM, falsaciones y mejoras validadas.
+* `estudio_probabilidad_grafica/`: Scripts de laboratorio en RAM (Blind Walk-Forward, Monte Carlo de Ruina, Autopsia Pareto `80/20` y torneos ablativos).
+* `xm_forex/`: Biblioteca cuantitativa modular (`58` módulos de econometría, física estocástica, Six Sigma y gestión de riesgo).
+* `README_LEGACY_GEN1_VM.md`: Archivo histórico completo de las generaciones `v1–v66.2` (era VM automatizada).
