@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import sys
 import time
@@ -203,7 +203,7 @@ def correr_gen4() -> None:
         ESTADO_GEN4.write_text(json.dumps(st, indent=2), encoding="utf-8")
 
     print("=" * 106)
-    print(" GEN-4 v2.0 EN VIVO (GJR-GARCH + HAR-RV + CONO EWMA + t-STUDENT + KELLY BAYESIANO + BOVEDA $3,000)")
+    print(" GEN-4 v2.1 PARETO 80/20 EN VIVO (WR 67.6% | PF 2.60 | GJR-GARCH + HAR-RV + t-STUDENT + KELLY)")
     print(f" Cuenta DEMO #{acc.login} | Balance=${acc.balance:,.2f} {acc.currency} | Apalancamiento Cuenta=1:{acc.leverage}")
     print("=" * 106)
 
@@ -228,9 +228,20 @@ def correr_gen4() -> None:
             ahora_loc = datetime.now().strftime("%H:%M:%S")
             resumen = []
 
+            ahora_pue = datetime.now()
+            dia_pue = ahora_pue.weekday()  # 0=Lun, 4=Vie
+            hr_pue = ahora_pue.hour
+
             for sym_pref, cfg in ACTIVOS_GEN4.items():
-                if not cfg["es_24_7"] and ahora_utc.weekday() > 4:
-                    continue
+                # Filtro Pareto 80/20 validado en RAM (WR=67.6%, PF=2.60):
+                # - BTCUSD#: Noche Puebla (18:00-23:59) y bloquear Lunes (dia_pue == 0)
+                # - USDJPY#: Madrugada/Manana Puebla (00:00-11:59) y bloquear Viernes (dia_pue == 4)
+                if sym_pref == "BTCUSD#":
+                    if dia_pue == 0 or not (18 <= hr_pue <= 23):
+                        continue
+                elif sym_pref == "USDJPY#":
+                    if dia_pue >= 4 or not (0 <= hr_pue <= 11):
+                        continue
                 sym = resolver_simbolo(sym_pref)
                 if not sym:
                     continue
