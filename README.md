@@ -1,4 +1,16 @@
-﻿> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
+# XM Forex Scanner & Copiloto Cuantitativo en Tiempo Real (`Gen-4`)
+
+> **NUEVA ARQUITECTURA OPERATIVA (`Gen-4` — Dic 2026):** Este proyecto evolucionó desde un bot desatendido en VM (`Gen-1 v66.2`) hacia un **Co-Piloto Cuantitativo en Tiempo Real (Humano + IA)** para **Day Trading Intradía (`<= 3 horas`)** ejecutado localmente sobre MetaTrader 5 (**100% Solo Lectura / Candado `SOLO DEMO`**).  
+> **[Lee aquí la Historia Completa del Cono de Probabilidades, la Evidencia en 55 Años (1971–2026) y el Plan de Ingeniería Gen-4](./ARQUITECTURA_Y_HISTORIA_CONO_GEN4.md)**
+
+---
+
+### Lanzadores en Vivo en Tu PC (Modo Solo Señales + Alerta Sonora)
+* **`INICIAR_GEN4_CONOS.bat` (`copiloto_gen4_conos.py` — Motor Puro de Conos `v2.0`):** `0` EMAs, `0` RSI. Combina **`GJR-GARCH(1,1)` + `HAR-RV` + `Cono EWMA` + `Entropía` + `Skewness` + `Monte Carlo t-Student` + `Kelly Bayesiano`** sobre **`USDJPY#` (`PF 1.31`, `57.5%` WR)** y **`BTCUSD#` 24/7 (`PF 1.22`, `56.0%` WR)** con cierre intradía `<= 3 horas` y alerta de retiro **Bóveda Pareto `$3,000 MXN`**.
+* **`INICIAR_COPILOTO.bat` (`copiloto_tiempo_real_v67.py` — Multi-Cono `v68.2`):** Monitor intradía sobre **`EURJPY#` (`PF 1.70`, `68.4%` WR)**, **`CADJPY#` (`PF 2.14`, `60.9%` WR)**, **`USDJPY#`** y **`GOLD# H1`** con **3 Conos Empíricos (`D1 + H1 + M15`)** y **Reloj de Aceleración Weibull**.
+
+---
+> **[CONTRATO DE GOBERNANZA PARA AUDITORES E IA]** Antes de analizar o proponer cambios en este repositorio, consulta el **Manual Maestro** [`MANUAL_OPERACION_ISO_APICS.md`](MANUAL_OPERACION_ISO_APICS.md), el **Contrato de Mando** [`PROMPT_GERENTE_PLANTA_ISO.md`](PROMPT_GERENTE_PLANTA_ISO.md) y [`CONTEXTO_IA_OPERATIVO.md`](CONTEXTO_IA_OPERATIVO.md).
 > **ESTADO OPERATIVO VIGENTE (`ANDON`):** **CONGELADO EN `SDCA`** — `Gen-1 Evolution v66.2` (`experimento_tiro_unico_500/bot_gen1_fusion_v61.py`, `MAGIC_GEN1 = 66202600`) operando en **AWS Demo (`i-01616ca1ab4159717`)**. Prohibido modificar parámetros en vivo hasta auditar `reporte_gen1.zip`.
 
 # XM Forex Scanner Quant — Escalada Industrial 20x (`Gen-1 Evolution v66.2`)
