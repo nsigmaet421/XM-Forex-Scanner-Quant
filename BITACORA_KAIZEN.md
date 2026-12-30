@@ -81,3 +81,29 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 ### 3. Decisión Operativa Resultante
 * **Conservar intactos** los multiplicadores `SL = 2.75 × ATR14` y piramidación `PYR1–PYR3` de `v66.2`.
 * **Adoptar `calculador_probabilidad_m15.py` (`Módulo B EWMA + Empírico`)** como herramienta diagnóstica de **Radar de Régimen (`|z*| > 1.96`)**, **Conos de Proyección (`8h/24h`)** y **Probabilidad First-Passage** en tiempo real (`35 ms`), y preparar el siguiente experimento multi-activo incluyendo `GOLD#` y los 7 pares del portafolio.
+
+---
+
+## Kaizen Gen-2 Tiempo Real — 2026-12-29 (`v67.0` → `v67.4`): Copiloto Local en Vivo + Portafolio Top 5 + Híbrido Asimétrico (`H1`)
+
+### 1. Giro Estratégico hacia Operación en Tiempo Real en PC
+* **Contexto:** Tras descartar la dependencia de VM en la nube para ejecución desatendida, se rediseñó la arquitectura operativa hacia un **Copiloto de Señales en Tiempo Real (`copiloto_tiempo_real_v67.py` + `INICIAR_COPILOTO.bat`)** conectado directamente al terminal MetaTrader 5 local en modo **100% SOLO LECTURA (`0` llamadas `order_send`) y candado `SOLO DEMO`**.
+* **Propósito:** Proveer en vivo la ficha exacta de ejecución (`Entrada`, `Stop Loss` dimensionado por Cono `EWMA`, `TP1/TP2/TP3`, lotaje truncado `floor` y probabilidades *First-Passage*), vigilando posiciones abiertas para alertar Break-Even, cortes a 3h y retiros de **Bóveda Pareto (`$3,000 MXN`)**.
+
+### 2. Evidencia Experimental Verificada en RAM sobre Datos Reales XM (`822,500` velas M5/M15/H1/D1)
+1. **Simulación Multi-Activo Completa (`simulacion_7_activos_v66.py` | 7 activos, 27 canales):**
+   * `V0_v66_Estatico` (`SL = 2.75 ATR`): `842` trades, `WR = 16.5%`, `PF = 0.89`, `-52.7R` netos (`0.8%` prob. meta `20x`).
+   * `V2_ModB_Hibrido_Acotado` (`SL = clamp(EWMA_68%_2h, 1.75 ATR, 3.50 ATR)` + escalado cono 8h): `905` trades, `WR = 22.2%`, `PF = 1.15`, `+92.4R` netos (`+145.1R` de mejora sobre el estático).
+   * **Depuración de Portafolio (`validar_top5_activos.py`):** Se confirmó que 5 activos generan todo el edge (`GOLD` `PF 1.39`, `CADJPY` `PF 2.60`, `EURJPY` `PF 1.34`, `CHFJPY` `PF 1.07`, `GBPJPY` `PF 1.02`), mientras `SILVER` (`-16.8R`) y `USDJPY` (`-8.7R`) drenaban capital. Al operar solo el **Top 5**, el portafolio sube a **`PF = 1.28`**, **`Expectancy = +0.185R`** y **`+118.0R`**.
+2. **Falsación de Expansión Horaria y Bloqueo Estricto (`kaizen_v67_2_ram.py` y `kaizen_v67_3_expansion_ram.py`):**
+   * Abrir el escáner a `20h/día` (Tokio/Sídney) o diluir filtros `KER/SNR` degradó el `PF` de `1.28` a `0.89–1.00`, confirmando que los horarios institucionales de **Londres y Nueva York** son parte esencial del borde estadístico.
+   * Bloquear por completo pares `JPY` correlacionados (`TOC` rígido) recortó demasiado el volumen (`636 -> 448` trades, `PF 0.95`).
+3. **Descubrimiento Ganador para Trading en Vivo (`kaizen_v67_4_hibrido_asimetrico.py` — Regla `H1`):**
+   * **`H1_Parcial25%_TP1(0.85R) + BE (Sin Pirámides)`** sobre el **Top 5** en horarios élite:
+     * **Tasa de Acierto (`Win Rate`):** **`59.6%`** (`+34.8` puntos sobre la versión piramidal).
+     * **Profit Factor:** **`1.17`** (`+37.0R` netos en `634` trades).
+     * **Probabilidad de Rescate Bóveda `$3,000 MXN`:** **`59.7%`** (mediana `104.7` días).
+     * **Probabilidad de Coronación `20x` (`$60,000 MXN`):** **`18.8%`** (superando al `17.2%` con pirámides y con **1 sola orden madre**).
+
+### 3. Artefactos Desplegados en `v67.4`
+* `copiloto_tiempo_real_v67.py` + `INICIAR_COPILOTO.bat`: Escáner vivo cada `15s` sobre el Top 5 con regla `H1` (`25%` cierre parcial en `TP1 +0.85R` + Break-Even), Poka-Yoke anti-error de `SL` faltante, alerta de cierre temporal `3H` y alarma de retiro Bóveda `$3,000 MXN`.

@@ -1,6 +1,6 @@
 # REPOSITORIO COMPLETO ORDENADO: XM_Forex_Scanner_Final
-- **Fecha de generación:** 2026-12-29 20:40:29
-- **Total de archivos incluidos:** 117
+- **Fecha de generación:** 2026-12-29 21:54:18
+- **Total de archivos incluidos:** 126
 
 ## ÍNDICE GENERAL
 1. [Mapa de Estructura del Repositorio](#1-mapa-de-estructura-del-repositorio)
@@ -17,19 +17,26 @@
 📄 .env.example (199 bytes)
 📄 .gitignore (205 bytes)
 📄 ARRANCAR_GEN1_FUSION.bat (440 bytes)
-📄 BITACORA_KAIZEN.md (9,882 bytes)
+📄 BITACORA_KAIZEN.md (13,104 bytes)
 📄 config.json (5,000 bytes)
 📄 CONTEXTO_IA_OPERATIVO.md (7,105 bytes)
+📄 copiloto_tiempo_real_v67.py (15,995 bytes)
 📄 dashboard.py (2,289 bytes)
 📁 estudio_probabilidad_grafica/
 📄 estudio_probabilidad_grafica/backtest_v66_vs_probabilidad.py (9,017 bytes)
 📄 estudio_probabilidad_grafica/barrido_1971_2026.py (6,960 bytes)
 📄 estudio_probabilidad_grafica/calculador_probabilidad_m15.py (7,642 bytes)
+📄 estudio_probabilidad_grafica/descargar_7_activos.py (4,764 bytes)
 📄 estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py (5,435 bytes)
 📄 estudio_probabilidad_grafica/experimento_v66_real_vs_modulob.py (12,201 bytes)
+📄 estudio_probabilidad_grafica/kaizen_v67_2_ram.py (10,533 bytes)
+📄 estudio_probabilidad_grafica/kaizen_v67_3_expansion_ram.py (9,368 bytes)
+📄 estudio_probabilidad_grafica/kaizen_v67_4_hibrido_asimetrico.py (5,551 bytes)
 📄 estudio_probabilidad_grafica/modulo_ab_ram.py (11,210 bytes)
 📄 estudio_probabilidad_grafica/multiactivo_y_filtro_cono.py (9,334 bytes)
+📄 estudio_probabilidad_grafica/simulacion_7_activos_v66.py (16,988 bytes)
 📄 estudio_probabilidad_grafica/usdjpy_1971_2026_daily.csv (253,080 bytes)
+📄 estudio_probabilidad_grafica/validar_top5_activos.py (1,280 bytes)
 📄 estudio_probabilidad_grafica/walkforward_mensual_completo.py (7,572 bytes)
 📄 estudio_probabilidad_grafica/walkforward_multicanal_y_1971.py (13,713 bytes)
 📄 estudio_probabilidad_grafica/x time.xlsx (228,518 bytes)
@@ -47,12 +54,14 @@
 📄 experimento_tiro_unico_500/shadow_gen2_2hilos.py (6,227 bytes)
 📄 HISTORIAL_EVOLUCION_KAIZEN.md (20,623 bytes)
 📄 INICIAR.bat (827 bytes)
+📄 INICIAR_COPILOTO.bat (264 bytes)
 📄 iniciar_router.bat (237 bytes)
 📄 INSTALAR.bat (451 bytes)
 📄 LEEME.txt (5,967 bytes)
 📁 logs/
 📄 logs/bellman_policy_250.json (9,691 bytes)
 📄 logs/boveda_pareto.json (396 bytes)
+📄 logs/copiloto_v67_estado.json (97 bytes)
 📄 logs/evt_quantile_calib.json (1,123 bytes)
 📄 logs/fabrica_v4_operaciones.jsonl (1,662 bytes)
 📄 logs/fabrica_v4_state.json (266 bytes)
@@ -179,7 +188,7 @@
 
 ---
 
-### 📄 `BITACORA_KAIZEN.md` *(9,882 bytes)*
+### 📄 `BITACORA_KAIZEN.md` *(13,104 bytes)*
 
 ```md
 ﻿# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
@@ -265,6 +274,32 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
 ### 3. Decisión Operativa Resultante
 * **Conservar intactos** los multiplicadores `SL = 2.75 × ATR14` y piramidación `PYR1–PYR3` de `v66.2`.
 * **Adoptar `calculador_probabilidad_m15.py` (`Módulo B EWMA + Empírico`)** como herramienta diagnóstica de **Radar de Régimen (`|z*| > 1.96`)**, **Conos de Proyección (`8h/24h`)** y **Probabilidad First-Passage** en tiempo real (`35 ms`), y preparar el siguiente experimento multi-activo incluyendo `GOLD#` y los 7 pares del portafolio.
+
+---
+
+## Kaizen Gen-2 Tiempo Real — 2026-12-29 (`v67.0` → `v67.4`): Copiloto Local en Vivo + Portafolio Top 5 + Híbrido Asimétrico (`H1`)
+
+### 1. Giro Estratégico hacia Operación en Tiempo Real en PC
+* **Contexto:** Tras descartar la dependencia de VM en la nube para ejecución desatendida, se rediseñó la arquitectura operativa hacia un **Copiloto de Señales en Tiempo Real (`copiloto_tiempo_real_v67.py` + `INICIAR_COPILOTO.bat`)** conectado directamente al terminal MetaTrader 5 local en modo **100% SOLO LECTURA (`0` llamadas `order_send`) y candado `SOLO DEMO`**.
+* **Propósito:** Proveer en vivo la ficha exacta de ejecución (`Entrada`, `Stop Loss` dimensionado por Cono `EWMA`, `TP1/TP2/TP3`, lotaje truncado `floor` y probabilidades *First-Passage*), vigilando posiciones abiertas para alertar Break-Even, cortes a 3h y retiros de **Bóveda Pareto (`$3,000 MXN`)**.
+
+### 2. Evidencia Experimental Verificada en RAM sobre Datos Reales XM (`822,500` velas M5/M15/H1/D1)
+1. **Simulación Multi-Activo Completa (`simulacion_7_activos_v66.py` | 7 activos, 27 canales):**
+   * `V0_v66_Estatico` (`SL = 2.75 ATR`): `842` trades, `WR = 16.5%`, `PF = 0.89`, `-52.7R` netos (`0.8%` prob. meta `20x`).
+   * `V2_ModB_Hibrido_Acotado` (`SL = clamp(EWMA_68%_2h, 1.75 ATR, 3.50 ATR)` + escalado cono 8h): `905` trades, `WR = 22.2%`, `PF = 1.15`, `+92.4R` netos (`+145.1R` de mejora sobre el estático).
+   * **Depuración de Portafolio (`validar_top5_activos.py`):** Se confirmó que 5 activos generan todo el edge (`GOLD` `PF 1.39`, `CADJPY` `PF 2.60`, `EURJPY` `PF 1.34`, `CHFJPY` `PF 1.07`, `GBPJPY` `PF 1.02`), mientras `SILVER` (`-16.8R`) y `USDJPY` (`-8.7R`) drenaban capital. Al operar solo el **Top 5**, el portafolio sube a **`PF = 1.28`**, **`Expectancy = +0.185R`** y **`+118.0R`**.
+2. **Falsación de Expansión Horaria y Bloqueo Estricto (`kaizen_v67_2_ram.py` y `kaizen_v67_3_expansion_ram.py`):**
+   * Abrir el escáner a `20h/día` (Tokio/Sídney) o diluir filtros `KER/SNR` degradó el `PF` de `1.28` a `0.89–1.00`, confirmando que los horarios institucionales de **Londres y Nueva York** son parte esencial del borde estadístico.
+   * Bloquear por completo pares `JPY` correlacionados (`TOC` rígido) recortó demasiado el volumen (`636 -> 448` trades, `PF 0.95`).
+3. **Descubrimiento Ganador para Trading en Vivo (`kaizen_v67_4_hibrido_asimetrico.py` — Regla `H1`):**
+   * **`H1_Parcial25%_TP1(0.85R) + BE (Sin Pirámides)`** sobre el **Top 5** en horarios élite:
+     * **Tasa de Acierto (`Win Rate`):** **`59.6%`** (`+34.8` puntos sobre la versión piramidal).
+     * **Profit Factor:** **`1.17`** (`+37.0R` netos en `634` trades).
+     * **Probabilidad de Rescate Bóveda `$3,000 MXN`:** **`59.7%`** (mediana `104.7` días).
+     * **Probabilidad de Coronación `20x` (`$60,000 MXN`):** **`18.8%`** (superando al `17.2%` con pirámides y con **1 sola orden madre**).
+
+### 3. Artefactos Desplegados en `v67.4`
+* `copiloto_tiempo_real_v67.py` + `INICIAR_COPILOTO.bat`: Escáner vivo cada `15s` sobre el Top 5 con regla `H1` (`25%` cierre parcial en `TP1 +0.85R` + Break-Even), Poka-Yoke anti-error de `SL` faltante, alerta de cierre temporal `3H` y alarma de retiro Bóveda `$3,000 MXN`.
 ```
 
 ---
@@ -3697,22 +3732,31 @@ streamlit>=1.41.0
 
 ## 4. MOTORES DE SIMULACIÓN EN RAM, ANÁLISIS Y TESTS
 
+- `copiloto_tiempo_real_v67.py`
 - `dashboard.py`
 - `estudio_probabilidad_grafica/backtest_v66_vs_probabilidad.py`
 - `estudio_probabilidad_grafica/barrido_1971_2026.py`
 - `estudio_probabilidad_grafica/calculador_probabilidad_m15.py`
+- `estudio_probabilidad_grafica/descargar_7_activos.py`
 - `estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py`
 - `estudio_probabilidad_grafica/experimento_v66_real_vs_modulob.py`
+- `estudio_probabilidad_grafica/kaizen_v67_2_ram.py`
+- `estudio_probabilidad_grafica/kaizen_v67_3_expansion_ram.py`
+- `estudio_probabilidad_grafica/kaizen_v67_4_hibrido_asimetrico.py`
 - `estudio_probabilidad_grafica/modulo_ab_ram.py`
 - `estudio_probabilidad_grafica/multiactivo_y_filtro_cono.py`
+- `estudio_probabilidad_grafica/simulacion_7_activos_v66.py`
+- `estudio_probabilidad_grafica/validar_top5_activos.py`
 - `estudio_probabilidad_grafica/walkforward_mensual_completo.py`
 - `estudio_probabilidad_grafica/walkforward_multicanal_y_1971.py`
 - `INICIAR.bat`
+- `INICIAR_COPILOTO.bat`
 - `iniciar_router.bat`
 - `INSTALAR.bat`
 - `LEEME.txt`
 - `logs/bellman_policy_250.json`
 - `logs/boveda_pareto.json`
+- `logs/copiloto_v67_estado.json`
 - `logs/evt_quantile_calib.json`
 - `logs/fabrica_v4_state.json`
 - `logs/gen1_fusion_state.json`
@@ -3789,6 +3833,351 @@ streamlit>=1.41.0
 - `xm_forex/triple_barrier.py`
 - `xm_forex/validate.py`
 - `xm_forex/walkforward.py`
+
+---
+
+### 📄 `copiloto_tiempo_real_v67.py` *(15,995 bytes)*
+
+```py
+import json
+import os
+import sys
+import time
+import winsound
+from datetime import datetime, timezone
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import MetaTrader5 as mt5
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex.indicators import perm_entropy
+
+TOP5_ACTIVOS = {
+    "GOLD#":   {"pip": 0.10, "base": "GOLD"},
+    "CADJPY#": {"pip": 0.01, "base": "CADJPY"},
+    "EURJPY#": {"pip": 0.01, "base": "EURJPY"},
+    "CHFJPY#": {"pip": 0.01, "base": "CHFJPY"},
+    "GBPJPY#": {"pip": 0.01, "base": "GBPJPY"},
+}
+
+CARTUCHO_INICIAL_MXN = 3000.0
+META_RETIRO_BOVEDA_MXN = 3000.0
+ESTADO_COPILOTO = ROOT / "logs" / "copiloto_v67_estado.json"
+
+def resolver_simbolo_mt5(sym_pref: str) -> str | None:
+    if mt5.symbol_info(sym_pref) is not None:
+        mt5.symbol_select(sym_pref, True)
+        return sym_pref
+    alt = sym_pref.replace("#", "")
+    if mt5.symbol_info(alt) is not None:
+        mt5.symbol_select(alt, True)
+        return alt
+    return None
+
+def normalizar_lote_floor(info, vol: float) -> float:
+    paso = info.volume_step if info.volume_step > 0 else 0.01
+    pasos = int(np.floor((vol + 1e-9) / paso))
+    v = min(info.volume_max, max(info.volume_min, pasos * paso))
+    dec = max(0, len(f"{paso:.6f}".rstrip("0").split(".")[1])) if "." in f"{paso:.6f}".rstrip("0") else 0
+    return round(float(v), dec)
+
+def calcular_lote_sugerido(sym: str, sig: int, riesgo_dinero: float, sl_dist: float) -> float:
+    info = mt5.symbol_info(sym)
+    tk = mt5.symbol_info_tick(sym)
+    if not info or not tk or sl_dist <= 0 or riesgo_dinero <= 0:
+        return 0.0
+    pr = tk.ask if sig == 1 else tk.bid
+    tick_val = info.trade_tick_value_loss if info.trade_tick_value_loss > 0 else info.trade_tick_value
+    if tick_val <= 0 or info.trade_tick_size <= 0:
+        return 0.0
+    lote_rk = riesgo_dinero / max(1e-9, (sl_dist / info.trade_tick_size) * tick_val)
+    acc = mt5.account_info()
+    margen_disp = float(getattr(acc, "margin_free", 0.0)) * 0.85 if acc else 0.0
+    mg_1 = mt5.order_calc_margin(mt5.ORDER_TYPE_BUY if sig == 1 else mt5.ORDER_TYPE_SELL, sym, 1.0, pr)
+    if mg_1 and mg_1 > 0 and margen_disp > 0:
+        lote_rk = min(lote_rk, margen_disp / mg_1)
+    return normalizar_lote_floor(info, lote_rk) if lote_rk >= info.volume_min else 0.0
+
+def analizar_cono_y_probabilidad(cl_arr: np.ndarray, p0: float, sig: int, sl_dist: float, g1: float, g2: float, g3: float) -> dict:
+    r = np.log(cl_arr[1:] / cl_arr[:-1])
+    sig_ew = pd.Series(r).ewm(span=60, adjust=False).std(bias=False).values
+    sig_act = float(sig_ew[-1])
+
+    ret_16 = float(np.log(cl_arr[-1] / cl_arr[-17])) if len(cl_arr) >= 17 else 0.0
+    z_reg = ret_16 / max(sig_act * np.sqrt(16.0), 1e-12)
+    ruptura = abs(z_reg) > 1.96
+
+    banda95_lo = round(float(p0 * np.exp(-1.96 * sig_act * np.sqrt(32.0))), 3)
+    banda95_hi = round(float(p0 * np.exp(+1.96 * sig_act * np.sqrt(32.0))), 3)
+
+    z_pool = r[60:] / np.maximum(sig_ew[60:], 1e-12)
+    z_pool = z_pool[~np.isnan(z_pool)]
+    rng = np.random.default_rng(42)
+    shocks = rng.choice(z_pool, size=(5000, 40), replace=True) * sig_act
+    paths = p0 * np.exp(np.cumsum(shocks, axis=1))
+
+    sl_px = p0 - sig * sl_dist
+    tp1_px = p0 + sig * (g1 * sl_dist)
+    tp2_px = p0 + sig * (g2 * sl_dist)
+    tp3_px = p0 + sig * (g3 * sl_dist)
+
+    if sig == 1:
+        h_sl, h_t1, h_t2, h_t3 = paths <= sl_px, paths >= tp1_px, paths >= tp2_px, paths >= tp3_px
+    else:
+        h_sl, h_t1, h_t2, h_t3 = paths >= sl_px, paths <= tp1_px, paths <= tp2_px, paths <= tp3_px
+
+    i_sl = np.where(h_sl.any(axis=1), h_sl.argmax(axis=1), 99)
+    i_t1 = np.where(h_t1.any(axis=1), h_t1.argmax(axis=1), 99)
+    i_t2 = np.where(h_t2.any(axis=1), h_t2.argmax(axis=1), 99)
+    i_t3 = np.where(h_t3.any(axis=1), h_t3.argmax(axis=1), 99)
+
+    return {
+        "sig_ewma_pct": round(sig_act * 100.0, 4),
+        "z_regimen": round(z_reg, 2),
+        "ruptura": ruptura,
+        "cono95_8h": (banda95_lo, banda95_hi),
+        "p_tp1": round(float(np.mean((i_t1 < 99) & (i_t1 < i_sl))) * 100.0, 1),
+        "p_tp2": round(float(np.mean((i_t2 < 99) & (i_t2 < i_sl))) * 100.0, 1),
+        "p_tp3": round(float(np.mean((i_t3 < 99) & (i_t3 < i_sl))) * 100.0, 1),
+    }
+
+def cargar_estado_copiloto(balance_actual: float) -> dict:
+    ESTADO_COPILOTO.parent.mkdir(parents=True, exist_ok=True)
+    if ESTADO_COPILOTO.exists():
+        try:
+            return json.loads(ESTADO_COPILOTO.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    st = {
+        "balance_inicio": balance_actual,
+        "alerta_retiro_3000_emitida": False,
+        "ultimas_alertas": {},
+    }
+    ESTADO_COPILOTO.write_text(json.dumps(st, indent=2), encoding="utf-8")
+    return st
+
+def guardar_estado_copiloto(st: dict) -> None:
+    tmp = ESTADO_COPILOTO.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=2), encoding="utf-8")
+    os.replace(str(tmp), str(ESTADO_COPILOTO))
+
+def evaluar_canales_vivo() -> list[dict]:
+    ahora = datetime.now(timezone.utc)
+    dow, hr = ahora.weekday(), ahora.hour
+    hallazgos = []
+    es_dia_operativo = (0 <= dow <= 3)
+
+    specs = [
+        ("M15_BASE", mt5.TIMEFRAME_M15, 250, 96, "GOLD#",   6, 16, 15.0, 0.26, 0.68),
+        ("M15_BASE", mt5.TIMEFRAME_M15, 250, 96, "EURJPY#", 7, 16, 10.0, 0.26, 0.98),
+        ("M15_BASE", mt5.TIMEFRAME_M15, 250, 96, "GBPJPY#", 7, 16, 14.0, 0.26, 0.98),
+        ("M15_BASE", mt5.TIMEFRAME_M15, 250, 96, "CHFJPY#", 7, 16, 10.0, 0.26, 1.03),
+        ("M15_BASE", mt5.TIMEFRAME_M15, 250, 96, "CADJPY#", 7, 16, 10.0, 0.26, 1.03),
+        ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "GOLD#",   6,  8,  8.0, 0.35, 0.90),
+        ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "EURJPY#", 7,  9,  6.0, 0.35, 1.00),
+        ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "GBPJPY#", 7,  9,  8.0, 0.35, 1.00),
+        ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "CHFJPY#", 7,  9,  6.0, 0.35, 1.00),
+        ("M5_APER",  mt5.TIMEFRAME_M5,  320, 72, "CADJPY#", 7,  9,  6.0, 0.35, 1.00),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "GOLD#",   8, 12, 22.0, 0.35, 0.95),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "EURJPY#", 8, 12, 12.0, 0.35, 1.00),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "GBPJPY#", 8, 12, 16.0, 0.35, 1.00),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "CHFJPY#", 8, 12, 12.0, 0.35, 1.00),
+        ("M30_CONT", mt5.TIMEFRAME_M30, 230, 48, "CADJPY#", 8, 12, 12.0, 0.35, 1.00),
+        ("H1_TEND",  mt5.TIMEFRAME_H1,  220, 24, "GOLD#",   7, 17, 30.0, 0.35, 1.00),
+    ]
+
+    for canal, tf, n_bars, m24, sym_pref, h_ini, h_fin, min_pips, ker_m, snr_m in specs:
+        if not (es_dia_operativo and h_ini <= hr < h_fin):
+            continue
+        sym = resolver_simbolo_mt5(sym_pref)
+        if not sym:
+            continue
+        rates = mt5.copy_rates_from_pos(sym, tf, 0, n_bars)
+        if rates is None or len(rates) < 210:
+            continue
+
+        df = pd.DataFrame(rates[:-1])
+        bar_ts = int(df["time"].iloc[-1])
+        cl, hi, lo, op = df["close"].astype(float), df["high"].astype(float), df["low"].astype(float), df["open"].astype(float)
+        tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+        atr14 = float(tr.rolling(14).mean().iloc[-1])
+        atr60 = float(tr.rolling(60).mean().iloc[-1])
+        pip_sz = TOP5_ACTIVOS[sym_pref]["pip"]
+
+        if (atr14 / pip_sz) < min_pips or (atr14 / max(1e-9, atr60)) <= 1.18:
+            continue
+
+        ker = float(((cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)).iloc[-1])
+        ef, es, e200 = float(cl.ewm(span=20).mean().iloc[-1]), float(cl.ewm(span=50).mean().iloc[-1]), float(cl.ewm(span=200).mean().iloc[-1])
+        snr = abs(ef - es) / max(1e-9, float(cl.diff().rolling(20).std().iloc[-1]))
+        if ker < ker_m or snr < snr_m:
+            continue
+
+        c_ult, o_ult = float(cl.iloc[-1]), float(op.iloc[-1])
+        if canal == "M15_BASE":
+            ent = float(perm_entropy(cl, 30).iloc[-1])
+            delta = cl.diff()
+            rsi = float(100.0 - (100.0 / (1.0 + delta.clip(lower=0).rolling(14).mean().iloc[-1] / max(1e-9, float((-delta.clip(upper=0)).rolling(14).mean().iloc[-1])))))
+            if ent > 0.96 or abs(c_ult - o_ult) / max(1e-9, atr14) > 0.85:
+                continue
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > o_ult and rsi >= 55.0) else (-1 if (ef < es and c_ult < e200 and c_ult < o_ult and rsi <= 45.0) else 0)
+        else:
+            max_24 = float(hi.iloc[-(m24 + 1):-1].max())
+            min_24 = float(lo.iloc[-(m24 + 1):-1].min())
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > max_24) else (-1 if (ef < es and c_ult < e200 and c_ult < min_24) else 0)
+
+        if sig == 0:
+            continue
+
+        tk = mt5.symbol_info_tick(sym)
+        if not tk or tk.ask <= 0 or tk.bid <= 0:
+            continue
+        p_entrada = float(tk.ask if sig == 1 else tk.bid)
+
+        r_tmp = np.log(cl.values[1:] / cl.values[:-1])
+        sig_ew = float(pd.Series(r_tmp).ewm(span=60, adjust=False).std(bias=False).iloc[-1])
+        radio_2h = p_entrada * (np.exp(1.0 * sig_ew * np.sqrt(8.0)) - 1.0)
+        radio_8h = p_entrada * (np.exp(1.0 * sig_ew * np.sqrt(32.0)) - 1.0)
+
+        sl_d = max(10.0 * pip_sz, min(3.50 * atr14, max(1.75 * atr14, radio_2h)))
+        esc_tp = min(1.25, max(0.80, (radio_8h / max(1e-9, sl_d)) / 2.20))
+        g1, g2, g3 = round(0.85 * esc_tp, 2), round(2.00 * esc_tp, 2), round(3.20 * esc_tp, 2)
+
+        cono = analizar_cono_y_probabilidad(cl.values, p_entrada, sig, sl_d, g1, g2, g3)
+        info = mt5.symbol_info(sym)
+        dig = info.digits if info else 3
+
+        hallazgos.append({
+            "clave": f"{sym}_{canal}_{bar_ts}",
+            "sym": sym,
+            "canal": canal,
+            "sig": sig,
+            "accion": "COMPRAR (BUY)" if sig == 1 else "VENDER (SELL)",
+            "entrada": round(p_entrada, dig),
+            "sl": round(p_entrada - sig * sl_d, dig),
+            "tp1_be": round(p_entrada + sig * (g1 * sl_d), dig),
+            "tp2": round(p_entrada + sig * (g2 * sl_d), dig),
+            "tp3_final": round(p_entrada + sig * (g3 * sl_d), dig),
+            "sl_dist": sl_d,
+            "g1": g1, "g2": g2, "g3": g3,
+            "cono": cono,
+        })
+    return hallazgos
+
+def correr_copiloto() -> None:
+    if not mt5.initialize():
+        print("[ERROR] Abre MetaTrader 5 en tu PC antes de iniciar el Copiloto.")
+        return
+
+    acc = mt5.account_info()
+    if acc is None or acc.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+        print("[BLOQUEO SEGURIDAD] Este Copiloto SOLO funciona en cuentas DEMO (Modo SOLO LECTURA / SENALES).")
+        mt5.shutdown()
+        return
+    bal_ini = float(acc.balance)
+    st = cargar_estado_copiloto(bal_ini)
+
+    print("=" * 94)
+    print(" COPILOTO TIEMPO REAL v67.4 (REGLA H1: WR 59.6%) — TOP 5 + CONO EWMA + BOVEDA $3,000 MXN")
+    print(f" Cuenta MT5: #{acc.login} ({acc.server}) | Balance: ${acc.balance:,.2f} {acc.currency}")
+    print(" Activos Monitoreados: GOLD#, CADJPY#, EURJPY#, CHFJPY#, GBPJPY#")
+    print("=" * 94)
+
+    def vigilar_posiciones_manuales():
+        pos_abiertas = mt5.positions_get() or []
+        ahora_ts = int(datetime.now(timezone.utc).timestamp())
+        for p in pos_abiertas:
+            es_c = (p.type == mt5.POSITION_TYPE_BUY)
+            if p.sl <= 0:
+                winsound.Beep(1400, 500)
+                print(f"\n  [!!! POKA-YOKE ERROR HUMANO !!!] #{p.ticket} ({p.symbol}) ESTA ABIERTA SIN STOP LOSS -> PON SL INMEDIATAMENTE")
+                continue
+            r_dist = abs(p.price_open - p.sl)
+            if r_dist <= 0:
+                continue
+            tk_p = mt5.symbol_info_tick(p.symbol)
+            if not tk_p:
+                continue
+            pr_act = tk_p.bid if es_c else tk_p.ask
+            r_act = ((pr_act - p.price_open) if es_c else (p.price_open - pr_act)) / r_dist
+            dig_p = mt5.symbol_info(p.symbol).digits if mt5.symbol_info(p.symbol) else 3
+            be_px = round((p.price_open + 0.15 * r_dist) if es_c else (p.price_open - 0.15 * r_dist), dig_p)
+
+            # Aviso mover SL a Break-Even al alcanzar +0.75R
+            if r_act >= 0.85 and ((es_c and p.sl < be_px) or ((not es_c) and p.sl > be_px)):
+                winsound.Beep(1100, 350)
+                print(f"\n  [>>> ACCION REQUERIDA: BREAK-EVEN <<<] #{p.ticket} ({p.symbol}) lleva +{r_act:.2f}R -> CIERRA 25% DE LOTE Y MUEVE TU SL A {be_px} (BREAK-EVEN) AHORA")
+
+            # Aviso cierre temporal TS_NEG_3H si lleva >= 3 horas (10800s) en perdida
+            edad_seg = ahora_ts - int(p.time)
+            if edad_seg >= 10800 and p.profit < 0:
+                winsound.Beep(800, 450)
+                print(f"\n  [>>> ALERTA TIEMPO 3H <<<] #{p.ticket} ({p.symbol}) lleva >3h en negativo (${p.profit:,.2f}) -> CIERRA POSICION AHORA")
+
+    while True:
+        try:
+            acc = mt5.account_info()
+            bal = float(acc.balance) if acc else bal_ini
+            eq = float(acc.equity) if acc else bal
+            ganancia_neta = bal - float(st["balance_inicio"])
+            vigilar_posiciones_manuales()
+
+            if ganancia_neta >= META_RETIRO_BOVEDA_MXN and not st.get("alerta_retiro_3000_emitida", False):
+                st["alerta_retiro_3000_emitida"] = True
+                guardar_estado_copiloto(st)
+                winsound.Beep(1200, 700)
+                print("\n" + "!" * 94)
+                print(f" [BOVEDA PARETO LISTA] GANANCIA NETA = +${ganancia_neta:,.2f} {acc.currency} (>= $3,000 MXN)")
+                print(" ACCION OBLIGATORIA: RETIRA $3,000 MXN AL BANCO AHORA PARA DEJAR TU RIESGO EN $0.00")
+                print("!" * 94 + "\n")
+
+            senales = evaluar_canales_vivo()
+            ahora_loc = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            if not senales:
+                print(f"[{ahora_loc}] Escaneando Top 5... | Balance=${bal:,.2f} | Equity=${eq:,.2f} | Ganancia=${ganancia_neta:+,.2f} | Sin gatillo activo")
+            else:
+                for s in senales:
+                    if s["clave"] in st["ultimas_alertas"]:
+                        continue
+                    st["ultimas_alertas"][s["clave"]] = ahora_loc
+                    guardar_estado_copiloto(st)
+
+                    c = s["cono"]
+                    riesgo_mxn = max(150.0, bal * 0.15)
+                    lote = calcular_lote_sugerido(s["sym"], s["sig"], riesgo_mxn, s["sl_dist"])
+
+                    winsound.Beep(950, 400)
+                    print("\n" + "=" * 94)
+                    print(f" >>> NUEVA SENAL EN VIVO [{ahora_loc}] | {s['sym']} ({s['canal']}) -> {s['accion']} <<<")
+                    print("=" * 94)
+                    if c["ruptura"]:
+                        print(f"  [ALERTA REGIMEN] z*={c['z_regimen']} -> RUPTURA ACTIVA: EVITAR ENTRAR O REDUCIR LOTE")
+                    else:
+                        print(f"  [REGIMEN ESTABLE] z*={c['z_regimen']} | Vol EWMA={c['sig_ewma_pct']}% | Cono 95% (8h)={c['cono95_8h']}")
+                    print(f"  * ENTRADA AHORA:      {s['entrada']}")
+                    print(f"  * STOP LOSS (SL):     {s['sl']}   (Riesgo ${riesgo_mxn:,.0f} -> Lote MT5: {lote})")
+                    print(f"  * TP1 (Mover a BE):   {s['tp1_be']}   [+{s['g1']}R | Prob. antes SL: {c['p_tp1']}%]")
+                    print(f"  * TP2 (Parcial):      {s['tp2']}   [+{s['g2']}R | Prob. antes SL: {c['p_tp2']}%]")
+                    print(f"  * TP3 (Take Profit):  {s['tp3_final']}   [+{s['g3']}R | Prob. antes SL: {c['p_tp3']}%]")
+                    print("=" * 94 + "\n")
+
+            time.sleep(15)
+        except KeyboardInterrupt:
+            print("\n[SALIDA] Copiloto detenido por el Operador.")
+            break
+        except Exception as ex:
+            print(f"[WARN] Reintentando lectura MT5 ({ex})...")
+            time.sleep(10)
+
+    mt5.shutdown()
+
+if __name__ == "__main__":
+    correr_copiloto()
+```
 
 ---
 
@@ -4413,6 +4802,111 @@ if __name__ == "__main__":
 
 ---
 
+### 📄 `estudio_probabilidad_grafica/descargar_7_activos.py` *(4,764 bytes)*
+
+```py
+﻿import json
+import urllib.request
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "data" / "portafolio_7_activos"
+
+ACTIVOS_MAP = {
+    "GOLD":   {"mt5": ["GOLD#", "GOLD", "XAUUSD#", "XAUUSD"],     "yf": "GC=F"},
+    "SILVER": {"mt5": ["SILVER#", "SILVER", "XAGUSD#", "XAGUSD"], "yf": "SI=F"},
+    "USDJPY": {"mt5": ["USDJPY#", "USDJPY"],                      "yf": "USDJPY=X"},
+    "EURJPY": {"mt5": ["EURJPY#", "EURJPY"],                      "yf": "EURJPY=X"},
+    "GBPJPY": {"mt5": ["GBPJPY#", "GBPJPY"],                      "yf": "GBPJPY=X"},
+    "CHFJPY": {"mt5": ["CHFJPY#", "CHFJPY"],                      "yf": "CHFJPY=X"},
+    "CADJPY": {"mt5": ["CADJPY#", "CADJPY"],                      "yf": "CADJPY=X"},
+}
+
+def intentar_mt5() -> dict[str, dict[str, pd.DataFrame]]:
+    """Intenta extraer M5, M15, H1 y D1 directamente desde terminal MT5 local si esta activo."""
+    try:
+        import MetaTrader5 as mt5
+        if not mt5.initialize():
+            return {}
+        tfs = {"M5": (mt5.TIMEFRAME_M5, 60000), "M15": (mt5.TIMEFRAME_M15, 40000), "H1": (mt5.TIMEFRAME_H1, 15000), "D1": (mt5.TIMEFRAME_D1, 2500)}
+        res = {}
+        for clave, cfg in ACTIVOS_MAP.items():
+            sym_ok = next((s for s in cfg["mt5"] if mt5.symbol_info(s) is not None), None)
+            if not sym_ok:
+                continue
+            mt5.symbol_select(sym_ok, True)
+            res[clave] = {}
+            for tf_nom, (tf_id, n_bars) in tfs.items():
+                rates = mt5.copy_rates_from_pos(sym_ok, tf_id, 0, n_bars)
+                if rates is not None and len(rates) > 200:
+                    df = pd.DataFrame(rates)
+                    df["date"] = pd.to_datetime(df["time"], unit="s")
+                    df = df[["date", "open", "high", "low", "close"]].sort_values("date").drop_duplicates("date")
+                    res[clave][tf_nom] = df
+        mt5.shutdown()
+        return res
+    except Exception:
+        return {}
+
+def descargar_yf_json(ticker: str, range_str: str = "2y", interval: str = "1h") -> pd.DataFrame:
+    """Descarga OHLC directo desde la API publica de chart de Yahoo Finance sin dependencias extra."""
+    host = "https://yahoo.com"
+    path = f"/v8/finance/chart/{ticker}?range={range_str}&interval={interval}"
+    req = urllib.request.Request(host + path, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    result = data["chart"]["result"][0]
+    ts = result["timestamp"]
+    quote = result["indicators"]["quote"][0]
+    df = pd.DataFrame({
+        "date":  pd.to_datetime(ts, unit="s"),
+        "open":  pd.to_numeric(quote["open"], errors="coerce"),
+        "high":  pd.to_numeric(quote["high"], errors="coerce"),
+        "low":   pd.to_numeric(quote["low"], errors="coerce"),
+        "close": pd.to_numeric(quote["close"], errors="coerce"),
+    }).dropna()
+    return df[df["close"] > 0].sort_values("date").drop_duplicates("date").reset_index(drop=True)
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    print("=" * 92)
+    print(" DESCARGA / CARGA DE LOS 7 ACTIVOS DEL PORTAFOLIO (GOLD, SILVER, USDJPY, EURJPY, GBPJPY, CHFJPY, CADJPY)")
+    print("=" * 92)
+
+    datos_mt5 = intentar_mt5()
+    if len(datos_mt5) == 7:
+        print("[FUENTE: MT5 LOCAL DIRECTO] Extrayendo M5, M15, H1 y D1 reales de XM...")
+        for clave, tfs in datos_mt5.items():
+            for tf_nom, df in tfs.items():
+                p_out = OUT_DIR / f"{clave}_{tf_nom}.parquet"
+                df.to_parquet(p_out, index=False)
+            print(f"  [OK] {clave:7s} | M5={len(tfs.get('M5', [])):6,d} | M15={len(tfs.get('M15', [])):6,d} | H1={len(tfs.get('H1', [])):5,d} | D1={len(tfs.get('D1', [])):4,d}")
+        return
+
+    print("[FUENTE: API HISTORICA PUBLICA + FUSION CSV LOCAL] MT5 no activo localmente; descargando H1 (2 anos) y D1 (10 anos)...")
+    for clave, cfg in ACTIVOS_MAP.items():
+        tk = cfg["yf"]
+        try:
+            df_h1 = descargar_yf_json(tk, range_str="730d", interval="1h")
+            df_d1 = descargar_yf_json(tk, range_str="10y", interval="1d")
+            df_h1.to_parquet(OUT_DIR / f"{clave}_H1.parquet", index=False)
+            df_d1.to_parquet(OUT_DIR / f"{clave}_D1.parquet", index=False)
+            print(f"  [OK] {clave:7s} ({tk:8s}) | H1={len(df_h1):6,d} velas ({df_h1['date'].iloc[0].date()} -> {df_h1['date'].iloc[-1].date()}) | D1={len(df_d1):5,d} dias")
+        except Exception as ex:
+            print(f"  [WARN] {clave:7s} ({tk}): {ex}")
+
+    print("=" * 92)
+    print(f"[LISTO] Datos de los 7 activos almacenados en: {OUT_DIR}")
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
 ### 📄 `estudio_probabilidad_grafica/experimento2_modulo_b_ewma.py` *(5,435 bytes)*
 
 ```py
@@ -4833,6 +5327,609 @@ if __name__ == "__main__":
               f"{res['suma_r']:+7.1f}R | {res['prob_20x']:6.1f}% | {res['med_dias_20x']:6.1f} d")
     print("=" * 106)
     print(f"[TIEMPO TOTAL EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/kaizen_v67_2_ram.py` *(10,533 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from estudio_probabilidad_grafica.simulacion_7_activos_v66 import PIP_SIZE, extraer_senales_portafolio
+
+def simular_eventos_parciales_v67_2(canales_top5: dict) -> pd.DataFrame:
+    """Evalua 1 entrada unica con toma parcial (50% TP1+BE / 30% TP2 / 20% TP3) y probabilidad First-Passage."""
+    rng = np.random.default_rng(42)
+    eventos = []
+
+    for cname, (df_tf, sens) in canales_top5.items():
+        hi = df_tf["high"].values
+        lo = df_tf["low"].values
+        cl = df_tf["close"].values
+        dates = df_tf["date"].values
+        r_all = df_tf["r"].values
+        sig_all = df_tf["sig_ewma"].values
+        cooldown = 0
+
+        for s in sens:
+            i = s["idx"]
+            if i < cooldown or (i + 40) >= len(df_tf):
+                continue
+
+            sym = s["sym"]
+            pip_sz = PIP_SIZE[sym]
+            p0, atr, sig = s["p0"], s["atr14"], s["sig"]
+
+            # Dimensionador V2_ModB_Hibrido_Acotado
+            sl_d = max(10.0 * pip_sz, min(3.50 * atr, max(1.75 * atr, s["rc"])))
+            esc = min(1.25, max(0.80, (s["rl"] / max(1e-9, sl_d)) / 2.20))
+            g1, g2, g3 = 0.75 * esc, 2.00 * esc, 3.20 * esc
+
+            # Probabilidad First-Passage causal hasta vela i (2,000 trayectorias rapidas)
+            sig_act = float(sig_all[i])
+            z_pool = r_all[max(60, i - 2500) : i] / np.maximum(sig_all[max(60, i - 2500) : i], 1e-12)
+            z_pool = z_pool[~np.isnan(z_pool)]
+            shocks = rng.choice(z_pool, size=(2000, 40), replace=True) * sig_act
+            paths = p0 * np.exp(np.cumsum(shocks, axis=1))
+
+            sl_px = p0 - sig * sl_d
+            tp1_px = p0 + sig * (g1 * sl_d)
+            tp2_px = p0 + sig * (g2 * sl_d)
+            tp3_px = p0 + sig * (g3 * sl_d)
+
+            if sig == 1:
+                h_sl, h_t1 = paths <= sl_px, paths >= tp1_px
+            else:
+                h_sl, h_t1 = paths >= sl_px, paths <= tp1_px
+
+            i_sl = np.where(h_sl.any(axis=1), h_sl.argmax(axis=1), 99)
+            i_t1 = np.where(h_t1.any(axis=1), h_t1.argmax(axis=1), 99)
+            p_tp1 = float(np.mean((i_t1 < 99) & (i_t1 < i_sl)))
+
+            # Simulacion fisica de 1 entrada unica con cierres parciales 50% / 30% / 20%
+            pnl_r = -0.05  # friccion inicial
+            peso_vivo = 1.00
+            sl_actual = sl_px
+            t1_ok = t2_ok = False
+            velas_be = 40
+            dur = 40
+
+            for k in range(1, 41):
+                hk, lk, ck = float(hi[i + k]), float(lo[i + k]), float(cl[i + k])
+
+                # 1. Toca Stop Loss
+                if (sig == 1 and lk <= sl_actual) or (sig == -1 and hk >= sl_actual):
+                    pnl_r += peso_vivo * (sig * (sl_actual - p0) / sl_d - 0.03)
+                    dur = k
+                    break
+
+                # 2. Cierre temporal TS_NEG_3H (12 velas) si sigue en perdida y sin BE
+                if k >= 12 and not t1_ok:
+                    flot = sig * (ck - p0) / sl_d
+                    if flot < 0:
+                        pnl_r += peso_vivo * (flot - 0.03)
+                        dur = k
+                        break
+
+                # 3. Toma parcial TP1 (50%) + Mueve SL a Break-Even (+0.10R)
+                if not t1_ok and ((sig == 1 and hk >= tp1_px) or (sig == -1 and lk <= tp1_px)):
+                    t1_ok = True
+                    velas_be = k
+                    pnl_r += 0.50 * (g1 - 0.03)
+                    peso_vivo = 0.50
+                    sl_actual = p0 + sig * (0.10 * sl_d)
+
+                # 4. Toma parcial TP2 (30%) + Mueve SL a +1.0R
+                if t1_ok and not t2_ok and ((sig == 1 and hk >= tp2_px) or (sig == -1 and lk <= tp2_px)):
+                    t2_ok = True
+                    pnl_r += 0.30 * (g2 - 0.03)
+                    peso_vivo = 0.20
+                    sl_actual = p0 + sig * (1.00 * sl_d)
+
+                # 5. Cierre final TP3 (20% Runner)
+                if t2_ok and ((sig == 1 and hk >= tp3_px) or (sig == -1 and lk <= tp3_px)):
+                    pnl_r += 0.20 * (g3 - 0.03)
+                    dur = k
+                    break
+
+                # Trailing suave para el 20% runner
+                if t2_ok:
+                    cand = ck - sig * (0.65 * atr)
+                    if (sig == 1 and cand > sl_actual) or (sig == -1 and cand < sl_actual):
+                        sl_actual = cand
+            else:
+                ck_f = float(cl[i + 40])
+                pnl_r += peso_vivo * (sig * (ck_f - p0) / sl_d - 0.03)
+
+            eventos.append({
+                "date_in": pd.Timestamp(dates[i]),
+                "date_be": pd.Timestamp(dates[min(len(dates) - 1, i + velas_be)]),
+                "date_out": pd.Timestamp(dates[min(len(dates) - 1, i + dur)]),
+                "sym": sym,
+                "es_jpy": "JPY" in sym,
+                "p_tp1": p_tp1,
+                "pnl_r": pnl_r,
+            })
+            cooldown = i + max(4, dur // 2)
+
+    return pd.DataFrame(eventos).sort_values("date_in").reset_index(drop=True)
+
+def aplicar_filtro_toc_jpy(df_ev: pd.DataFrame) -> pd.DataFrame:
+    """TOC: Bloquea abrir otro par JPY si ya existe una posicion JPY con riesgo vivo (antes de llegar a BE)."""
+    aceptados = []
+    jpy_riesgo_hasta = pd.Timestamp.min
+
+    for _, row in df_ev.iterrows():
+        t_in = row["date_in"]
+        if row["es_jpy"]:
+            if t_in < jpy_riesgo_hasta:
+                continue
+            # El riesgo vivo en JPY dura hasta que la posicion alcanza BE o cierra
+            jpy_riesgo_hasta = min(row["date_be"], row["date_out"])
+        aceptados.append(row)
+
+    return pd.DataFrame(aceptados).reset_index(drop=True)
+
+def evaluar_boveda_y_20x(df_sub: pd.DataFrame, usar_kelly_dinamico: bool) -> dict:
+    r_arr = df_sub["pnl_r"].values
+    p_arr = df_sub["p_tp1"].values
+    wins = r_arr[r_arr > 0]
+    losses = r_arr[r_arr <= 0]
+    wr = len(wins) / max(1, len(r_arr)) * 100.0
+    pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 and abs(losses.sum()) > 0 else 99.0
+
+    dias_span = max(1.0, (df_sub["date_in"].iloc[-1] - df_sub["date_in"].iloc[0]).total_seconds() / 86400.0)
+    trades_dia = max(0.3, len(r_arr) / dias_span)
+
+    rng = np.random.default_rng(42)
+    n_ev = len(df_sub)
+    rescate_3000_ok = 0
+    dias_rescate = []
+    coronados_20x = 0
+    supervivientes = 0
+    dias_20x = []
+
+    for _ in range(10_000):
+        c_ini = 3000.0
+        cart = 3000.0
+        bov = 0.0
+        p1 = p2 = p3 = False
+        rneg = 0
+
+        idx_seq = rng.integers(0, n_ev, size=500)
+        for step, idx_e in enumerate(idx_seq, 1):
+            ret_r = float(r_arr[idx_e])
+            prob_1 = float(p_arr[idx_e])
+
+            if not p2:
+                gan = max(0.0, (cart + bov) - c_ini)
+                rk_b = 0.16 + (0.34 - 0.16) * min(1.0, gan / 4000.0)
+            else:
+                rk_b = 0.44 if cart >= 8000.0 else 0.34
+
+            if usar_kelly_dinamico:
+                # Escala riesgo entre 0.65x y 1.30x segun probabilidad real First-Passage del cono
+                kelly_mult = 1.30 if prob_1 >= 0.54 else (1.05 if prob_1 >= 0.49 else 0.65)
+            else:
+                kelly_mult = 1.00
+
+            we_m = 0.30 if rneg >= 4 else (0.55 if rneg >= 2 else 1.00)
+            rk_pct = min(0.70, rk_b * kelly_mult * we_m)
+
+            pnl_mxn = cart * rk_pct * ret_r
+            cart = max(0.0, cart + pnl_mxn)
+            rneg = 0 if pnl_mxn > 0 else (rneg + 1)
+
+            # Paso 1: +$1,500 blindados al llegar a $5,000
+            if not p1 and cart >= 5000.0:
+                p1 = True
+                bov += 1500.0
+                cart -= 1500.0
+            # Paso 2: +$1,500 blindados al llegar a $7,000 -> TOTAL $3,000 MXN RETIRADOS (Riesgo propio = $0)
+            if p1 and not p2 and cart >= 7000.0:
+                p2 = True
+                bov += 1500.0
+                cart -= 1500.0
+                rescate_3000_ok += 1
+                dias_rescate.append(step / trades_dia)
+            # Paso 3: +$6,000 blindados al llegar a $32,000
+            if p2 and not p3 and cart >= 32000.0:
+                p3 = True
+                bov += 6000.0
+                cart -= 6000.0
+            if cart < 480.0 and bov >= 1000.0:
+                bov -= 1000.0
+                cart += 1000.0
+                rneg = 0
+
+            if (cart + bov) >= 60000.0:
+                coronados_20x += 1
+                supervivientes += 1
+                dias_20x.append(step / trades_dia)
+                break
+            if (cart + bov) < 450.0:
+                break
+        else:
+            supervivientes += 1
+
+    return {
+        "trades": n_ev,
+        "wr": wr,
+        "pf": pf,
+        "exp_r": float(np.mean(r_arr)),
+        "suma_r": float(np.sum(r_arr)),
+        "rescate_3000_pct": rescate_3000_ok / 100.0,
+        "med_dias_3000": float(np.median(dias_rescate)) if dias_rescate else 999.0,
+        "surv_pct": supervivientes / 100.0,
+        "meta_20x_pct": coronados_20x / 100.0,
+        "med_dias_20x": float(np.median(dias_20x)) if dias_20x else 999.0,
+    }
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    canales = extraer_senales_portafolio()
+    top5 = {k: v for k, v in canales.items() if any(k.startswith(s) for s in ("GOLD_", "CADJPY_", "EURJPY_", "CHFJPY_", "GBPJPY_"))}
+
+    df_k1 = simular_eventos_parciales_v67_2(top5)
+    df_k2 = aplicar_filtro_toc_jpy(df_k1)
+
+    variantes = [
+        ("K1_1Entrada_Parciales_50_30_20", df_k1, False),
+        ("K2_Parciales + TOC_JPY (Sin Kelly)", df_k2, False),
+        ("K3_Parciales + TOC_JPY + Kelly_Dinamico", df_k2, True),
+    ]
+
+    print("=" * 116)
+    print(" KAIZEN v67.2 EN RAM: 1 ENTRADA CON PARCIALES + TOC ANTI-CORRELACION JPY + KELLY DINAMICO (TOP 5 XM)")
+    print("=" * 116)
+    print(" Variante                                | Trades | WinRate |   PF | Expectancy | Suma_R  | Retiro$3K% (Med) | Surv% | Meta20x%")
+    print("-" * 116)
+    for nom, df_v, use_kelly in variantes:
+        r = evaluar_boveda_y_20x(df_v, use_kelly)
+        print(f" {nom:39s} | {r['trades']:6d} | {r['wr']:6.1f}% | {r['pf']:4.2f} | {r['exp_r']:+9.3f}R | "
+              f"{r['suma_r']:+7.1f}R | {r['rescate_3000_pct']:5.1f}% ({r['med_dias_3000']:4.1f}d) | {r['surv_pct']:4.1f}% | {r['meta_20x_pct']:6.1f}%")
+    print("=" * 116)
+    print(f"[TIEMPO TOTAL KAIZEN v67.2 EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/kaizen_v67_3_expansion_ram.py` *(9,368 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data" / "portafolio_7_activos"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex.indicators import perm_entropy
+from estudio_probabilidad_grafica.simulacion_7_activos_v66 import PIP_SIZE, simular_portafolio_completo
+
+TOP5_SYMS = ("GOLD", "CADJPY", "EURJPY", "CHFJPY", "GBPJPY")
+
+def calcular_hurst_rapido(series_cl: np.ndarray, ventana: int = 64) -> np.ndarray:
+    """Calcula Exponente de Hurst rolling (H > 0.52 = tendencia persistente, H < 0.48 = reversion)."""
+    n = len(series_cl)
+    hurst = np.full(n, 0.50, dtype=float)
+    log_p = np.log(series_cl)
+    lags = np.array([2, 4, 8, 16], dtype=float)
+    log_lags = np.log(lags)
+    x_mean = np.mean(log_lags)
+    x_var = np.sum((log_lags - x_mean) ** 2)
+
+    for i in range(ventana, n):
+        seg = log_p[i - ventana : i]
+        taus = [np.std(seg[int(lag):] - seg[:-int(lag)]) for lag in lags]
+        if min(taus) <= 1e-12:
+            continue
+        y = np.log(taus)
+        slope = np.sum((log_lags - x_mean) * (y - np.mean(y))) / x_var
+        hurst[i] = float(np.clip(slope, 0.10, 0.90))
+    return hurst
+
+def preparar_features_cuantitativas(df: pd.DataFrame, p_corto: int, p_largo: int) -> pd.DataFrame:
+    df = df.copy().sort_values("date").reset_index(drop=True)
+    cl, hi, lo, op = df["close"], df["high"], df["low"], df["open"]
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    df["atr14"] = tr.rolling(14).mean()
+    df["atr60"] = tr.rolling(60).mean()
+    df["ef"] = cl.ewm(span=20).mean()
+    df["es"] = cl.ewm(span=50).mean()
+    df["e200"] = cl.ewm(span=200).mean()
+    df["snr"] = (df["ef"] - df["es"]).abs() / cl.diff().rolling(20).std().replace(0, 1e-9)
+    df["ker"] = (cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)
+
+    # Cono EWMA + Z-Score de 2 horas (8 velas)
+    df["r"] = np.log(cl / cl.shift(1))
+    df["sig_ewma"] = df["r"].ewm(span=60, adjust=False).std(bias=False)
+    df["rc"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(p_corto)) - 1.0)
+    df["rl"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(p_largo)) - 1.0)
+    ret_8 = np.log(cl / cl.shift(8))
+    df["z_8"] = (ret_8 / (df["sig_ewma"] * np.sqrt(8.0)).replace(0, np.nan)).fillna(0.0)
+
+    # Flujo de Presion Compradora/Vendedora (VPIN proxy basado en cuerpo vs rango)
+    rango_vela = (hi - lo).replace(0, np.nan)
+    presion_vela = ((cl - lo) / rango_vela).fillna(0.5)
+    df["flujo_buy"] = presion_vela.rolling(8).mean().fillna(0.5)
+
+    # Exponente de Hurst rolling
+    df["hurst"] = calcular_hurst_rapido(cl.values, ventana=64)
+
+    # RSI14
+    delta = cl.diff()
+    up = delta.clip(lower=0).rolling(14).mean()
+    dn = (-delta.clip(upper=0)).rolling(14).mean().replace(0, 1e-9)
+    df["rsi14"] = 100.0 - (100.0 / (1.0 + up / dn))
+    df["max96"] = hi.shift(1).rolling(96).max()
+    df["min96"] = lo.shift(1).rolling(96).min()
+    return df
+
+def construir_canales_expansion(usar_hurst_vpin: bool, ampliar_horario_y_reversion: bool) -> dict:
+    canales_out = {}
+    h_ini_glob = 1 if ampliar_horario_y_reversion else 6
+    h_fin_glob = 21 if ampliar_horario_y_reversion else 16
+
+    for sym in TOP5_SYMS:
+        pip_sz = PIP_SIZE[sym]
+        m15 = preparar_features_cuantitativas(pd.read_parquet(DATA_DIR / f"{sym}_M15.parquet"), 8, 32)
+        m15["ent"] = perm_entropy(m15["close"], 30)
+
+        sens_tend = []
+        sens_rev = []
+        min_pips = 14.0 if sym in ("GOLD", "GBPJPY") else 9.0
+
+        for i in range(210, len(m15) - 45):
+            dt = m15["date"].iloc[i]
+            if not (0 <= dt.weekday() <= 4 and h_ini_glob <= dt.hour < h_fin_glob):
+                continue
+            if dt.weekday() == 4 and dt.hour >= 16:
+                continue
+
+            atr14, atr60 = float(m15["atr14"].iloc[i]), float(m15["atr60"].iloc[i])
+            if np.isnan(atr14) or (atr14 / pip_sz) < min_pips:
+                continue
+
+            ker, ent = float(m15["ker"].iloc[i]), float(m15["ent"].iloc[i])
+            c_act, o_act = float(m15["close"].iloc[i]), float(m15["open"].iloc[i])
+            ef, es, e200, snr = float(m15["ef"].iloc[i]), float(m15["es"].iloc[i]), float(m15["e200"].iloc[i]), float(m15["snr"].iloc[i])
+            rsi = float(m15["rsi14"].iloc[i])
+            hurst = float(m15["hurst"].iloc[i])
+            flujo = float(m15["flujo_buy"].iloc[i])
+            z8 = float(m15["z_8"].iloc[i])
+
+            # 1. Canal Tendencial M15 (con filtro opcional Hurst > 0.51 + Flujo VPIN >= 0.55)
+            if (atr14 / max(1e-9, atr60)) > 1.15 and ent <= 0.96 and ker >= 0.25 and abs(ef - es) >= 0.14 * atr14 and snr >= 0.72:
+                sig = 1 if (ef > es and c_act > e200 and c_act > o_act and rsi >= 54.0) else (-1 if (ef < es and c_act < e200 and c_act < o_act and rsi <= 46.0) else 0)
+                if sig != 0:
+                    ok_hv = True
+                    if usar_hurst_vpin:
+                        ok_hv = (hurst >= 0.51) and ((sig == 1 and flujo >= 0.54) or (sig == -1 and flujo <= 0.46))
+                    if ok_hv:
+                        r24 = (sig == 1 and c_act > float(m15["max96"].iloc[i])) or (sig == -1 and c_act < float(m15["min96"].iloc[i]))
+                        sens_tend.append({
+                            "idx": i, "date": dt, "sym": sym, "ses": "EXP", "sig": sig,
+                            "p0": c_act, "atr14": atr14, "mult": 1.25, "r24": r24,
+                            "rc": float(m15["rc"].iloc[i]), "rl": float(m15["rl"].iloc[i])
+                        })
+
+            # 2. Nuevo Canal de Reversion Estadistica en Extremos del Cono (|z_8| >= 2.10 + Hurst < 0.50)
+            if ampliar_horario_y_reversion and abs(z8) >= 2.10 and hurst <= 0.50:
+                sig_r = -1 if (z8 >= 2.10 and rsi >= 68.0 and c_act < o_act) else (1 if (z8 <= -2.10 and rsi <= 32.0 and c_act > o_act) else 0)
+                if sig_r != 0:
+                    sens_rev.append({
+                        "idx": i, "date": dt, "sym": sym, "ses": "REV_CONO", "sig": sig_r,
+                        "p0": c_act, "atr14": atr14, "mult": 1.0, "r24": False,
+                        "rc": float(m15["rc"].iloc[i]), "rl": float(m15["rl"].iloc[i])
+                    })
+
+        canales_out[f"{sym}_M15_TEND"] = (m15, sens_tend)
+        if ampliar_horario_y_reversion:
+            canales_out[f"{sym}_M15_CONO_REV"] = (m15, sens_rev)
+
+        # 3. Canal M5 Apertura Ampliada (Londres + NY + Tokio)
+        m5 = preparar_features_cuantitativas(pd.read_parquet(DATA_DIR / f"{sym}_M5.parquet"), 24, 96)
+        m5["max72"] = m5["high"].shift(1).rolling(72).max()
+        m5["min72"] = m5["low"].shift(1).rolling(72).min()
+        sens_m5 = []
+        for i in range(210, len(m5) - 45):
+            dt = m5["date"].iloc[i]
+            if not (0 <= dt.weekday() <= 4 and h_ini_glob <= dt.hour < h_fin_glob):
+                continue
+            atr14, atr60 = float(m5["atr14"].iloc[i]), float(m5["atr60"].iloc[i])
+            ker, snr = float(m5["ker"].iloc[i]), float(m5["snr"].iloc[i])
+            if np.isnan(atr14) or (atr14 / pip_sz) < (min_pips * 0.55) or (atr14 / max(1e-9, atr60)) <= 1.20 or ker < 0.34 or snr < 0.92:
+                continue
+            c_ult, ef, es, e200 = float(m5["close"].iloc[i]), float(m5["ef"].iloc[i]), float(m5["es"].iloc[i]), float(m5["e200"].iloc[i])
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > float(m5["max72"].iloc[i])) else (-1 if (ef < es and c_ult < e200 and c_ult < float(m5["min72"].iloc[i])) else 0)
+            if sig != 0:
+                if usar_hurst_vpin:
+                    h5, f5 = float(m5["hurst"].iloc[i]), float(m5["flujo_buy"].iloc[i])
+                    if not (h5 >= 0.51 and ((sig == 1 and f5 >= 0.54) or (sig == -1 and f5 <= 0.46))):
+                        continue
+                sens_m5.append({
+                    "idx": i, "date": dt, "sym": sym, "ses": "M5_EXP", "sig": sig,
+                    "p0": c_ult, "atr14": atr14, "mult": 1.35, "r24": True,
+                    "rc": float(m5["rc"].iloc[i]), "rl": float(m5["rl"].iloc[i])
+                })
+        canales_out[f"{sym}_M5_EXP"] = (m5, sens_m5)
+
+    return canales_out
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    experimentos = [
+        ("E0_Horario_Base_Sin_Hurst_VPIN", False, False),
+        ("E1_Horario_Base + Hurst + VPIN", True,  False),
+        ("E2_20h_Dia + Hurst + VPIN + ConoRev", True, True),
+    ]
+
+    print("=" * 114)
+    print(" KAIZEN v67.3 EN RAM: MAS TRADES + MAYOR WIN RATE (HURST + VPIN + EXPANSION 20H + REVERSION CONO)")
+    print("=" * 114)
+    print(" Variante                             | Trades | WinRate |   PF | Expectancy | Suma_R   | Surv% | Meta20x% | Med_Dias")
+    print("-" * 114)
+
+    for nom, uhv, amp in experimentos:
+        c_dict = construir_canales_expansion(uhv, amp)
+        r = simular_portafolio_completo(c_dict, "V2_ModB_Hibrido_Acotado")
+        print(f" {nom:36s} | {r['trades']:6d} | {r['wr']:6.1f}% | {r['pf']:4.2f} | {r['exp_r']:+9.3f}R | "
+              f"{r['suma_r']:+8.1f}R | {r['surv_pct']:4.1f}% | {r['meta_20x_pct']:7.1f}% | {r['med_d']:6.1f} d")
+    print("=" * 114)
+    print(f"[TIEMPO TOTAL KAIZEN v67.3 EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/kaizen_v67_4_hibrido_asimetrico.py` *(5,551 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from estudio_probabilidad_grafica.simulacion_7_activos_v66 import PIP_SIZE, extraer_senales_portafolio
+from estudio_probabilidad_grafica.kaizen_v67_2_ram import evaluar_boveda_y_20x
+
+def simular_hibrido_asimetrico(canales_top5: dict, pct_cierre_tp1: float, gatillo_tp1_r: float, con_piramide_segura: bool) -> pd.DataFrame:
+    eventos = []
+    for cname, (df_tf, sens) in canales_top5.items():
+        hi = df_tf["high"].values
+        lo = df_tf["low"].values
+        cl = df_tf["close"].values
+        dates = df_tf["date"].values
+        cooldown = 0
+
+        for s in sens:
+            i = s["idx"]
+            if i < cooldown or (i + 40) >= len(df_tf):
+                continue
+
+            sym = s["sym"]
+            pip_sz = PIP_SIZE[sym]
+            p0, atr, sig = s["p0"], s["atr14"], s["sig"]
+
+            sl_d = max(10.0 * pip_sz, min(3.50 * atr, max(1.75 * atr, s["rc"])))
+            esc = min(1.25, max(0.80, (s["rl"] / max(1e-9, sl_d)) / 2.20))
+            g1, g2, g3 = gatillo_tp1_r * esc, 2.00 * esc, 3.20 * esc
+
+            sl_px = p0 - sig * sl_d
+            tp1_px = p0 + sig * (g1 * sl_d)
+            tp2_px = p0 + sig * (g2 * sl_d)
+            tp3_px = p0 + sig * (g3 * sl_d)
+
+            tramos = [[p0, sl_px, 1.00]]
+            pnl_r = -0.05
+            t1_ok = t2_ok = False
+            dur = 40
+
+            for k in range(1, 41):
+                hk, lk, ck = float(hi[i + k]), float(lo[i + k]), float(cl[i + k])
+
+                vivos = []
+                for p_in, sl_t, peso in tramos:
+                    if (sig == 1 and lk <= sl_t) or (sig == -1 and hk >= sl_t):
+                        pnl_r += peso * (sig * (sl_t - p_in) / sl_d - 0.03)
+                    else:
+                        vivos.append([p_in, sl_t, peso])
+                tramos = vivos
+                if not tramos:
+                    dur = k
+                    break
+
+                if k >= 12 and not t1_ok:
+                    flot = sum(peso * (sig * (ck - p_in) / sl_d) for p_in, _, peso in tramos)
+                    if flot < 0:
+                        pnl_r += flot - 0.03 * sum(x[2] for x in tramos)
+                        dur = k
+                        break
+
+                if not t1_ok and ((sig == 1 and hk >= tp1_px) or (sig == -1 and lk <= tp1_px)):
+                    t1_ok = True
+                    pnl_r += pct_cierre_tp1 * (g1 - 0.03)
+                    tramos[0][2] = 1.00 - pct_cierre_tp1
+                    be1 = p0 + sig * (0.15 * sl_d)
+                    tramos[0][1] = be1
+                    if con_piramide_segura:
+                        tramos.append([ck, be1, 1.00])
+
+                if t1_ok and not t2_ok and ((sig == 1 and hk >= tp2_px) or (sig == -1 and lk <= tp2_px)):
+                    t2_ok = True
+                    sl_2 = p0 + sig * (1.10 * sl_d)
+                    for tr in tramos:
+                        cierre_p = tr[2] * 0.35
+                        pnl_r += cierre_p * (sig * (tp2_px - tr[0]) / sl_d - 0.03)
+                        tr[2] -= cierre_p
+                        tr[1] = max(tr[1], sl_2) if sig == 1 else min(tr[1], sl_2)
+
+                if t2_ok and ((sig == 1 and hk >= tp3_px) or (sig == -1 and lk <= tp3_px)):
+                    for tr in tramos:
+                        pnl_r += tr[2] * (sig * (tp3_px - tr[0]) / sl_d - 0.03)
+                    dur = k
+                    break
+
+                if t2_ok:
+                    cand = ck - sig * (0.55 * atr)
+                    for tr in tramos:
+                        tr[1] = max(tr[1], cand) if sig == 1 else min(tr[1], cand)
+            else:
+                ck_f = float(cl[i + 40])
+                for tr in tramos:
+                    pnl_r += tr[2] * (sig * (ck_f - tr[0]) / sl_d - 0.03)
+
+            eventos.append({
+                "date_in": pd.Timestamp(dates[i]),
+                "sym": sym,
+                "p_tp1": 0.52,
+                "pnl_r": pnl_r,
+            })
+            cooldown = i + max(4, dur // 2)
+
+    return pd.DataFrame(eventos).sort_values("date_in").reset_index(drop=True)
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    canales = extraer_senales_portafolio()
+    top5 = {k: v for k, v in canales.items() if any(k.startswith(s) for s in ("GOLD_", "CADJPY_", "EURJPY_", "CHFJPY_", "GBPJPY_"))}
+
+    configs = [
+        ("H1_Parcial25%_TP1(0.85R) + BE (Sin Pyr)", 0.25, 0.85, False),
+        ("H2_Parcial30%_TP1(0.85R) + BE + 1PyrSegura", 0.30, 0.85, True),
+        ("H3_Parcial20%_TP1(0.95R) + BE + 1PyrSegura", 0.20, 0.95, True),
+    ]
+
+    print("=" * 114)
+    print(" KAIZEN v67.4 EN RAM: HIBRIDO ASIMETRICO (ALTA TASA DE ACIERTO + COLAS LARGAS + BOVEDA $3,000)")
+    print("=" * 114)
+    print(" Configuracion                            | Trades | WinRate |   PF | Expectancy | Suma_R  | Retiro$3K% (Med) | Surv% | Meta20x%")
+    print("-" * 114)
+    for nom, pct1, g1, pyr in configs:
+        df_h = simular_hibrido_asimetrico(top5, pct1, g1, pyr)
+        r = evaluar_boveda_y_20x(df_h, False)
+        print(f" {nom:40s} | {r['trades']:6d} | {r['wr']:6.1f}% | {r['pf']:4.2f} | {r['exp_r']:+9.3f}R | "
+              f"{r['suma_r']:+7.1f}R | {r['rescate_3000_pct']:5.1f}% ({r['med_dias_3000']:4.1f}d) | {r['surv_pct']:4.1f}% | {r['meta_20x_pct']:6.1f}%")
+    print("=" * 114)
+    print(f"[TIEMPO TOTAL KAIZEN v67.4 EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
 ```
 
 ---
@@ -5274,6 +6371,405 @@ if __name__ == "__main__":
     diagnostico_multiactivo(activos)
     if "USDJPY" in activos:
         probar_filtro_cono_correcto(activos["USDJPY"])
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/simulacion_7_activos_v66.py` *(16,988 bytes)*
+
+```py
+﻿import sys
+import time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data" / "portafolio_7_activos"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from xm_forex.indicators import perm_entropy
+
+PIP_SIZE = {
+    "GOLD": 0.10, "SILVER": 0.01, "USDJPY": 0.01,
+    "EURJPY": 0.01, "GBPJPY": 0.01, "CHFJPY": 0.01, "CADJPY": 0.01,
+}
+
+def _prep_df(df: pd.DataFrame, span_ewma: int, p_corto: int, p_largo: int) -> pd.DataFrame:
+    df = df.copy().sort_values("date").reset_index(drop=True)
+    cl, hi, lo = df["close"], df["high"], df["low"]
+    tr = np.maximum(hi - lo, np.maximum((hi - cl.shift(1)).abs(), (lo - cl.shift(1)).abs()))
+    df["atr14"] = tr.rolling(14).mean()
+    df["atr60"] = tr.rolling(60).mean()
+    df["ef"] = cl.ewm(span=20).mean()
+    df["es"] = cl.ewm(span=50).mean()
+    df["e200"] = cl.ewm(span=200).mean()
+    df["snr"] = (df["ef"] - df["es"]).abs() / cl.diff().rolling(20).std().replace(0, 1e-9)
+    df["ker"] = (cl - cl.shift(10)).abs() / (cl - cl.shift(1)).abs().rolling(10).sum().replace(0, 1e-9)
+    df["r"] = np.log(cl / cl.shift(1))
+    df["sig_ewma"] = df["r"].ewm(span=span_ewma, adjust=False).std(bias=False)
+    df["rc"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(p_corto)) - 1.0)
+    df["rl"] = cl * (np.exp(1.0 * df["sig_ewma"] * np.sqrt(p_largo)) - 1.0)
+    return df
+
+def extraer_senales_portafolio() -> dict[str, tuple[pd.DataFrame, list[dict]]]:
+    """Extrae los 27 canales exactos de evaluar_m15_base() y evaluar_canales_paralelos() sobre los 7 activos."""
+    canales_out: dict[str, tuple[pd.DataFrame, list[dict]]] = {}
+
+    # 1. M15_BASE (12 combinaciones simbolo-sesion)
+    m15_specs = [
+        ("GOLD",   15.0, "LON", 6,  11, 0.00, 0.26),
+        ("EURJPY", 10.0, "LON", 7,  11, 0.95, 0.26),
+        ("GBPJPY", 14.0, "LON", 7,  11, 0.95, 0.26),
+        ("CHFJPY", 10.0, "LON", 7,  11, 1.00, 0.26),
+        ("CADJPY", 10.0, "LON", 7,  11, 1.00, 0.26),
+        ("USDJPY", 10.0, "NY",  12, 16, 0.00, 0.26),
+        ("GOLD",   15.0, "NY",  12, 16, 0.00, 0.26),
+        ("EURJPY", 10.0, "JNY", 12, 16, 1.20, 0.30),
+        ("GBPJPY", 14.0, "JNY", 12, 16, 1.20, 0.30),
+        ("CHFJPY", 10.0, "JNY", 12, 16, 1.25, 0.30),
+        ("CADJPY", 10.0, "JNY", 12, 16, 1.25, 0.30),
+        ("SILVER", 12.0, "SLV", 6,  15, 0.00, 0.26),
+    ]
+
+    cache_m15 = {}
+    mapa_d1_all = {}
+    for sym in PIP_SIZE:
+        d1 = pd.read_parquet(DATA_DIR / f"{sym}_D1.parquet")
+        tr1 = np.maximum(d1["high"] - d1["low"], np.maximum((d1["high"] - d1["close"].shift(1)).abs(), (d1["low"] - d1["close"].shift(1)).abs()))
+        d1["ratio_d1"] = (tr1.rolling(14).mean() / tr1.rolling(60).mean().replace(0, np.nan)).shift(1).fillna(1.0)
+        mapa_d1_all[sym] = dict(zip(d1["date"].dt.normalize(), d1["ratio_d1"]))
+
+        m15 = _prep_df(pd.read_parquet(DATA_DIR / f"{sym}_M15.parquet"), 60, 8, 32)
+        m15["ent"] = perm_entropy(m15["close"], 30)
+        delta = m15["close"].diff()
+        m15["rsi14"] = 100.0 - (100.0 / (1.0 + delta.clip(lower=0).rolling(14).mean() / (-delta.clip(upper=0)).rolling(14).mean().replace(0, 1e-9)))
+        m15["max96"] = m15["high"].shift(1).rolling(96).max()
+        m15["min96"] = m15["low"].shift(1).rolling(96).min()
+        cache_m15[sym] = m15
+
+    for sym, min_pips, ses, h_ini, h_fin, min_snr_ex, ker_ex in m15_specs:
+        m15 = cache_m15[sym]
+        pip_sz = PIP_SIZE[sym]
+        sens = []
+        for i in range(210, len(m15) - 45):
+            dt = m15["date"].iloc[i]
+            if not (0 <= dt.weekday() <= 3 and h_ini <= dt.hour < h_fin):
+                continue
+            if mapa_d1_all[sym].get(dt.normalize(), 1.0) < 0.60:
+                continue
+            atr14, atr60 = float(m15["atr14"].iloc[i]), float(m15["atr60"].iloc[i])
+            if np.isnan(atr14) or (atr14 / pip_sz) < min_pips or (atr14 / max(1e-9, atr60)) <= 1.18:
+                continue
+            ker, ent = float(m15["ker"].iloc[i]), float(m15["ent"].iloc[i])
+            c_act, o_act = float(m15["close"].iloc[i]), float(m15["open"].iloc[i])
+            if ent > 0.96 or ker < ker_ex or abs(c_act - o_act) / max(1e-9, atr14) > 0.85:
+                continue
+            ef, es, e200, snr = float(m15["ef"].iloc[i]), float(m15["es"].iloc[i]), float(m15["e200"].iloc[i]), float(m15["snr"].iloc[i])
+            req_snr = max(min_snr_ex, (0.65 if ker >= 0.35 else 0.80)) + 0.03
+            if dt.weekday() == 0:
+                req_snr = max(req_snr, 0.98)
+            if abs(ef - es) < 0.15 * atr14 or snr < req_snr:
+                continue
+            sig = 1 if (ef > es and c_act > e200 and c_act > o_act) else (-1 if (ef < es and c_act < e200 and c_act < o_act) else 0)
+            rsi = float(m15["rsi14"].iloc[i])
+            if sig == 0 or (sig == 1 and rsi < 55.0) or (sig == -1 and rsi > 45.0):
+                continue
+            r24 = (sig == 1 and c_act > float(m15["max96"].iloc[i])) or (sig == -1 and c_act < float(m15["min96"].iloc[i]))
+            mult = (1.35 if r24 else 1.0) * (1.25 if snr >= 1.10 else 1.0)
+            sens.append({"idx": i, "date": dt, "sym": sym, "ses": ses, "sig": sig, "p0": c_act, "atr14": atr14, "mult": mult, "r24": r24, "rc": float(m15["rc"].iloc[i]), "rl": float(m15["rl"].iloc[i])})
+        canales_out[f"{sym}_M15_{ses}"] = (m15, sens)
+
+    # 2. Canales Paralelos (15 combinaciones: M5_APER, M30_CONT, H1_TEND)
+    par_specs = [
+        ("M5_APER",  "M5", 72, "GOLD",    6,  8,  8.0, 0.35, 0.90, "LON", 24, 96),
+        ("M5_APER",  "M5", 72, "USDJPY", 12, 14,  5.0, 0.35, 0.90, "NY",  24, 96),
+        ("M5_APER",  "M5", 72, "SILVER",  7, 10,  8.0, 0.35, 0.90, "SLV", 24, 96),
+        ("M5_APER",  "M5", 72, "EURJPY",  7,  9,  6.0, 0.35, 1.00, "LON", 24, 96),
+        ("M5_APER",  "M5", 72, "GBPJPY",  7,  9,  8.0, 0.35, 1.00, "LON", 24, 96),
+        ("M5_APER",  "M5", 72, "CHFJPY",  7,  9,  6.0, 0.35, 1.00, "LON", 24, 96),
+        ("M5_APER",  "M5", 72, "CADJPY",  7,  9,  6.0, 0.35, 1.00, "LON", 24, 96),
+        ("M30_CONT", "H1", 24, "GOLD",    8, 12, 22.0, 0.35, 0.95, "LON",  2,  8),
+        ("M30_CONT", "H1", 24, "USDJPY", 13, 17, 15.0, 0.35, 0.95, "NY",   2,  8),
+        ("M30_CONT", "H1", 24, "EURJPY",  8, 12, 12.0, 0.35, 1.00, "LON",  2,  8),
+        ("M30_CONT", "H1", 24, "GBPJPY",  8, 12, 16.0, 0.35, 1.00, "LON",  2,  8),
+        ("M30_CONT", "H1", 24, "CHFJPY",  8, 12, 12.0, 0.35, 1.00, "LON",  2,  8),
+        ("M30_CONT", "H1", 24, "CADJPY",  8, 12, 12.0, 0.35, 1.00, "LON",  2,  8),
+        ("H1_TEND",  "H1", 24, "GOLD",    7, 17, 30.0, 0.35, 1.00, "ALL",  2,  8),
+        ("H1_TEND",  "H1", 24, "USDJPY",  7, 17, 20.0, 0.35, 1.00, "ALL",  2,  8),
+    ]
+
+    cache_tf = {}
+    for cname, tf_code, m24, sym, h_ini, h_fin, min_pips, ker_m, snr_m, ses, pc, pl in par_specs:
+        key_c = (sym, tf_code)
+        if key_c not in cache_tf:
+            df_t = _prep_df(pd.read_parquet(DATA_DIR / f"{sym}_{tf_code}.parquet"), 60, pc, pl)
+            df_t["max24"] = df_t["high"].shift(1).rolling(m24).max()
+            df_t["min24"] = df_t["low"].shift(1).rolling(m24).min()
+            cache_tf[key_c] = df_t
+        df_t = cache_tf[key_c]
+        pip_sz = PIP_SIZE[sym]
+        sens = []
+        for i in range(210, len(df_t) - 45):
+            dt = df_t["date"].iloc[i]
+            if not (0 <= dt.weekday() <= 3 and h_ini <= dt.hour < h_fin):
+                continue
+            atr14, atr60 = float(df_t["atr14"].iloc[i]), float(df_t["atr60"].iloc[i])
+            ker, snr = float(df_t["ker"].iloc[i]), float(df_t["snr"].iloc[i])
+            if np.isnan(atr14) or (atr14 / pip_sz) < min_pips or (atr14 / max(1e-9, atr60)) <= 1.20 or ker < ker_m or snr < snr_m:
+                continue
+            c_ult, ef, es, e200 = float(df_t["close"].iloc[i]), float(df_t["ef"].iloc[i]), float(df_t["es"].iloc[i]), float(df_t["e200"].iloc[i])
+            sig = 1 if (ef > es and c_ult > e200 and c_ult > float(df_t["max24"].iloc[i])) else (-1 if (ef < es and c_ult < e200 and c_ult < float(df_t["min24"].iloc[i])) else 0)
+            if sig != 0:
+                sens.append({"idx": i, "date": dt, "sym": sym, "ses": ses, "sig": sig, "p0": c_ult, "atr14": atr14, "mult": 1.35 * 1.25, "r24": True, "rc": float(df_t["rc"].iloc[i]), "rl": float(df_t["rl"].iloc[i])})
+        canales_out[f"{sym}_{cname}"] = (df_t, sens)
+
+    return canales_out
+
+def simular_portafolio_completo(canales_out: dict[str, tuple[pd.DataFrame, list[dict]]], modo: str) -> dict:
+    """Simula cronologicamente los 7 activos y 27 canales con todas las reglas de capital de v66.2."""
+    todos_eventos = []
+
+    for cname, (df_tf, sens) in canales_out.items():
+        hi = df_tf["high"].values
+        lo = df_tf["low"].values
+        cl = df_tf["close"].values
+        dates = df_tf["date"].values
+        cooldown_idx = 0
+
+        for s in sens:
+            i = s["idx"]
+            if i < cooldown_idx or (i + 40) >= len(df_tf):
+                continue
+
+            sym = s["sym"]
+            pip_sz = PIP_SIZE[sym]
+            p0, atr, sig = s["p0"], s["atr14"], s["sig"]
+
+            if modo == "V0_v66_Estatico":
+                sl_d = max(10.0 * pip_sz, 2.75 * atr)
+                g1, g2, g3 = 0.75, 2.00, 3.20
+            else:
+                sl_d = max(10.0 * pip_sz, min(3.50 * atr, max(1.75 * atr, s["rc"])))
+                esc = min(1.25, max(0.80, (s["rl"] / max(1e-9, sl_d)) / 2.20))
+                g1, g2, g3 = 0.75 * esc, 2.00 * esc, 3.20 * esc
+
+            sl_m = p0 - sig * sl_d
+            posiciones = [[p0, sl_m, 1.0]]
+            pnl_r = -0.05  # spread/friccion
+            pyr1 = pyr2 = pyr3 = False
+            dur = 40
+
+            for k in range(1, 41):
+                hk, lk, ck = float(hi[i + k]), float(lo[i + k]), float(cl[i + k])
+                vivas = []
+                for p_in, sl_p, peso in posiciones:
+                    if (sig == 1 and lk <= sl_p) or (sig == -1 and hk >= sl_p):
+                        pnl_r += peso * (sig * (sl_p - p_in) / sl_d) - 0.03 * peso
+                    else:
+                        vivas.append([p_in, sl_p, peso])
+                posiciones = vivas
+                if not posiciones:
+                    dur = k
+                    break
+
+                if k >= 12:
+                    flot = sum(peso * (sig * (ck - p_in) / sl_d) for p_in, _, peso in posiciones)
+                    if flot < 0:
+                        pnl_r += flot - 0.03 * sum(x[2] for x in posiciones)
+                        dur = k
+                        break
+
+                r_act = sig * ((hk if sig == 1 else lk) - p0) / sl_d
+                if r_act >= g1 and not pyr1:
+                    pyr1 = True
+                    be1 = p0 + sig * 0.15 * sl_d
+                    for pos in posiciones:
+                        pos[1] = max(pos[1], be1) if sig == 1 else min(pos[1], be1)
+                    posiciones.append([ck, be1, 2.20])
+                if r_act >= g2 and not pyr2:
+                    pyr2 = True
+                    be2 = p0 + sig * 1.35 * sl_d
+                    for pos in posiciones:
+                        pos[1] = max(pos[1], be2) if sig == 1 else min(pos[1], be2)
+                    posiciones.append([ck, be2, 1.50])
+                if r_act >= g3 and not pyr3:
+                    pyr3 = True
+                    be3 = p0 + sig * 2.60 * sl_d
+                    for pos in posiciones:
+                        pos[1] = max(pos[1], be3) if sig == 1 else min(pos[1], be3)
+                    posiciones.append([ck, be3, 1.00])
+                if r_act >= 2.20:
+                    tr_m = 0.35 if r_act >= 4.20 else (0.55 if r_act >= 3.20 else 0.80)
+                    cand = ck - sig * tr_m * atr
+                    for pos in posiciones:
+                        pos[1] = max(pos[1], cand) if sig == 1 else min(pos[1], cand)
+            else:
+                ck_f = float(cl[i + 40])
+                pnl_r += sum(peso * (sig * (ck_f - p_in) / sl_d - 0.03) for p_in, _, peso in posiciones)
+
+            todos_eventos.append({
+                "date_in": pd.Timestamp(dates[i]),
+                "date_out": pd.Timestamp(dates[i + dur]),
+                "sym": sym,
+                "canal": cname,
+                "ses": s["ses"],
+                "mult": s["mult"],
+                "r24": s["r24"],
+                "pnl_r": pnl_r,
+            })
+            cooldown_idx = i + max(4, dur // 2)
+
+    df_ev = pd.DataFrame(todos_eventos).sort_values("date_in").reset_index(drop=True)
+    r_arr = df_ev["pnl_r"].values
+    wins = r_arr[r_arr > 0]
+    losses = r_arr[r_arr <= 0]
+    wr = len(wins) / max(1, len(r_arr)) * 100.0
+    pf = float(wins.sum() / abs(losses.sum())) if len(losses) > 0 and abs(losses.sum()) > 0 else 99.0
+
+    # Desglose por activo
+    por_sym = {}
+    for sym, grp in df_ev.groupby("sym"):
+        rs = grp["pnl_r"].values
+        ws, ls = rs[rs > 0], rs[rs <= 0]
+        pfs = float(ws.sum() / abs(ls.sum())) if len(ls) > 0 and abs(ls.sum()) > 0 else 99.0
+        por_sym[sym] = (len(rs), len(ws) / len(rs) * 100.0, pfs, float(np.sum(rs)))
+
+    # Simulacion Monte Carlo N=10,000 de escalada $3,000 -> $60,000 MXN con Boveda Pareto + Kelly Bayesiano + Hawkes
+    rng = np.random.default_rng(42)
+    n_ev = len(df_ev)
+    dias_span = max(1.0, (df_ev["date_in"].iloc[-1] - df_ev["date_in"].iloc[0]).total_seconds() / 86400.0)
+    trades_dia = max(0.5, n_ev / dias_span)
+
+    coronados = 0
+    supervivientes = 0
+    dias_20x = []
+
+    for _ in range(10_000):
+        c_ini = 3000.0
+        cart = 3000.0
+        bov = 0.0
+        p1 = p2 = p3 = False
+        rneg = 0
+        p_post = 0.50
+        hawkes = False
+
+        idx_seq = rng.integers(0, n_ev, size=500)
+        for step, idx_e in enumerate(idx_seq, 1):
+            row_r = float(r_arr[idx_e])
+            if not p2:
+                gan = max(0.0, (cart + bov) - c_ini)
+                rk_b = 0.145 + (0.36 - 0.145) * min(1.0, gan / 4000.0)
+            else:
+                rk_b = 0.46 if cart >= 8000.0 else 0.36
+
+            bayes_m = 1.20 if p_post >= 0.58 else (0.75 if p_post < 0.40 else 1.00)
+            hawkes_m = 1.25 if hawkes else 1.00
+            we_m = 0.25 if rneg >= 4 else (0.50 if rneg >= 2 else 1.00)
+            rk_pct = min(0.76, rk_b * 0.75 * bayes_m * hawkes_m * we_m)
+
+            pnl_mxn = cart * rk_pct * row_r
+            cart = max(0.0, cart + pnl_mxn)
+            p_post = 0.75 * p_post + 0.25 * (1.0 if pnl_mxn > 0 else 0.0)
+            hawkes = bool(pnl_mxn >= c_ini * 0.25)
+            rneg = 0 if pnl_mxn > 0 else (rneg + 1)
+
+            if not p1 and cart >= 5000.0:
+                p1 = True
+                bov += 1500.0
+                cart -= 1500.0
+            if p1 and not p2 and cart >= 7000.0:
+                p2 = True
+                bov += 1500.0
+                cart -= 1500.0
+            if p2 and not p3 and cart >= 32000.0:
+                p3 = True
+                bov += 6000.0
+                cart -= 6000.0
+            if cart < 480.0 and bov >= 1000.0:
+                bov -= 1000.0
+                cart += 1000.0
+                rneg = 0
+
+            if (cart + bov) >= 60000.0:
+                coronados += 1
+                supervivientes += 1
+                dias_20x.append(step / trades_dia)
+                break
+            if (cart + bov) < 450.0:
+                break
+        else:
+            supervivientes += 1
+
+    return {
+        "trades": n_ev,
+        "wr": wr,
+        "pf": pf,
+        "exp_r": float(np.mean(r_arr)),
+        "suma_r": float(np.sum(r_arr)),
+        "por_sym": por_sym,
+        "surv_pct": supervivientes / 100.0,
+        "meta_20x_pct": coronados / 100.0,
+        "p25_d": float(np.percentile(dias_20x, 25)) if dias_20x else 999.0,
+        "med_d": float(np.median(dias_20x)) if dias_20x else 999.0,
+        "p75_d": float(np.percentile(dias_20x, 75)) if dias_20x else 999.0,
+    }
+
+if __name__ == "__main__":
+    t0 = time.perf_counter()
+    canales_out = extraer_senales_portafolio()
+    print("=" * 112)
+    print(" SIMULACION PORTAFOLIO COMPLETO 7 ACTIVOS REALES XM (27 CANALES | N=10,000 MONTE CARLO)")
+    print("=" * 112)
+    print(" Variante                 | Trades | WinRate | ProfitFactor | Expectancy | Suma_R   | Surv%  | Meta20x% | P25/Med/P75")
+    print("-" * 112)
+
+    for modo in ("V0_v66_Estatico", "V2_ModB_Hibrido_Acotado"):
+        r = simular_portafolio_completo(canales_out, modo)
+        print(f" {modo:24s} | {r['trades']:6d} | {r['wr']:6.1f}% | {r['pf']:12.2f} | {r['exp_r']:+9.3f}R | "
+              f"{r['suma_r']:+8.1f}R | {r['surv_pct']:5.1f}% | {r['meta_20x_pct']:7.1f}% | "
+              f"{r['p25_d']:4.1f}/{r['med_d']:4.1f}/{r['p75_d']:4.1f}d")
+        print("   Desglose por simbolo:")
+        for sym, (cnt, wrs, pfs, sums) in sorted(r["por_sym"].items()):
+            print(f"     - {sym:7s}: Trades={cnt:4d} | WR={wrs:5.1f}% | PF={pfs:5.2f} | Suma={sums:+7.1f}R")
+        print("-" * 112)
+
+    print(f"[TIEMPO TOTAL SIMULACION 7 ACTIVOS EN RAM]: {(time.perf_counter() - t0):.2f} segundos")
+```
+
+---
+
+### 📄 `estudio_probabilidad_grafica/validar_top5_activos.py` *(1,280 bytes)*
+
+```py
+﻿import sys
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from estudio_probabilidad_grafica.simulacion_7_activos_v66 import extraer_senales_portafolio, simular_portafolio_completo
+
+if __name__ == "__main__":
+    canales = extraer_senales_portafolio()
+    # Filtrar solo los 5 activos con PF > 1.00 validados en RAM
+    top5 = {k: v for k, v in canales.items() if any(k.startswith(s) for s in ("GOLD_", "CADJPY_", "EURJPY_", "CHFJPY_", "GBPJPY_"))}
+    r = simular_portafolio_completo(top5, "V2_ModB_Hibrido_Acotado")
+
+    print("=" * 98)
+    print(" PORTAFOLIO DEPURADO TOP 5 ACTIVOS GANADORES (V2_ModB_Hibrido_Acotado | N=10,000 MONTE CARLO)")
+    print("=" * 98)
+    print(f"  Trades totales:      {r['trades']}")
+    print(f"  Win Rate:            {r['wr']:.1f}%")
+    print(f"  Profit Factor:       {r['pf']:.2f}")
+    print(f"  Expectancy:          {r['exp_r']:+.3f}R por operacion")
+    print(f"  Suma Neta:           {r['suma_r']:+.1f}R")
+    print(f"  Supervivencia MC:    {r['surv_pct']:.1f}%")
+    print(f"  Prob. Meta 20x:      {r['meta_20x_pct']:.1f}% | Mediana: {r['med_d']:.1f} dias (P25={r['p25_d']:.1f}d / P75={r['p75_d']:.1f}d)")
+    print("=" * 98)
 ```
 
 ---
@@ -5766,6 +7262,18 @@ if "%op%"=="4" python run_etapa5.py & pause & goto menu
 if "%op%"=="5" python probar_etapa5.py & pause & goto menu
 if "%op%"=="6" exit /b
 goto menu
+```
+
+---
+
+### 📄 `INICIAR_COPILOTO.bat` *(264 bytes)*
+
+```bat
+@echo off
+title Copiloto Tiempo Real v67.0 (Top 5 + Cono EWMA + Boveda $3,000)
+cd /d "C:\Users\net42\Downloads\XM_Forex_Scanner_Python\XM_Forex_Scanner_Final"
+"C:\Users\net42\AppData\Local\Python\pythoncore-3.14-64\python.exe" "copiloto_tiempo_real_v67.py"
+pause
 ```
 
 ---
@@ -6738,6 +8246,18 @@ LIMITACIONES IMPORTANTES
   "hito_meta_maxima_20x": false,
   "total_extraido_banco_mxn": 0.0,
   "historial_alertas": []
+}
+```
+
+---
+
+### 📄 `logs/copiloto_v67_estado.json` *(97 bytes)*
+
+```json
+{
+  "balance_inicio": 896.6,
+  "alerta_retiro_3000_emitida": false,
+  "ultimas_alertas": {}
 }
 ```
 
