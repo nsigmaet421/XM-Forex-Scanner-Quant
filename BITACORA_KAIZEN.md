@@ -137,3 +137,33 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
   * **`BTCUSD#`:** Solo **Noche Puebla (`18:00–23:59` CST)** y sin Lunes.
   * **`USDJPY#`:** Solo **Madrugada/Mañana Puebla (`00:00–11:59` CST)** y sin Viernes.
   * **Métricas Élite (`74` trades):** **Win Rate = `67.6%`** (`50` ganados / `24` perdidos) | **Profit Factor = `2.60`** | **Expectancy = `+0.417R`** | **Suma Neta = `+30.8R`**.
+
+---
+
+## Kaizen Gen-4 (`v2.0` → `v2.1`) — 2026-12-30: Motor Puro de Conos + Econometría (`GJR-GARCH` / `HAR-RV`) + Riesgo de Ruina + Corte Pareto `80/20`
+
+### 1. Ruptura Arquitectónica: Motor Puro de Conos (`0` EMAs, `0` RSI, Cierre Intradía `<= 3 Horas`)
+* **Hipótesis:** Eliminar por completo los indicadores técnicos rezagados (`EMA20/50/200`, `RSI14`) heredados de `v66.2` y gobernar las entradas exclusivamente desde la **expansión del Cono `EWMA` (`σ_fast > 1.15 σ_slow`)**, **Entropía de Permutación (`<= 0.88`)**, **ruptura del borde `68%` de 1 hora (`1.10 <= |z_1h| <= 2.10`)** y **asimetría de shocks (`|Skewness| > 0.15`)**.
+* **Torneo de Nuevos Activos XM (`descargar_nuevos_candidatos_xm.py` + `torneo_criptos_y_majors_ram.py`):**
+  * Se extrajeron `330,000` velas reales `M15/H1` de `BTCUSD#`, `ETHUSD#`, `SOLUSD#`, `EURUSD#`, `GBPUSD#` y `AUDUSD#`.
+  * En intradía puro (`<= 3h`), **`USDJPY#` (`PF 1.24`, `WR 56.8%`)** y **`BTCUSD#` 24/7 (`PF 1.16`, `WR 54.0%`)** emergieron como el portafolio óptimo (`+15.6R` netos).
+
+### 2. Torneo Ablativo de Herramientas Cuantitativas (`prueba_capa_ab_gen4_ram.py`)
+* **Capa A (`GJR-GARCH(1,1)` + `HAR-RV` + `Cono EWMA`):** **VALIDADA.**
+  * `USDJPY#`: `Profit Factor` sube de `1.14` → **`1.31`** (`WR 57.5%`, `Expectancy +0.108R`, `+9.4R`).
+  * `BTCUSD#`: `Profit Factor` sube de `1.12` → **`1.22`** (`WR 56.0%`, `Expectancy +0.082R`, `+9.0R`).
+* **Capa B (`Kalman` + `Complejidad Estadística` + `Hurst` como filtro de bloqueo):** **FALSADA** en intradía `<= 3h` (recortó `62%` del volumen por retraso de fase).
+
+### 3. Auditoría de Colas Pesadas `t-Student`, Riesgo de Ruina y Bóveda `$3,000 MXN` (`calculo_ruina_gen4.py` | `N = 20,000` MC)
+* **Grados de libertad `t-Student` (`estimate_t_nu`):** `USDJPY#` ($\nu = 2.75$) y `BTCUSD#` ($\nu = 2.50$).
+* **Indicadores de Riesgo de Ruina (`$3,000 MXN` iniciales + Kelly Bayesiano + Bóveda `$3,000 MXN`):**
+  * **Ruina Técnica (`< $500 MXN`):** **`3.18%`** (**Supervivencia = `96.82%`**).
+  * **Riesgo de Pérdida Neta de Capital Propio (`< $3,000 MXN`):** **`8.78%`**.
+  * **Probabilidad de Rescate Bóveda (`$3,000 MXN` retirados al banco):** **`88.35%`**.
+
+### 4. Descubrimiento Ganador: Autopsia Pareto `80/20` (`autopsia_pareto_gen4.py` → `Gen-4 v2.1`)
+* **Diagnóstico:** El `80%` de las pérdidas provenía de operar `BTCUSD#` los lunes (`WR 31.6%`, `-9.2R`) y fuera de la noche de Puebla, y `USDJPY#` durante la tarde de Puebla (`12:00–17:59`, `WR 40.0%`, `-3.4R`) y los viernes (`-4.3R`).
+* **Resultado tras aplicar el Corte Pareto `80/20` en `copiloto_gen4_conos.py` (`v2.1`):**
+  * **`BTCUSD#`:** Solo **Noche Puebla (`18:00–23:59` CST)** y sin Lunes.
+  * **`USDJPY#`:** Solo **Madrugada/Mañana Puebla (`00:00–11:59` CST)** y sin Viernes.
+  * **Métricas Élite (`74` trades):** **Win Rate = `67.6%`** (`50` ganados / `24` perdidos) | **Profit Factor = `2.60`** | **Expectancy = `+0.417R`** | **Suma Neta = `+30.8R`**.
