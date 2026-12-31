@@ -1,7 +1,7 @@
 {
   "schema": "parte_diario_relevo_iso_7_5_v1",
-  "generado_utc": "2026-12-31T22:21:59Z",
-  "generado_puebla": "2026-12-31 16:21:59",
+  "generado_utc": "2026-12-31T22:46:20Z",
+  "generado_puebla": "2026-12-31 16:46:20",
   "cuenta": {
     "login": 346699306,
     "balance": 896.6,
@@ -11,7 +11,7 @@
   "posiciones_abiertas": [],
   "ordenes_pendientes": [],
   "progreso_ml_bitacora": {
-    "total_fotos": 36,
+    "total_fotos": 37,
     "etiquetadas": 0,
     "meta": 50
   },
@@ -33,7 +33,7 @@
     }
   },
   "ultimo_escaneo_resumen": {
-    "timestamp_puebla": "2026-12-31 16:20:35",
+    "timestamp_puebla": "2026-12-31 16:43:12",
     "sesion": "ROLLOVER_BANCARIO_ALERTA",
     "radar_oportunidades": [
       {
@@ -46,15 +46,15 @@
       {
         "symbol": "BTCUSD#",
         "peaje_pct": 2.3,
-        "hurst": 0.61,
-        "z_vwap": 3.18,
-        "signal": "EXTREMO_VWAP"
+        "hurst": 0.621,
+        "z_vwap": 1.42,
+        "signal": "TRENDING"
       },
       {
         "symbol": "ETHUSD#",
         "peaje_pct": 10.3,
-        "hurst": 0.642,
-        "z_vwap": 3.48,
+        "hurst": 0.626,
+        "z_vwap": 1.41,
         "signal": "VETADO_SPREAD"
       },
       {
