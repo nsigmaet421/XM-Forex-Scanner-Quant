@@ -19,6 +19,43 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def motor_historico_blind_walk(sym_clean: str, precio_act: float) -> dict:
+    p_d1 = ROOT_LAB / "data_cache" / f"{sym_clean}_D1.csv"
+    if not p_d1.exists():
+        return {"status": "NO_CACHE"}
+    df_d1 = pd.read_csv(p_d1)
+    if len(df_d1) < 70:
+        return {"status": "INSUFFICIENT_HISTORY"}
+
+    cl_d1 = df_d1["close"].astype(float).values
+    r_5d = np.log(cl_d1[5:] / cl_d1[:-5])
+    q16, q84 = np.percentile(r_5d, [16, 84])
+    q025, q975 = np.percentile(r_5d, [2.5, 97.5])
+
+    s_d1 = pd.Series(cl_d1)
+    z_hist = ((s_d1 - s_d1.rolling(50).mean()) / s_d1.rolling(50).std()).values
+    z_act = float(z_hist[-1])
+
+    idx_sim = [i for i in range(50, len(cl_d1) - 10) if abs(z_hist[i] - z_act) < 0.5]
+    if len(idx_sim) >= 10:
+        fut_5d = np.array([(cl_d1[i + 5] / cl_d1[i] - 1.0) * 100.0 for i in idx_sim])
+        prob_up = float((fut_5d > 0).mean() * 100.0)
+        med_ret = float(np.median(fut_5d))
+        n_muestras = len(idx_sim)
+    else:
+        prob_up = float((r_5d > 0).mean() * 100.0)
+        med_ret = float(np.median((np.exp(r_5d) - 1.0) * 100.0))
+        n_muestras = len(r_5d)
+
+    return {
+        "d1_bars_used": int(len(df_d1)),
+        "analogos_n": int(n_muestras),
+        "cono_5d_68pct": [round(precio_act * float(np.exp(q16)), 2), round(precio_act * float(np.exp(q84)), 2)],
+        "cono_5d_95pct": [round(precio_act * float(np.exp(q025)), 2), round(precio_act * float(np.exp(q975)), 2)],
+        "prob_alcista_5d_pct": round(prob_up, 1),
+        "retorno_mediano_5d_pct": round(med_ret, 2),
+    }
+
 def analizar_horizonte_macro(df_d1: pd.DataFrame, precio_act: float) -> dict:
     cl = df_d1["close"].astype(float)
     hi = df_d1["high"].astype(float)
@@ -428,7 +465,7 @@ def main() -> None:
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
-            "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {}, "prado_ffd_cusum": ffd_cusum,
+            "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {}, "blind_walk_historical_5d": motor_historico_blind_walk(sym.replace("#", ""), float(tk.bid)), "prado_ffd_cusum": ffd_cusum,
             "liquidity_vwap": liq_data,
             "volume_profile_m5": poc_m5_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
@@ -451,7 +488,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.5_macro_horizon",
+        "schema_version": "quant_desk_ia_v2.6_full_stack_blindwalk",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"), "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
