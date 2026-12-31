@@ -8,3 +8,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2026-12-31T23:30:30Z,Breakeven temprano (+0.85R/+1.35R) en GOLD# SHORT OOS,GOLD#,0.61,-0.196,VETADO
 2026-12-31T23:36:31Z,GOLD# SHORT v2.0 (+Kontoyiannis LZ<0.85 y RVOL>0.90x OOS),GOLD#,2.19,0.43,APROBADO
 2026-12-31T23:41:00Z,Lista Blanca 6 Activos Rupturas H1 (10k MC OOS EWMA),MULTI_6,2.22,0.381,APROBADO
+2026-12-31T23:45:11Z,"Linea 2 Reversion H1 (Hurst<0.48, |Z50|>=2.0, 10k OOS)",MULTI_8,0.79,-0.114,VETADO
