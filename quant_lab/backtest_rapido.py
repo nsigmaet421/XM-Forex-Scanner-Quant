@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import MetaTrader5 as mt5
 
-ACTIVOS_TEST = ["USDJPY#", "EURJPY#", "GBPJPY#", "GOLD#", "BTCUSD#", "ETHUSD#", "EURUSD#", "AUDUSD#"]
+ACTIVOS_TEST = ["USDJPY#", "EURJPY#", "GBPJPY#", "CHFJPY#", "CADJPY#", "GOLD#", "BTCUSD#", "ETHUSD#", "EURUSD#", "AUDUSD#"]
 
 def resolver_simbolo(sym_pref: str) -> str | None:
     for s in (sym_pref, sym_pref.replace("#", ""), sym_pref.upper()):
@@ -139,7 +139,7 @@ def main() -> None:
     ahora_pue = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     print("=" * 114)
-    print(f" QUANT LAB — VALIDADOR HISTORICO WALK-FORWARD (1,500 Velas H1 ~ 3 Meses) | {ahora_pue} Puebla")
+    print(f" QUANT LAB — VALIDADOR HISTORICO WALK-FORWARD (2,600 Velas H1 ~ 5 Meses (Cache Verificado)) | {ahora_pue} Puebla")
     print(f" Reglas: Hurst(DFA)>0.56 + RVOL>=1.0x + EMA20/50 | SL Dinamico (1.2x/1.5x ATR) | TP=2.0R - Spread")
     print("=" * 114)
     print(f" {'ACTIVO':<8} | {'TRADES':<6} | {'WIN RATE':<9} | {'PROFIT FACTOR':<13} | {'ESPERANZA (EV)':<15} | {'NETO (R)':<9} | {'VEREDICTO HISTORICO'}")
@@ -149,7 +149,7 @@ def main() -> None:
         sym = resolver_simbolo(a_pref)
         if not sym:
             continue
-        rh1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, 1500)
+        rh1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, 2600)
         tk = mt5.symbol_info_tick(sym)
         if rh1 is None or len(rh1) < 500 or not tk:
             continue
@@ -177,3 +177,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
