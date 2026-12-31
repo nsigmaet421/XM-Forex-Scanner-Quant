@@ -20,7 +20,6 @@ SENSORES_MACRO = [
 ]
 
 def sincronizar_y_obtener_velas(cands: list[str], tf_id: int, dias_atras: int, n_fallback: int) -> tuple[str | None, np.ndarray | None]:
-    """Despierta el simbolo en XM y fuerza la descarga fresca mediante copy_rates_range."""
     ahora_utc = datetime.now(timezone.utc)
     desde = ahora_utc - timedelta(days=dias_atras)
     for s in cands:
@@ -107,6 +106,39 @@ def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
         "buy_pressure_pct": round((buy_v / tot_v) * 100.0, 1),
     }
 
+def calcular_poc_y_absorcion_m5(df_m5: pd.DataFrame, digits: int) -> dict:
+    """Calcula el Point of Control (POC) de 6h (72 velas M5) y la absorcion institucional reciente (ultimas 8 velas M5)."""
+    sub_6h = df_m5.tail(72).copy()
+    cl_6h = sub_6h["close"].astype(float)
+    vol_6h = sub_6h["tick_volume"].astype(float)
+
+    if cl_6h.max() > cl_6h.min():
+        bins = pd.cut(cl_6h, bins=12)
+        poc_interval = vol_6h.groupby(bins, observed=False).sum().idxmax()
+        poc_low, poc_high = float(poc_interval.left), float(poc_interval.right)
+    else:
+        poc_low = poc_high = float(cl_6h.iloc[-1])
+
+    # Absorcion en ultimas 8 velas M5 (40 minutos)
+    rec = df_m5.tail(8).copy()
+    op = rec["open"].astype(float)
+    hi = rec["high"].astype(float)
+    lo = rec["low"].astype(float)
+    cl = rec["close"].astype(float)
+    rng = (hi - lo).replace(0, np.nan)
+
+    mecha_inf = ((np.minimum(op, cl) - lo) / rng * 100.0).fillna(0.0)
+    mecha_sup = ((hi - np.maximum(op, cl)) / rng * 100.0).fillna(0.0)
+
+    return {
+        "poc_6h_range": [round(poc_low, digits), round(poc_high, digits)],
+        "min_6h": round(float(sub_6h["low"].astype(float).min()), digits),
+        "max_6h": round(float(sub_6h["high"].astype(float).max()), digits),
+        "m5_lower_wick_max_pct": round(float(mecha_inf.max()), 1),
+        "m5_upper_wick_max_pct": round(float(mecha_sup.max()), 1),
+        "m5_lower_wick_avg_pct": round(float(mecha_inf.mean()), 1),
+    }
+
 def simular_cono_mc(p0: float, sig_dir: int, z_pool: np.ndarray, sig_act: float, sl_d: float) -> dict:
     rng = np.random.default_rng(42)
     z_clean = z_pool[~np.isnan(z_pool)]
@@ -156,8 +188,23 @@ def metrologia_ram() -> tuple[bool, dict]:
     })
     vw_res = calcular_vwap_y_flujo(df_vw, 2)
 
-    ok = (0.47 <= h_rw <= 0.53) and (0.85 <= vr_gbm <= 1.15) and (abs(vw_res["vwap_daily"] - 101.0) < 1e-4)
-    return ok, {"dfa_rw_mean": round(h_rw, 3), "parkinson_gbm_mean": round(vr_gbm, 3), "vwap_calib": vw_res["vwap_daily"], "status": "PASS" if ok else "FAIL"}
+    # Test sintetico M5: mecha inferior 75% (open=103, high=104, low=100, close=104)
+    df_m5_t = pd.DataFrame({"open": [103.0], "high": [104.0], "low": [100.0], "close": [104.0], "tick_volume": [500.0]})
+    m5_res = calcular_poc_y_absorcion_m5(df_m5_t, 2)
+
+    ok = (
+        (0.47 <= h_rw <= 0.53)
+        and (0.85 <= vr_gbm <= 1.15)
+        and (abs(vw_res["vwap_daily"] - 101.0) < 1e-4)
+        and (abs(m5_res["m5_lower_wick_max_pct"] - 75.0) < 1e-4)
+    )
+    return ok, {
+        "dfa_rw_mean": round(h_rw, 3),
+        "parkinson_gbm_mean": round(vr_gbm, 3),
+        "vwap_calib": vw_res["vwap_daily"],
+        "m5_wick_calib": m5_res["m5_lower_wick_max_pct"],
+        "status": "PASS" if ok else "FAIL",
+    }
 
 def guardar_bitacora(registros: list[dict]) -> None:
     if not registros:
@@ -209,11 +256,12 @@ def main() -> None:
 
     for a_pref in ACTIVOS_CORE:
         cands = [a_pref, a_pref.replace("#", "")]
-        sym, rm15 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M15, dias_atras=10, n_fallback=500)
+        sym, rm5 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M5, dias_atras=3, n_fallback=150)
+        _, rm15 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M15, dias_atras=10, n_fallback=500)
         _, rh1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H1, dias_atras=35, n_fallback=500)
         _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150)
 
-        if not sym or rm15 is None or rh1 is None or rh4 is None:
+        if not sym or rm5 is None or rm15 is None or rh1 is None or rh4 is None:
             continue
 
         tk = mt5.symbol_info_tick(sym)
@@ -221,8 +269,9 @@ def main() -> None:
         if not tk or not info:
             continue
 
-        df15, df1h, df4h = pd.DataFrame(rm15[:-1]), pd.DataFrame(rh1[:-1]), pd.DataFrame(rh4[:-1])
-        ult_ts = datetime.fromtimestamp(int(df15["time"].iloc[-1]) + 900, tz=timezone.utc); antig_h = max(0.0, (ahora_utc - ult_ts).total_seconds() / 3600.0)
+        df5, df15, df1h, df4h = pd.DataFrame(rm5[:-1]), pd.DataFrame(rm15[:-1]), pd.DataFrame(rh1[:-1]), pd.DataFrame(rh4[:-1])
+        ult_ts = datetime.fromtimestamp(int(df15["time"].iloc[-1]) + 900, tz=timezone.utc)
+        antig_h = max(0.0, (ahora_utc - ult_ts).total_seconds() / 3600.0)
 
         if antig_h > 2.5 and ahora_utc.weekday() < 5:
             core_out[sym] = {"status": "BLOCKED_FROZEN_DATA", "lag_hours": round(antig_h, 1)}
@@ -239,6 +288,7 @@ def main() -> None:
         kurt = float(r1h.tail(60).kurt())
         skew = float(r1h.tail(60).skew())
         liq_data = calcular_vwap_y_flujo(df15, info.digits)
+        poc_m5_data = calcular_poc_y_absorcion_m5(df5, info.digits)
 
         df1h_v = df1h.copy()
         df1h_v["hr"] = pd.to_datetime(df1h_v["time"], unit="s").dt.hour
@@ -279,6 +329,7 @@ def main() -> None:
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
             "liquidity_vwap": liq_data,
+            "volume_profile_m5": poc_m5_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
             "sizing_1_5pct": {"sl_dist": sl_d, "lot": lote},
             "monte_carlo_cone": {"LONG": mc_long, "SHORT": mc_short},
@@ -297,7 +348,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.1_autosync",
+        "schema_version": "quant_desk_ia_v2.2_poc_m5",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
@@ -314,4 +365,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
