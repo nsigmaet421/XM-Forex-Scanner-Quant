@@ -1,4 +1,4 @@
-﻿import io, json, contextlib
+import io, json, contextlib
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 import numpy as np
@@ -6,7 +6,7 @@ import quant_lab.reporte_ia as ria
 
 def main() -> None:
     rng = np.random.default_rng(42)
-    ahora = datetime(2026, 12, 31, 18, 0, tzinfo=timezone.utc)
+    ahora = datetime.now(timezone.utc)
 
     def hacer_velas_tendencia_ruptura(n: int, paso_seg: int, p_ini: float, vol_base: float, mecha_ult: bool = False):
         ts = [int((ahora - timedelta(seconds=(n - i) * paso_seg)).timestamp()) for i in range(n)]
