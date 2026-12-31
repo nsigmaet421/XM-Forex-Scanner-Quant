@@ -56,3 +56,4 @@ A partir del cierre de 2026, la operación de la planta evoluciona de flujos lin
 * `CONTEXTO_IA_OPERATIVO.md`: Constitución operativa y mandato de autonomía cuantitativa.
 * `ESTUDIO_CADENA_9_PASOS_2026.md`: Cadena de 9 estudios empíricos (*Out-of-Sample* + estrés `TCA`) y setup certificado **`GOLD# SHORT Londres/NY (H1)`**.
 * `PROTOCOLO_TRANSICION_REAL.md`: Compuertas estadísticas obligatorias para escalar a cuenta real (`$3,000 MXN`).
+* PROTOCOLO_EXPERIMENTACION.md: Estándar formal de experimentación iterativa en 6 etapas, trazabilidad determinista de SL/TP y protocolo de relevo de turno (estado_planta.json).
