@@ -1,48 +1,47 @@
 ﻿# XM Forex & Crypto Quantitative Scanner — Arquitectura Híbrida (Python/MT5 + IA)
 
-## 1. Filosofía Operativa (Desk Híbrido)
-Este sistema combina la velocidad de cálculo y ejecución local de **Python + MetaTrader 5 (MT5)** con la capacidad de síntesis, contexto macroeconómico y gestión de riesgo institucional de un **LLM (IA)**.
-
-### División de Responsabilidades
-* **Motor Local (Python + MT5) — *Los Ojos y la Calculadora*:**
-  * Conexión directa en tiempo real con la API de `MetaTrader5`.
-  * Extracción de precios (`Bid`/`Ask`), cálculo de `Spread`, volatilidad estadística (`RadioCono`), expansión de rango (`ExpCono`) y desviación normalizada (`Z-Score`).
-  * Ejecución de scripts puntuales bajo demanda para validar hipótesis estadísticas antes de operar.
-* **Inteligencia Artificial (LLM) — *El Estratega y Gestor de Riesgo*:**
-  * **Interpretación Matemática:** Lectura de anomalías estadísticas, regímenes de volatilidad y detección de trampas de costos (ej. *Peaje* excesivo).
-  * **Filtro Fundamental y Macro:** Contextualización de catalizadores (bancos centrales, liquidez global, flujos institucionales, calendario económico) que puedan invalidar modelos puramente estadísticos.
-  * **Ingeniería de Operaciones:** Cálculo profesional de **Stop Loss (SL)** (evitando ruido de mercado), **Take Profit (TP)** (basado en expansión esperada) y **Lotaje exacto** (gestión estricta de riesgo por porcentaje de cuenta y apalancamiento).
-  * **Iteración Continua:** Solicitud de nuevas métricas o módulos al script de Python cuando un activo requiera mayor profundidad de análisis.
+Sistema analítico y de ejecución bajo demanda que combina **motores econométricos calibrados en Python + MetaTrader 5 (MT5)** con la síntesis macroeconómica, interpretación matemática y gestión de riesgo institucional de un **LLM (IA)**.
 
 ---
 
-## 2. Flujo de Trabajo Estándar (SOP)
+## 1. Estructura Ordenada del Repositorio
 
-1. **Escaneo de Telemetría (Python):** Correr el escáner en vivo para obtener la radiografía actual de los activos monitoreados.
-2. **Filtro de Viabilidad (Regla del Peaje):**
-   * Descartar automáticamente marcos temporales donde el `Peaje` (`Spread / RadioCono`) consuma una porción crítica del movimiento esperado (ej. `> 15% - 20%`).
-   * Priorizar activos con expansión de volatilidad (`ExpCono > 1.0x`) y sin sobreextensión extrema (`Z-Score` controlado), salvo estrategias explícitas de reversión a la media.
-3. **Auditoría IA (Macro + Estructura):** Pasar el output de consola al LLM para cruzar los datos cuantitativos con el contexto macroeconómico actual.
-4. **Profundización (Opcional):** Si la IA detecta falta de información (ej. correlación multi-timeframe, volumen relativo o sesgo direccional), se añade un script puntual para extraer el dato exacto.
-5. **Estructuración del Trade:** La IA define niveles exactos de entrada, SL, TP, Ratio Riesgo/Beneficio (R:R) y lotaje acorde al balance y palanca (`1:100`).
+```text
+XM_Forex_Scanner_Final/
+├── quant_lab/                      # LÍNEA DE I+D ECONOMÉTRICO Y ANÁLISIS (KAIZEN)
+│   ├── mesa_analisis.py            # [ORQUESTADOR PRINCIPAL v2.0] Regímenes DFA-1, RVOL, Cointegración y Bitácora CSV
+│   ├── microestructura_v2.py       # [PILAR 2] Volatilidad Parkinson, Eficiencia de Vela y Curtosis/Colas Pesadas
+│   ├── riesgo_portafolio_var.py    # [PILAR 3] Value at Risk (VaR 95%/99%), CVaR y Exposición Nocional USD
+│   ├── backtest_rapido.py          # [PILAR 4] Validador Walk-Forward Híbrido (2,600 velas H1 sin look-ahead bias)
+│   ├── sincronizar_datos.py        # Auditor de integridad MT5 -> disco local (detecta velas congeladas)
+│   ├── econometria_v1.py           # Módulo individual de régimen DFA-1 y drivers inter-mercado
+│   ├── cointegracion_v1.py         # Módulo individual de pares hermanos (OLS Beta + Half-Life Kendall)
+│   ├── ROADMAP_QUANT.md            # Bitácora técnica de calibraciones en RAM y hallazgos empíricos
+│   └── data_cache/                 # Caché local verificado de historiales MT5 (ignorado en Git)
+│
+├── diagnostico_rayos_x.py          # Escáner rápido multi-activo + Matriz de correlación 48h
+├── auditor_profundo.py             # Zoom estadístico: Conos Empíricos, Monte Carlo First-Passage y Lotaje USD
+├── ejecutor_demo.py                # Ejecutor seguro con candado estricto de cuenta DEMO
+├── dividir_orden_servidor.py       # División autónoma en servidor XM (TP1 parcial + TP2 final sin PC encendida)
+└── post_mortem_edge.py             # Auditoría forense de historial cerrado (Win Rate, Profit Factor, Payoff)
+```
 
 ---
 
-## 3. Diccionario de Métricas Actuales
+## 2. Los 4 Pilares Cuantitativos (Calibrados bajo Disciplina Kaizen)
 
-| Métrica | Significado Técnico | Uso en la Toma de Decisiones |
-| :--- | :--- | :--- |
-| **Bid / Ask** | Precios actuales de venta y compra en el bróker (XM). | Referencia exacta para ejecución y cálculo de fricción. |
-| **Spread** | Diferencia `Ask - Bid`. | Costo inmediato de abrir la posición. |
-| **RadioCono (1h)** | Rango de movimiento estadístico esperado en 1 hora. | Define el potencial real de desplazamiento del activo. |
-| **Peaje (%)** | Relación `Spread / RadioCono`. | Mide qué porcentaje del movimiento esperado se lleva el bróker. **Bajo (<5%) = Óptimo / Alto (>20%) = Inviable.** |
-| **ExpCono** | Factor de expansión o contracción de la volatilidad actual frente a su media. | `< 1.0x` indica compresión/rango; `> 1.0x` indica expansión activa. |
-| **z1h (Z-Score)** | Desviaciones estándar del precio respecto a su media en 1h. | Mide qué tan estirado está el movimiento (`0` = centro, `> +2` o `< -2` = extremo estadístico). |
+Todo módulo matemático ejecuta un **auto-test de calibración en RAM** sobre procesos estocásticos sintéticos antes de analizar cotizaciones reales:
+
+1. **Memoria Fractal & Regímenes (`mesa_analisis.py`):** Exponente de Hurst mediante *Detrended Fluctuation Analysis* (`DFA-1`, calibrado en ruido blanco `Media_RW ≈ 0.50`), autocorrelación `AR(1)`, `RVOL` por hora exacta del día y cointegración Engle-Granger con corrección de sesgo de Kendall.
+2. **Microestructura & Colas Pesadas (`microestructura_v2.py`):** Ratio de volatilidad de rango de Parkinson (`VR_Parkinson`), eficiencia de cuerpo intravela y curtosis/asimetría para adaptar el Stop Loss (`1.2x` vs `1.5x ATR`).
+3. **Gestión de Riesgo Sistémico (`riesgo_portafolio_var.py`):** Simulación histórica de *Value at Risk* (`VaR 95% / 99%`), *Expected Shortfall* (`CVaR`) y exposición nocional real en USD.
+4. **Validación Walk-Forward (`backtest_rapido.py`):** Pruebas históricas barra a barra sobre 5 meses (`2,600 velas H1`). Hallazgo empírico: **`GOLD#`** (`PF 1.18`, `WR 55.4%`) y **`BTCUSD#`** muestran ventaja estructural superior frente a pares Forex intradía.
 
 ---
 
-## 4. Changelog & Roadmap de Mejoras Probabilísticas
-* [x] **v1.0:** Conexión MT5, telemetría básica en vivo (`Spread`, `RadioCono1h`, `Peaje`, `ExpCono`, `z1h`).
-* [x] **v1.1:** Integración de flujo operativo híbrido (Python + IA para filtro macro y gestión de riesgo).
-* [ ] **v1.2 (Próximo paso):** Añadir confirmación multi-timeframe (ej. `z4h` / `RadioCono4h`) y métrica de volumen relativo / liquidez por sesión.
-* [ ] **v1.3:** Módulo de cálculo automático de lotaje dinámico según balance de cuenta y distancia de SL.
+## 3. Protocolo Operativo Diario (SOP Híbrido)
+
+1. **Sincronización y Escaneo:** Ejecutar `py quant_lab\mesa_analisis.py` para obtener el contexto macro, regímenes DFA-1 y cointegración.
+2. **Zoom Estadístico:** Si un activo activa alerta (`H > 0.58` o divergencia), correr `py auditor_profundo.py ACTIVO` y `py quant_lab\microestructura_v2.py`.
+3. **Síntesis IA & Ejecución:** Cruzar métricas cuantitativas con contexto macroeconómico y enviar la orden estructurada (`SL`, `TP1`, `TP2` y lotaje ajustado al `1%–2%` de riesgo) mediante `ejecutor_demo.py` o `dividir_orden_servidor.py`.
+4. **Auditoría:** Revisar desempeño real con `py post_mortem_edge.py`.

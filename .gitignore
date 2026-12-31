@@ -12,3 +12,6 @@ estado_proveedores_persistente.json
 *.pyc
 *.bak_jidoka
 sandbox_jidoka/
+
+quant_lab/data_cache/
+
