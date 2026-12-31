@@ -7,6 +7,18 @@ import MetaTrader5 as mt5
 
 UNIVERSO_CANDIDATO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURUSD#"]
 
+def denoise_corr_marchenko_pastur(corr: np.ndarray, t_obs: int, n_assets: int) -> np.ndarray:
+    """Filtra autovalores de ruido mediante limite superior Marchenko-Pastur (MLAM Cap. 2)."""
+    q = max(float(t_obs) / max(float(n_assets), 1.0), 1.01)
+    lambda_max = (1.0 + 1.0 / np.sqrt(q)) ** 2
+    vals, vecs = np.linalg.eigh(corr)
+    noise_mask = vals <= lambda_max
+    if np.any(noise_mask) and not np.all(noise_mask):
+        vals[noise_mask] = float(np.mean(vals[noise_mask]))
+    corr_clean = vecs @ np.diag(vals) @ vecs.T
+    np.fill_diagonal(corr_clean, 1.0)
+    return corr_clean
+
 def hrp_cluster_weights(cov: pd.DataFrame, corr: pd.DataFrame) -> tuple[pd.Series, dict]:
     dist = np.sqrt(np.clip(0.5 * (1.0 - corr.values), 0.0, 1.0))
     np.fill_diagonal(dist, 0.0)
