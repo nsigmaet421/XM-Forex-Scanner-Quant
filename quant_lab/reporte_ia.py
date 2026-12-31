@@ -1,6 +1,6 @@
 ﻿import csv
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -10,10 +10,7 @@ ROOT_LAB = Path(__file__).resolve().parent
 OUT_JSON = ROOT_LAB / "reporte_ia.json"
 CSV_BITACORA = ROOT_LAB / "bitacora_ia.csv"
 
-# Produccion Core aprobada por Six Sigma (Cpk > 2.0)
 ACTIVOS_CORE = ["GOLD#", "BTCUSD#"]
-
-# Sensores Inter-Mercado (Cpk < 1.0 -> Solo contexto macro, no operacion intradia)
 SENSORES_MACRO = [
     ("EURUSD", ["EURUSD#", "EURUSD"]),
     ("USDJPY", ["USDJPY#", "USDJPY"]),
@@ -22,12 +19,19 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
-def resolver_simbolo(cands: list[str]) -> str | None:
+def sincronizar_y_obtener_velas(cands: list[str], tf_id: int, dias_atras: int, n_fallback: int) -> tuple[str | None, np.ndarray | None]:
+    """Despierta el simbolo en XM y fuerza la descarga fresca mediante copy_rates_range."""
+    ahora_utc = datetime.now(timezone.utc)
+    desde = ahora_utc - timedelta(days=dias_atras)
     for s in cands:
         if mt5.symbol_info(s) is not None:
             mt5.symbol_select(s, True)
-            return s
-    return None
+            rates = mt5.copy_rates_range(s, tf_id, desde, ahora_utc)
+            if rates is None or len(rates) < 50:
+                rates = mt5.copy_rates_from_pos(s, tf_id, 0, n_fallback)
+            if rates is not None and len(rates) > 0:
+                return s, rates
+    return None, None
 
 def calcular_hurst_dfa(ts: np.ndarray) -> float:
     n = len(ts)
@@ -87,7 +91,6 @@ def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
     px_act = float(sub["close"].iloc[-1])
     z_vwap = (px_act - v_act) / max(s_act, 1e-9)
 
-    # Order Flow Sintetico (ultimas 16 velas M15 = 4 horas)
     sub_f = df_m15.tail(17).copy()
     diff = sub_f["close"].astype(float).diff().dropna()
     vol_f = sub_f["tick_volume"].astype(float).iloc[1:]
@@ -184,14 +187,10 @@ def main() -> None:
     ahora_utc = datetime.now(timezone.utc)
     ahora_pue = datetime.now()
 
-    # 1. Sensores Macro Inter-Mercado (Cpk < 1.0 -> Solo contexto)
     sensores_out = {}
     for etq, cands in SENSORES_MACRO:
-        s = resolver_simbolo(cands)
-        if not s:
-            continue
-        rh1 = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_H1, 0, 30)
-        if rh1 is not None and len(rh1) >= 25:
+        s, rh1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H1, dias_atras=4, n_fallback=40)
+        if s and rh1 is not None and len(rh1) >= 25:
             c = pd.DataFrame(rh1[:-1])["close"].astype(float)
             sensores_out[etq] = {
                 "ret_4h_pct": round((c.iloc[-1] / c.iloc[-5] - 1.0) * 100.0, 3),
@@ -204,22 +203,22 @@ def main() -> None:
         for p in pos_abiertas
     ]
 
-    # 2. Produccion Core Six Sigma (GOLD# y BTCUSD#)
     core_out = {}
     registros_csv = []
     riesgo_usd = acc.balance * 0.015
 
     for a_pref in ACTIVOS_CORE:
-        sym = resolver_simbolo([a_pref, a_pref.replace("#", "")])
-        if not sym:
+        cands = [a_pref, a_pref.replace("#", "")]
+        sym, rm15 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M15, dias_atras=10, n_fallback=500)
+        _, rh1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H1, dias_atras=35, n_fallback=500)
+        _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150)
+
+        if not sym or rm15 is None or rh1 is None or rh4 is None:
             continue
-        rm15 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M15, 0, 500)
-        rh1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, 500)
-        rh4 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H4, 0, 120)
+
         tk = mt5.symbol_info_tick(sym)
         info = mt5.symbol_info(sym)
-
-        if rm15 is None or rh1 is None or rh4 is None or not tk or not info:
+        if not tk or not info:
             continue
 
         df15, df1h, df4h = pd.DataFrame(rm15[:-1]), pd.DataFrame(rh1[:-1]), pd.DataFrame(rh4[:-1])
@@ -277,6 +276,7 @@ def main() -> None:
 
         core_out[sym] = {
             "status": "OK" if peaje < 12.0 else "HIGH_SPREAD_TOLL",
+            "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
             "liquidity_vwap": liq_data,
@@ -298,7 +298,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.0_six_sigma",
+        "schema_version": "quant_desk_ia_v2.1_autosync",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
