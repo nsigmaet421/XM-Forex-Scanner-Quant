@@ -1,0 +1,58 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import pandas as pd
+import MetaTrader5 as mt5
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_ESTADO = ROOT / "estado_planta.json"
+CSV_BIT = ROOT / "quant_lab" / "bitacora_ia.csv"
+JSON_REP = ROOT / "quant_lab" / "reporte_ia.json"
+
+def main() -> None:
+    estado = {
+        "schema": "parte_diario_relevo_iso_7_5_v1",
+        "generado_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generado_puebla": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "cuenta": {},
+        "posiciones_abiertas": [],
+        "ordenes_pendientes": [],
+        "progreso_ml_bitacora": {"total_fotos": 0, "etiquetadas": 0, "meta": 50},
+        "setup_certificado_vigente": {
+            "nombre": "GOLD# SHORT Tendencia Londres/NY (H1)",
+            "ventana_utc": "07:00 - 17:00 UTC (01:00 - 11:00 Puebla)",
+            "reglas": "Close < EMA200 H1 + Hurst DFA-1 > 0.55 + Ruptura min 8h | SL=1.5xATR | TP=2.0R",
+            "metricas_oos": {"pf_oos": 1.47, "pf_tca_slippage": 1.63, "ev_tca": "+0.332R"}
+        },
+        "ultimo_escaneo_resumen": {}
+    }
+
+    if mt5.initialize():
+        acc = mt5.account_info()
+        if acc:
+            estado["cuenta"] = {"login": acc.login, "balance": round(acc.balance, 2), "equity": round(acc.equity, 2), "currency": acc.currency}
+        for p in (mt5.positions_get() or []):
+            estado["posiciones_abiertas"].append({"ticket": p.ticket, "symbol": p.symbol, "vol": p.volume, "open": p.price_open, "sl": p.sl, "tp": p.tp, "pnl": round(p.profit, 2)})
+        for o in (mt5.orders_get() or []):
+            estado["ordenes_pendientes"].append({"ticket": o.ticket, "symbol": o.symbol, "vol": o.volume_current, "price": o.price_open, "sl": o.sl, "tp": o.tp})
+        mt5.shutdown()
+
+    if CSV_BIT.exists():
+        df_b = pd.read_csv(CSV_BIT)
+        etq = int(df_b["meta_label"].notna().sum()) if "meta_label" in df_b.columns else 0
+        estado["progreso_ml_bitacora"] = {"total_fotos": len(df_b), "etiquetadas": etq, "meta": 50}
+
+    if JSON_REP.exists():
+        rep = json.loads(JSON_REP.read_text(encoding="utf-8"))
+        estado["ultimo_escaneo_resumen"] = {
+            "timestamp_puebla": rep.get("timestamp_puebla"),
+            "sesion": rep.get("session_liquidity_clock", {}).get("session"),
+            "radar_oportunidades": rep.get("systemic_portfolio_analytics", {}).get("opportunity_radar_9_assets", [])
+        }
+
+    txt = json.dumps(estado, indent=2, ensure_ascii=False)
+    OUT_ESTADO.write_text(txt, encoding="utf-8")
+    print(txt)
+
+if __name__ == "__main__":
+    main()

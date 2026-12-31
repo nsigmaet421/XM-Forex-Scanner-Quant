@@ -1,0 +1,97 @@
+{
+  "schema": "parte_diario_relevo_iso_7_5_v1",
+  "generado_utc": "2026-12-31T21:40:55Z",
+  "generado_puebla": "2026-12-31 15:40:55",
+  "cuenta": {
+    "login": 346699306,
+    "balance": 896.6,
+    "equity": 896.6,
+    "currency": "USD"
+  },
+  "posiciones_abiertas": [],
+  "ordenes_pendientes": [],
+  "progreso_ml_bitacora": {
+    "total_fotos": 34,
+    "etiquetadas": 0,
+    "meta": 50
+  },
+  "setup_certificado_vigente": {
+    "nombre": "GOLD# SHORT Tendencia Londres/NY (H1)",
+    "ventana_utc": "07:00 - 17:00 UTC (01:00 - 11:00 Puebla)",
+    "reglas": "Close < EMA200 H1 + Hurst DFA-1 > 0.55 + Ruptura min 8h | SL=1.5xATR | TP=2.0R",
+    "metricas_oos": {
+      "pf_oos": 1.47,
+      "pf_tca_slippage": 1.63,
+      "ev_tca": "+0.332R"
+    }
+  },
+  "ultimo_escaneo_resumen": {
+    "timestamp_puebla": "2026-12-31 15:31:17",
+    "sesion": "SESION_NUEVA_YORK_TARDE",
+    "radar_oportunidades": [
+      {
+        "symbol": "GOLD#",
+        "peaje_pct": 1.3,
+        "hurst": 0.57,
+        "z_vwap": 0.74,
+        "signal": "NEUTRAL"
+      },
+      {
+        "symbol": "BTCUSD#",
+        "peaje_pct": 2.3,
+        "hurst": 0.62,
+        "z_vwap": -1.23,
+        "signal": "BEARISH_BREAK"
+      },
+      {
+        "symbol": "ETHUSD#",
+        "peaje_pct": 10.3,
+        "hurst": 0.636,
+        "z_vwap": -0.96,
+        "signal": "VETADO_SPREAD"
+      },
+      {
+        "symbol": "US100Cash#",
+        "peaje_pct": 2.0,
+        "hurst": 0.589,
+        "z_vwap": -2.59,
+        "signal": "BEARISH_BREAK"
+      },
+      {
+        "symbol": "US500Cash#",
+        "peaje_pct": 3.7,
+        "hurst": 0.637,
+        "z_vwap": -2.54,
+        "signal": "BEARISH_BREAK"
+      },
+      {
+        "symbol": "US30Cash#",
+        "peaje_pct": 4.0,
+        "hurst": 0.585,
+        "z_vwap": -2.11,
+        "signal": "BEARISH_BREAK"
+      },
+      {
+        "symbol": "OILCash#",
+        "peaje_pct": 5.2,
+        "hurst": 0.496,
+        "z_vwap": 0.83,
+        "signal": "NEUTRAL"
+      },
+      {
+        "symbol": "USDJPY#",
+        "peaje_pct": 13.9,
+        "hurst": 0.401,
+        "z_vwap": 1.68,
+        "signal": "VETADO_SPREAD"
+      },
+      {
+        "symbol": "EURUSD#",
+        "peaje_pct": 8.1,
+        "hurst": 0.54,
+        "z_vwap": -2.62,
+        "signal": "BEARISH_BREAK"
+      }
+    ]
+  }
+}
