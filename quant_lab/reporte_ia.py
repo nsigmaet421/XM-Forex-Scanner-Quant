@@ -1,4 +1,5 @@
-﻿import json
+﻿import csv
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -7,11 +8,16 @@ import MetaTrader5 as mt5
 
 ROOT_LAB = Path(__file__).resolve().parent
 OUT_JSON = ROOT_LAB / "reporte_ia.json"
+CSV_BITACORA = ROOT_LAB / "bitacora_ia.csv"
 
-ACTIVOS_PLANTA = ["GOLD#", "BTCUSD#", "ETHUSD#", "USDJPY#", "EURJPY#", "GBPJPY#", "EURUSD#", "AUDUSD#"]
-DRIVERS = [
+# Produccion Core aprobada por Six Sigma (Cpk > 2.0)
+ACTIVOS_CORE = ["GOLD#", "BTCUSD#"]
+
+# Sensores Inter-Mercado (Cpk < 1.0 -> Solo contexto macro, no operacion intradia)
+SENSORES_MACRO = [
     ("EURUSD", ["EURUSD#", "EURUSD"]),
     ("USDJPY", ["USDJPY#", "USDJPY"]),
+    ("ETHUSD", ["ETHUSD#", "ETHUSD"]),
     ("GOLD",   ["GOLD#", "GOLD", "XAUUSD#", "XAUUSD"]),
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
@@ -57,8 +63,49 @@ def calcular_parkinson(df: pd.DataFrame, ventana: int = 24) -> tuple[float, floa
     efic = float(((sub["close"] - sub["open"]).abs() / (sub["high"] - sub["low"]).replace(0, np.nan)).dropna().mean())
     return vr, efic
 
+def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
+    df = df_m15.copy()
+    dt = pd.to_datetime(df["time"], unit="s", utc=True)
+    df["dt"] = dt
+    hoy_corte = dt.iloc[-1].replace(hour=0, minute=0, second=0, microsecond=0)
+    if dt.iloc[-1] < hoy_corte:
+        hoy_corte = hoy_corte - pd.Timedelta(days=1)
+
+    sub = df[df["dt"] >= hoy_corte]
+    if len(sub) < 2:
+        sub = df.tail(24)
+
+    tp = (sub["high"].astype(float) + sub["low"].astype(float) + sub["close"].astype(float)) / 3.0
+    vol = sub["tick_volume"].astype(float).clip(lower=1.0)
+    cum_v = vol.cumsum()
+    vwap = (tp * vol).cumsum() / cum_v
+    var = (((tp ** 2) * vol).cumsum() / cum_v) - (vwap ** 2)
+    std = np.sqrt(np.maximum(var, 1e-12))
+
+    v_act = float(vwap.iloc[-1])
+    s_act = float(std.iloc[-1])
+    px_act = float(sub["close"].iloc[-1])
+    z_vwap = (px_act - v_act) / max(s_act, 1e-9)
+
+    # Order Flow Sintetico (ultimas 16 velas M15 = 4 horas)
+    sub_f = df_m15.tail(17).copy()
+    diff = sub_f["close"].astype(float).diff().dropna()
+    vol_f = sub_f["tick_volume"].astype(float).iloc[1:]
+    buy_v = float(vol_f[diff > 0].sum())
+    sell_v = float(vol_f[diff < 0].sum())
+    tot_v = max(buy_v + sell_v, 1.0)
+    delta_ratio = (buy_v - sell_v) / tot_v
+
+    return {
+        "vwap_daily": round(v_act, digits),
+        "z_vwap": round(float(z_vwap), 2),
+        "band_2sigma": [round(v_act - 2.0 * s_act, digits), round(v_act + 2.0 * s_act, digits)],
+        "order_flow_delta": round(float(delta_ratio), 3),
+        "buy_pressure_pct": round((buy_v / tot_v) * 100.0, 1),
+    }
+
 def simular_cono_mc(p0: float, sig_dir: int, z_pool: np.ndarray, sig_act: float, sl_d: float) -> dict:
-    rng = np.random.default_rng(42)  # Semilla determinista fija
+    rng = np.random.default_rng(42)
     z_clean = z_pool[~np.isnan(z_pool)]
     shocks = rng.choice(z_clean, size=(3000, 32), replace=True) * sig_act
     paths = p0 * np.exp(np.cumsum(shocks, axis=1))
@@ -95,8 +142,29 @@ def metrologia_ram() -> tuple[bool, dict]:
         df_s = pd.DataFrame({"open": ticks[:, 0], "high": np.max(ticks, axis=1), "low": np.min(ticks, axis=1), "close": ticks[:, -1]})
         vrs.append(calcular_parkinson(df_s, 24)[0])
     vr_gbm = float(np.mean(vrs))
-    ok = (0.47 <= h_rw <= 0.53) and (0.85 <= vr_gbm <= 1.15)
-    return ok, {"dfa_rw_mean": round(h_rw, 3), "parkinson_gbm_mean": round(vr_gbm, 3), "status": "PASS" if ok else "FAIL"}
+
+    ts_base = int(datetime(2026, 12, 30, 1, 0, tzinfo=timezone.utc).timestamp())
+    df_vw = pd.DataFrame({
+        "time": [ts_base + i * 900 for i in range(4)],
+        "high": [100.0, 102.0, 100.0, 102.0],
+        "low":  [100.0, 102.0, 100.0, 102.0],
+        "close":[100.0, 102.0, 100.0, 102.0],
+        "tick_volume": [100.0, 100.0, 100.0, 100.0],
+    })
+    vw_res = calcular_vwap_y_flujo(df_vw, 2)
+
+    ok = (0.47 <= h_rw <= 0.53) and (0.85 <= vr_gbm <= 1.15) and (abs(vw_res["vwap_daily"] - 101.0) < 1e-4)
+    return ok, {"dfa_rw_mean": round(h_rw, 3), "parkinson_gbm_mean": round(vr_gbm, 3), "vwap_calib": vw_res["vwap_daily"], "status": "PASS" if ok else "FAIL"}
+
+def guardar_bitacora(registros: list[dict]) -> None:
+    if not registros:
+        return
+    existe = CSV_BITACORA.exists()
+    with CSV_BITACORA.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(registros[0].keys()))
+        if not existe:
+            w.writeheader()
+        w.writerows(registros)
 
 def main() -> None:
     ok_cal, met_cal = metrologia_ram()
@@ -116,32 +184,32 @@ def main() -> None:
     ahora_utc = datetime.now(timezone.utc)
     ahora_pue = datetime.now()
 
-    # 1. Drivers Inter-Mercado
-    drivers_out = {}
-    for etq, cands in DRIVERS:
+    # 1. Sensores Macro Inter-Mercado (Cpk < 1.0 -> Solo contexto)
+    sensores_out = {}
+    for etq, cands in SENSORES_MACRO:
         s = resolver_simbolo(cands)
         if not s:
             continue
         rh1 = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_H1, 0, 30)
         if rh1 is not None and len(rh1) >= 25:
             c = pd.DataFrame(rh1[:-1])["close"].astype(float)
-            drivers_out[etq] = {
+            sensores_out[etq] = {
                 "ret_4h_pct": round((c.iloc[-1] / c.iloc[-5] - 1.0) * 100.0, 3),
                 "ret_24h_pct": round((c.iloc[-1] / c.iloc[-25] - 1.0) * 100.0, 3),
             }
 
-    # 2. Posiciones Abiertas (Exposicion actual)
     pos_abiertas = mt5.positions_get() or []
     pos_list = [
         {"ticket": p.ticket, "symbol": p.symbol, "type": "BUY" if p.type == 0 else "SELL", "vol": p.volume, "pnl": round(p.profit, 2)}
         for p in pos_abiertas
     ]
 
-    # 3. Inspeccion Industrial por Activo
-    activos_out = {}
+    # 2. Produccion Core Six Sigma (GOLD# y BTCUSD#)
+    core_out = {}
+    registros_csv = []
     riesgo_usd = acc.balance * 0.015
 
-    for a_pref in ACTIVOS_PLANTA:
+    for a_pref in ACTIVOS_CORE:
         sym = resolver_simbolo([a_pref, a_pref.replace("#", "")])
         if not sym:
             continue
@@ -158,9 +226,8 @@ def main() -> None:
         ult_ts = datetime.fromtimestamp(int(df1h["time"].iloc[-1]), tz=timezone.utc)
         antig_h = (ahora_utc - ult_ts).total_seconds() / 3600.0
 
-        # Poka-Yoke: Bloquear datos congelados (> 2.5 horas en dia habil)
         if antig_h > 2.5 and ahora_utc.weekday() < 5:
-            activos_out[sym] = {"status": "BLOCKED_FROZEN_DATA", "lag_hours": round(antig_h, 1)}
+            core_out[sym] = {"status": "BLOCKED_FROZEN_DATA", "lag_hours": round(antig_h, 1)}
             continue
 
         c15, c1h, c4h = df15["close"].astype(float), df1h["close"].astype(float), df4h["close"].astype(float)
@@ -173,8 +240,8 @@ def main() -> None:
         vr_park, efic = calcular_parkinson(df1h, 24)
         kurt = float(r1h.tail(60).kurt())
         skew = float(r1h.tail(60).skew())
+        liq_data = calcular_vwap_y_flujo(df15, info.digits)
 
-        # RVOL Horario
         df1h_v = df1h.copy()
         df1h_v["hr"] = pd.to_datetime(df1h_v["time"], unit="s").dt.hour
         hr_act = int(df1h_v["hr"].iloc[-1])
@@ -189,7 +256,6 @@ def main() -> None:
         spread = float(tk.ask - tk.bid)
         peaje = (spread / max(atr1h, 1e-9)) * 100.0
 
-        # SL Dinamico por Microestructura (Parkinson / Curtosis)
         mult_sl = 1.5 if (vr_park > 1.25 or kurt > 4.0) else 1.2
         sl_d = round(mult_sl * atr1h, info.digits)
 
@@ -200,7 +266,6 @@ def main() -> None:
             paso = info.volume_step if info.volume_step > 0 else 0.01
             lote = round(max(info.volume_min, np.floor(raw / paso) * paso), 2)
 
-        # Cono Monte Carlo First-Passage (3,000 trayectorias M15)
         sig_m15 = pd.Series(r15.values).ewm(span=60, adjust=False).std().values
         z_pool = r15.values[60:] / np.maximum(sig_m15[60:], 1e-12)
         sig_act = float(sig_m15[-1])
@@ -210,25 +275,39 @@ def main() -> None:
 
         regimen = "TRENDING" if h_dfa > 0.58 else ("MEAN_REVERTING" if h_dfa < 0.42 else "RANDOM_WALK")
 
-        activos_out[sym] = {
+        core_out[sym] = {
             "status": "OK" if peaje < 12.0 else "HIGH_SPREAD_TOLL",
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
+            "liquidity_vwap": liq_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
             "sizing_1_5pct": {"sl_dist": sl_d, "lot": lote},
             "monte_carlo_cone": {"LONG": mc_long, "SHORT": mc_short},
         }
 
+        registros_csv.append({
+            "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "symbol": sym,
+            "bid": round(float(tk.bid), info.digits),
+            "hurst_dfa1": round(h_dfa, 3),
+            "rvol": round(rvol, 2),
+            "z_vwap": liq_data["z_vwap"],
+            "flow_delta": liq_data["order_flow_delta"],
+            "ev_long_2r": mc_long["ev_2r"],
+            "ev_short_2r": mc_short["ev_2r"],
+        })
+
     reporte = {
-        "schema_version": "quant_desk_ia_v1.0",
+        "schema_version": "quant_desk_ia_v2.0_six_sigma",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
         "metrology_ram": met_cal,
-        "macro_drivers": drivers_out,
-        "assets": activos_out,
+        "macro_sensors": sensores_out,
+        "core_production_assets": core_out,
     }
 
+    guardar_bitacora(registros_csv)
     texto_json = json.dumps(reporte, indent=2)
     OUT_JSON.write_text(texto_json, encoding="utf-8")
     print(texto_json)
