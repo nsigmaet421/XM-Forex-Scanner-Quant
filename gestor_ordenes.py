@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 from datetime import datetime, timedelta, timezone
 import MetaTrader5 as mt5
 

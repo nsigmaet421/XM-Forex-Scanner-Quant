@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import numpy as np
 import pandas as pd
 import MetaTrader5 as mt5

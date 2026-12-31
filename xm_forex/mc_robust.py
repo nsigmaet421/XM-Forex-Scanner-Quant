@@ -1,4 +1,4 @@
-﻿"""Monte Carlo robusto: Block Bootstrap + Student-t calibrada."""
+"""Monte Carlo robusto: Block Bootstrap + Student-t calibrada."""
 import numpy as np
 from scipy import stats
 

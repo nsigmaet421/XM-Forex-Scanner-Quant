@@ -1,4 +1,4 @@
-﻿import math
+import math
 from collections import Counter
 from datetime import datetime
 import numpy as np

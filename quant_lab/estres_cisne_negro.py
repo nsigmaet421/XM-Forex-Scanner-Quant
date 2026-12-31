@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 import numpy as np
 from scipy.stats import t as student_t
 import MetaTrader5 as mt5

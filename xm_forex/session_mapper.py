@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 try:
     from zoneinfo import ZoneInfo
     LONDON = ZoneInfo("Europe/London")

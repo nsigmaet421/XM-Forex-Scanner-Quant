@@ -1,4 +1,4 @@
-﻿# xm_forex/hawkes.py
+# xm_forex/hawkes.py
 # Proceso Puntual Auto-Excitado de Hawkes en M1 (100% aislado)
 import numpy as np
 import pandas as pd

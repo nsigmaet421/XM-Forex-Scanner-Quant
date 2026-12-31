@@ -1,4 +1,4 @@
-﻿def resolve_barrier(bar_high, bar_low, entry, sl, tp, direction):
+def resolve_barrier(bar_high, bar_low, entry, sl, tp, direction):
     if direction == "BUY":
         hit_sl = bar_low <= sl
         hit_tp = bar_high >= tp

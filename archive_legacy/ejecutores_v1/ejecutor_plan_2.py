@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 import MetaTrader5 as mt5
 
 MAGIC_LAB = 20261231

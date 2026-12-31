@@ -1,4 +1,4 @@
-﻿# xm_forex/microstructure_features.py
+# xm_forex/microstructure_features.py
 # Features de microestructura derivadas de OHLC M1. 100% causales.
 import numpy as np
 import pandas as pd

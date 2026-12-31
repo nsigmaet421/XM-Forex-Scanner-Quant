@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 import MetaTrader5 as mt5

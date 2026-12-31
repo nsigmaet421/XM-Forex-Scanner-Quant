@@ -1,4 +1,4 @@
-﻿import json
+import json
 import re
 import sys
 import time
@@ -119,7 +119,7 @@ def ejecutar_ciclo_stage_gate(tipo_investigacion: str = "H", turno_constructor: 
     _, tok1a, dfmea_txt = _invocar_proveedor(
         constructor_pid,
         "Eres Constructor Principal (Rol A). Redacta el DFMEA (Severidad x Probabilidad x Deteccion = RPN) y el diseno DoE Taguchi de 3 niveles para esta hipotesis.",
-        f"{constitucion}\n\(\nHIPOTESIS {hid}:\\)n{json.dumps(reg, ensure_ascii=False)}",
+        f"{constitucion}\n(\nHIPOTESIS {hid}:\)n{json.dumps(reg, ensure_ascii=False)}",
         max_tok=3000,
     )
     tokens_gastados += tok1a
@@ -128,7 +128,7 @@ def ejecutar_ciclo_stage_gate(tipo_investigacion: str = "H", turno_constructor: 
     _, tok1b, rt_pre = _invocar_proveedor(
         red_team_pid,
         "Eres Red Team Adversario (Rol B, familia Qwen). Busca violaciones a la Lista Roja, sesgo de corpus institucional o fallos logicos graves. Responde al final con VEREDICTO: APROBADO o VEREDICTO: RECHAZADO.",
-        f"{constitucion}\n\(\nHIPOTESIS {hid}:\\)n{json.dumps(reg, ensure_ascii=False)}\n\nDFMEA Y DOE:\n{dfmea_txt[:3500]}",
+        f"{constitucion}\n(\nHIPOTESIS {hid}:\)n{json.dumps(reg, ensure_ascii=False)}\n\nDFMEA Y DOE:\n{dfmea_txt[:3500]}",
         max_tok=1800,
         temp=0.1,
     )

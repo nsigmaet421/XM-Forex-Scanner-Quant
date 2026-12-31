@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 import MetaTrader5 as mt5
 
 def resolver_simbolo(sym_pref: str) -> str | None:
