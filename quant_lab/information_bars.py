@@ -54,6 +54,34 @@ def construir_tick_imbalance_bars(df_m1: pd.DataFrame, init_ticks: float = 800.0
 
     return pd.DataFrame(bars)
 
+def calcular_vpin(df_m1: pd.DataFrame, n_buckets: int = 20) -> dict:
+    """Calcula VPIN (AFML Cap. 19) sobre cubetas sincronizadas por volumen."""
+    cl = df_m1["close"].astype(float).values
+    op = df_m1["open"].astype(float).values
+    vol = df_m1["tick_volume"].astype(float).values
+    v_total = float(np.sum(vol))
+    if v_total <= 0 or len(cl) < 30:
+        return {"vpin": 0.5, "regime_vpin": "INSUFFICIENT_DATA"}
+
+    v_bucket = max(v_total / (n_buckets * 2.0), 10.0)
+    imbalances = []
+    v_buy, v_sell, v_acc = 0.0, 0.0, 0.0
+    for i in range(len(cl)):
+        if cl[i] >= op[i]:
+            v_buy += vol[i]
+        else:
+            v_sell += vol[i]
+        v_acc += vol[i]
+        if v_acc >= v_bucket:
+            imbalances.append(abs(v_buy - v_sell) / max(v_acc, 1e-9))
+            v_buy, v_sell, v_acc = 0.0, 0.0, 0.0
+
+    if len(imbalances) < 5:
+        return {"vpin": 0.5, "regime_vpin": "LOW_SAMPLES"}
+    vpin_val = float(np.mean(imbalances[-n_buckets:]))
+    estado = "HIGH_INFORMED_FLOW" if vpin_val >= 0.65 else ("LOW_NOISE_FLOW" if vpin_val <= 0.35 else "BALANCED_FLOW")
+    return {"vpin": round(vpin_val, 3), "regime_vpin": estado}
+
 def main() -> None:
     # 1. METROLOGIA RAM
     n_sim = 400
@@ -89,7 +117,7 @@ def main() -> None:
         r_tib = np.log(tib["close"] / tib["close"].shift(1)).dropna().values
         jb_t, jb_tib = float(jarque_bera(r_time)[0]), float(jarque_bera(r_tib)[0])
         mejora = ((jb_t - jb_tib) / max(jb_t, 1.0)) * 100.0
-        print(f"  * {sym:<8} | TIB Generadas={len(tib):3d} (Duracion media={tib['duration_min'].mean():.1f}m) | Kurtosis Time={kurtosis(r_time):5.2f} -> TIB={kurtosis(r_tib):5.2f} | Ganancia IID={mejora:+.1f}%")
+        vp = calcular_vpin(df_m1); print(f"  * {sym:<8} | VPIN={vp[\x27vpin\x27]:.3f} ({vp[\x27regime_vpin\x27]}) | TIB Generadas={len(tib):3d} (Duracion media={tib['duration_min'].mean():.1f}m) | Kurtosis Time={kurtosis(r_time):5.2f} -> TIB={kurtosis(r_tib):5.2f} | Ganancia IID={mejora:+.1f}%")
     print("=" * 104)
     mt5.shutdown()
 
