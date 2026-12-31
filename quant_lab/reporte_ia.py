@@ -462,7 +462,6 @@ def calcular_artilleria_sistemica(bal: float) -> dict:
             "five_black_swans_dd_pct": round(float(np.percentile(r5, 99)) / max(bal, 1.0) * 100.0, 2),
         },
     },
-    }
 def metrologia_ram() -> tuple[bool, dict]:
     rng = np.random.default_rng(2026)
     h_rw = float(np.mean([calcular_hurst_dfa(rng.normal(0.0, 1.0, size=300)) for _ in range(25)]))
