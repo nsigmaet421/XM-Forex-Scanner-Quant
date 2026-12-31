@@ -12,7 +12,7 @@ from quant_lab.auditoria_six_sigma import calcular_cpk_peaje
 
 def main() -> None:
     rng = np.random.default_rng(2027)
-    ahora = datetime(2026, 12, 31, 18, 0, tzinfo=timezone.utc)
+    ahora = datetime.now(timezone.utc)
 
     def gen_ohlcv(cl: np.ndarray, paso_seg: int, vol_base: float, mecha_80: bool = False):
         n = len(cl)
