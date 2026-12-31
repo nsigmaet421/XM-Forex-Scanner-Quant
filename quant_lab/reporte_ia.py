@@ -25,6 +25,17 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def calcular_alineacion_mtf(r15: np.ndarray, r1h: np.ndarray, r4h: np.ndarray, c15: pd.Series, c1h: pd.Series, c4h: pd.Series) -> dict:
+    h15 = calcular_hurst_dfa(r15[-250:])
+    h1h = calcular_hurst_dfa(r1h[-200:])
+    h4h = calcular_hurst_dfa(r4h[-120:])
+    s15 = 1.0 if float(c15.iloc[-1]) > float(c15.ewm(span=32).mean().iloc[-1]) else -1.0
+    s1h = 1.0 if float(c1h.iloc[-1]) > float(c1h.ewm(span=24).mean().iloc[-1]) else -1.0
+    s4h = 1.0 if float(c4h.iloc[-1]) > float(c4h.ewm(span=18).mean().iloc[-1]) else -1.0
+    score = round((s15 * 0.25 + s1h * 0.35 + s4h * 0.40), 2)
+    estado = "ALINEADO_ALCISTA" if score >= 0.60 else ("ALINEADO_BAJISTA" if score <= -0.60 else "CONFLICTO_TEMPORAL")
+    return {"hurst_m15": round(h15, 3), "hurst_h1": round(h1h, 3), "hurst_h4": round(h4h, 3), "mtf_alignment_score": score, "mtf_status": estado}
+
 def clasificar_sesion_utc(dt_utc: datetime) -> dict:
     mins = dt_utc.hour * 60 + dt_utc.minute
     if dt_utc.weekday() >= 5:
@@ -432,7 +443,26 @@ def calcular_artilleria_sistemica(bal: float) -> dict:
     rng_evt = np.random.default_rng(42)
     p1 = riesgo_nom * (1.0 + np.abs(student_t.rvs(df=nu_cal, size=5000, random_state=rng_evt)) * 0.25)
     r5 = np.sum(riesgo_nom * (1.0 + np.abs(student_t.rvs(df=nu_cal, size=(5000, 5), random_state=rng_evt)) * 0.25), axis=1)
+    radar_out = []
+    for s in UNIVERSO_SISTEMICO:
+        inf_r = mt5.symbol_info(s)
+        tk_r = mt5.symbol_info_tick(s)
+        rm_r = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_M15, 0, 320)
+        rh_r = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_H1, 0, 260)
+        if not inf_r or not tk_r or rm_r is None or rh_r is None or len(rm_r) < 200:
+            continue
+        df15_r, df1h_r = pd.DataFrame(rm_r[:-1]), pd.DataFrame(rh_r[:-1])
+        tr_r = np.maximum(df1h_r["high"] - df1h_r["low"], np.maximum((df1h_r["high"] - df1h_r["close"].shift(1)).abs(), (df1h_r["low"] - df1h_r["close"].shift(1)).abs()))
+        atr_r = float(tr_r.rolling(14).mean().iloc[-1])
+        peaje_r = ((tk_r.ask - tk_r.bid) / max(atr_r, 1e-9)) * 100.0
+        h_r = calcular_hurst_dfa(np.log(df15_r["close"] / df15_r["close"].shift(1)).dropna().values[-280:])
+        vw_r = calcular_vwap_y_flujo(df15_r, inf_r.digits)
+        fc_r = calcular_ffd_y_cusum(np.log(df1h_r["close"].values[-250:]), d=0.40)
+        sig_r = "VETADO_SPREAD" if peaje_r > 10.0 else (fc_r["cusum_dir"] if fc_r["cusum_break"] else ("EXTREMO_VWAP" if abs(vw_r["z_vwap"]) >= 1.75 else ("TRENDING" if h_r > 0.60 else "NEUTRAL")))
+        radar_out.append({"symbol": s, "peaje_pct": round(peaje_r, 1), "hurst": round(h_r, 3), "z_vwap": vw_r["z_vwap"], "signal": sig_r})
+
     return {
+        "opportunity_radar_9_assets": radar_out,
         "hrp_portfolio_clusters": hrp_out,
         "granger_lead_lag_m15": leads[:6],
         "evt_black_swan_stress": {
@@ -611,7 +641,7 @@ def main() -> None:
             "status": "OK" if peaje < 12.0 else "HIGH_SPREAD_TOLL",
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
-            "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "shannon_entropy": round(pe_info, 4), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
+            "mtf_fractal_alignment": calcular_alineacion_mtf(r15.values, r1h.values, r4h.values, c15, c1h, c4h), "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "shannon_entropy": round(pe_info, 4), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
             "information_volume_bars": vbars_info,
             "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {},
             "blind_walk_historical_5d": motor_historico_blind_walk(sym.replace("#", ""), float(tk.bid)),
@@ -639,7 +669,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v3.0_full_deterministic_artillery",
+        "schema_version": "quant_desk_ia_v3.3_complete_prado_artillery",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
