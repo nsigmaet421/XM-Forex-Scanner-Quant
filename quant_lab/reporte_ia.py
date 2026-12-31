@@ -25,6 +25,25 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def calcular_alineacion_mtf(r15: np.ndarray, r1h: np.ndarray, r4h: np.ndarray, c15: pd.Series, c1h: pd.Series, c4h: pd.Series) -> dict:
+    h15 = calcular_hurst_dfa(r15[-250:])
+    h1h = calcular_hurst_dfa(r1h[-200:])
+    h4h = calcular_hurst_dfa(r4h[-120:])
+
+    s15 = 1.0 if float(c15.iloc[-1]) > float(c15.ewm(span=32).mean().iloc[-1]) else -1.0
+    s1h = 1.0 if float(c1h.iloc[-1]) > float(c1h.ewm(span=24).mean().iloc[-1]) else -1.0
+    s4h = 1.0 if float(c4h.iloc[-1]) > float(c4h.ewm(span=18).mean().iloc[-1]) else -1.0
+
+    score = round((s15 * 0.25 + s1h * 0.35 + s4h * 0.40), 2)
+    estado = "ALINEADO_ALCISTA" if score >= 0.60 else ("ALINEADO_BAJISTA" if score <= -0.60 else "CONFLICTO_TEMPORAL")
+    return {
+        "hurst_m15": round(h15, 3),
+        "hurst_h1": round(h1h, 3),
+        "hurst_h4": round(h4h, 3),
+        "mtf_alignment_score": score,
+        "mtf_status": estado,
+    }
+
 def clasificar_sesion_utc(dt_utc: datetime) -> dict:
     mins = dt_utc.hour * 60 + dt_utc.minute
     if dt_utc.weekday() >= 5:
@@ -110,7 +129,7 @@ def permutation_entropy(ts: np.ndarray, order: int = 4, delay: int = 1) -> float
     pe = -float(np.sum(probs * np.log2(probs)))
     return float(np.clip(pe / math.log2(math.factorial(order)), 0.0, 1.0))
 
-def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float = 1e-4) -> dict:
+def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float = 1e-4, mult_parkinson: float = 1.0) -> dict:
     w = [1.0]
     k = 1
     while True:
@@ -130,7 +149,7 @@ def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float =
     z_ffd = (float(ffd_vals[-1]) - mu_ffd) / max(sd_ffd, 1e-12)
 
     rets = np.diff(log_prices[-30:])
-    h_umbral = 2.5 * max(float(np.std(rets[:-4], ddof=1)), 1e-9)
+    h_umbral = 2.5 * max(mult_parkinson, 1.0) * max(float(np.std(rets[:-4], ddof=1)), 1e-9)
     s_pos, s_neg = 0.0, 0.0
     evento = "NONE"
     for r_i in rets[-6:]:
@@ -421,17 +440,28 @@ def calcular_artilleria_sistemica(bal: float) -> dict:
     if riesgo_nom <= 0:
         riesgo_nom = bal * 0.015
 
+    nu_calibrado = 2.5
+    if len(df_h) >= 120 and "BTCUSD#" in df_h.columns:
+        try:
+            df_fit, _, _ = student_t.fit(df_h["BTCUSD#"].values[-250:])
+            nu_calibrado = float(np.clip(df_fit, 2.2, 6.0))
+        except Exception:
+            nu_calibrado = 2.5
+
     rng_evt = np.random.default_rng(42)
-    p1 = riesgo_nom * (1.0 + np.abs(student_t.rvs(df=2.5, size=5000, random_state=rng_evt)) * 0.25)
-    r5 = np.sum(riesgo_nom * (1.0 + np.abs(student_t.rvs(df=2.5, size=(5000, 5), random_state=rng_evt)) * 0.25), axis=1)
+    p1 = riesgo_nom * (1.0 + np.abs(student_t.rvs(df=nu_calibrado, size=5000, random_state=rng_evt)) * 0.25)
+    r5 = np.sum(riesgo_nom * (1.0 + np.abs(student_t.rvs(df=nu_calibrado, size=(5000, 5), random_state=rng_evt)) * 0.25), axis=1)
     return {
+        "opportunity_radar_9_assets": radar_out,
         "hrp_portfolio_clusters": hrp_out,
         "granger_lead_lag_m15": leads[:6],
         "evt_black_swan_stress": {
+            "student_t_nu_mle": round(nu_calibrado, 2),
             "committed_risk_usd": round(riesgo_nom, 2),
             "single_crisis_95pct_usd": round(-float(np.percentile(p1, 95)), 2),
             "five_black_swans_dd_pct": round(float(np.percentile(r5, 99)) / max(bal, 1.0) * 100.0, 2),
         },
+    },
     }
 def metrologia_ram() -> tuple[bool, dict]:
     rng = np.random.default_rng(2026)
@@ -557,9 +587,8 @@ def main() -> None:
         ar1 = float(r15.tail(100).autocorr(lag=1))
         pe_info = permutation_entropy(c15.values[-200:], order=4, delay=1)
         vbars_info = calcular_volume_bars_metrics(df1, r15.values[-350:])
-        ffd_cusum = calcular_ffd_y_cusum(np.log(c1h.values[-250:]), d=0.40)
-        vr_park, efic = calcular_parkinson(df1h, 24)
-        kurt = float(r1h.tail(60).kurt())
+        vr_park, efic = calcular_parkinson(df1h, 24); ffd_cusum = calcular_ffd_y_cusum(np.log(c1h.values[-250:]), d=0.40, mult_parkinson=vr_park)
+                kurt = float(r1h.tail(60).kurt())
         skew = float(r1h.tail(60).skew())
         liq_data = calcular_vwap_y_flujo(df15, info.digits)
         poc_m5_data = calcular_poc_y_absorcion_m5(df5, info.digits)
@@ -603,7 +632,7 @@ def main() -> None:
             "status": "OK" if peaje < 12.0 else "HIGH_SPREAD_TOLL",
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
-            "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "shannon_entropy": round(pe_info, 4), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
+            "mtf_fractal_alignment": calcular_alineacion_mtf(r15.values, r1h.values, r4h.values, c15, c1h, c4h), "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "shannon_entropy": round(pe_info, 4), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
             "information_volume_bars": vbars_info,
             "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {},
             "blind_walk_historical_5d": motor_historico_blind_walk(sym.replace("#", ""), float(tk.bid)),
@@ -631,7 +660,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v3.0_full_deterministic_artillery",
+        "schema_version": "quant_desk_ia_v3.2_adaptive_theta_nu_artillery",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
