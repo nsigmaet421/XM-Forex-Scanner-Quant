@@ -18,6 +18,13 @@ def main() -> None:
         "posiciones_abiertas": [],
         "ordenes_pendientes": [],
         "progreso_ml_bitacora": {"total_fotos": 0, "etiquetadas": 0, "meta": 50},
+        "cinco_cicatrices_empiricas": [
+            "1. No comprar BTCUSD# por tocar Z-VWAP <= -1.90 sin absorcion confirmada (Win4h=47.4%, ratio MFE/MAE=0.65x).",
+            "2. Prohibido operar en Rollover Bancario (22:00-00:00 UTC) o con peaje Spread/ATR > 10%.",
+            "3. Setup certificado fuera de muestra: GOLD# SHORT Tendencia Londres/NY (07:00-17:00 UTC, Bajo EMA200, Hurst>0.55, SL=1.5xATR, TP=2.0R -> PF_TCA=1.63).",
+            "4. En BTCUSD#, usar SL amplio (2.0x ATR) para sobrevivir ruido de curtosis (+4.0); SL estrechos (1.0-1.3x) son barridos por mechas.",
+            "5. Descartar senales redundantes en tiempo real cuando la unicidad concurrente u_i <= 0.5 (ventana 3h)."
+        ],
         "setup_certificado_vigente": {
             "nombre": "GOLD# SHORT Tendencia Londres/NY (H1)",
             "ventana_utc": "07:00 - 17:00 UTC (01:00 - 11:00 Puebla)",
