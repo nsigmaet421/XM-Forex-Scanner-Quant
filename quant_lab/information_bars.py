@@ -117,7 +117,7 @@ def main() -> None:
         r_tib = np.log(tib["close"] / tib["close"].shift(1)).dropna().values
         jb_t, jb_tib = float(jarque_bera(r_time)[0]), float(jarque_bera(r_tib)[0])
         mejora = ((jb_t - jb_tib) / max(jb_t, 1.0)) * 100.0
-        vp = calcular_vpin(df_m1); print(f"  * {sym:<8} | VPIN={vp[\x27vpin\x27]:.3f} ({vp[\x27regime_vpin\x27]}) | TIB Generadas={len(tib):3d} (Duracion media={tib['duration_min'].mean():.1f}m) | Kurtosis Time={kurtosis(r_time):5.2f} -> TIB={kurtosis(r_tib):5.2f} | Ganancia IID={mejora:+.1f}%")
+        vp = calcular_vpin(df_m1); print(f"  * {sym:<8} | VPIN={vp['vpin']:.3f} ({vp['regime_vpin']}) | TIB Generadas={len(tib):3d} (Duracion media={tib['duration_min'].mean():.1f}m) | Kurtosis Time={kurtosis(r_time):5.2f} -> TIB={kurtosis(r_tib):5.2f} | Ganancia IID={mejora:+.1f}%")
     print("=" * 104)
     mt5.shutdown()
 
