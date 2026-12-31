@@ -3,6 +3,19 @@ import numpy as np
 import pandas as pd
 import MetaTrader5 as mt5
 
+def calibrar_ornstein_uhlenbeck(precios: np.ndarray) -> dict:
+    """Calibra parametros O-U continuos (mu, theta, sigma, half_life) segun AFML Cap. 13."""
+    x_t = precios[:-1]
+    dx = np.diff(precios)
+    b, a = np.polyfit(x_t, dx, 1)
+    b_clip = float(np.clip(b, -0.99, -1e-4))
+    theta = float(-np.log(1.0 + b_clip))
+    mu = float(-a / b_clip)
+    res = dx - (a + b * x_t)
+    sigma = float(np.std(res, ddof=1))
+    half_life = float(np.log(2.0) / max(theta, 1e-6))
+    return {"mu_eq": round(mu, 4), "theta_rev": round(theta, 4), "sigma_ou": round(sigma, 4), "half_life_bars": round(half_life, 1)}
+
 def optimizar_frontera_sl_tp(p0: float, side: int, z_pool: np.ndarray, sig_act: float, atr_val: float, spread: float, digits: int, pasos: int = 32) -> pd.DataFrame:
     rng = np.random.default_rng(42)
     z_clean = z_pool[~np.isnan(z_pool)]

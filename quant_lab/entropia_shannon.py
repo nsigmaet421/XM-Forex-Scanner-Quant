@@ -7,6 +7,38 @@ import MetaTrader5 as mt5
 
 ACTIVOS_INFO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURUSD#"]
 
+def calcular_lempel_ziv(bin_seq: np.ndarray) -> float:
+    """Entropia de Lempel-Ziv de Kontoyiannis (AFML Cap. 18, Snippet 18.1)."""
+    s = "".join(str(int(x)) for x in bin_seq)
+    n = len(s)
+    if n < 20:
+        return 1.0
+    l_sum = 0.0
+    count = 0
+    for i in range(1, n // 2):
+        l = 1
+        while i + l <= n and s[i : i + l] in s[:i]:
+            l += 1
+        l_sum += l / max(np.log2(i + 1), 1.0)
+        count += 1
+    if l_sum <= 1e-9 or count == 0:
+        return 1.0
+    return float(np.clip(count / l_sum, 0.0, 1.30))
+
+def calcular_informacion_mutua(x: np.ndarray, y: np.ndarray, q_bins: int = 10) -> float:
+    """Informacion Mutua empirica I(X;Y) por cuantiles (robusta a colas pesadas)."""
+    bx = np.unique(np.quantile(x, np.linspace(0, 1, q_bins + 1)))
+    by = np.unique(np.quantile(y, np.linspace(0, 1, q_bins + 1)))
+    if len(bx) < 3 or len(by) < 3:
+        return 0.0
+    c_xy = np.histogram2d(x, y, bins=[bx, by])[0]
+    p_xy = c_xy / max(float(np.sum(c_xy)), 1.0)
+    p_x = np.sum(p_xy, axis=1, keepdims=True)
+    p_y = np.sum(p_xy, axis=0, keepdims=True)
+    p_x_p_y = p_x @ p_y
+    mask = (p_xy > 0) & (p_x_p_y > 0)
+    return float(np.sum(p_xy[mask] * np.log(p_xy[mask] / p_x_p_y[mask])))
+
 def permutation_entropy(ts: np.ndarray, order: int = 4, delay: int = 1) -> float:
     n = len(ts)
     if n < order * delay + 10:
