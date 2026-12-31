@@ -23,7 +23,8 @@ def main() -> None:
             "2. Prohibido operar en Rollover Bancario (22:00-00:00 UTC) o con peaje Spread/ATR > 10%.",
             "3. Setup certificado fuera de muestra: GOLD# SHORT Tendencia Londres/NY (07:00-17:00 UTC, Bajo EMA200, Hurst>0.55, SL=1.5xATR, TP=2.0R -> PF_TCA=1.63).",
             "4. En BTCUSD#, usar SL amplio (2.0x ATR) para sobrevivir ruido de curtosis (+4.0); SL estrechos (1.0-1.3x) son barridos por mechas.",
-            "5. Descartar senales redundantes en tiempo real cuando la unicidad concurrente u_i <= 0.5 (ventana 3h)."
+            "5. Descartar senales redundantes en tiempo real cuando la unicidad concurrente u_i <= 0.5 (ventana 3h).",
+            "6. No estrangular trades tendenciales (GOLD# SHORT) con Breakeven prematuro (+0.85R/+1.35R): degrada el PF de 1.22 (+$85.92) a 0.61 (-$158.33). Dejar correr libre entre SL=1.5xATR y TP=2.0R."
         ],
         "setup_certificado_vigente": {
             "nombre": "GOLD# SHORT Tendencia Londres/NY (H1)",

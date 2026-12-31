@@ -4,3 +4,5 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2026-12-31T22:28:58Z,Rupturas tendencia NY/Londres H1,OILCash#,0.68,-0.226,VETADO
 2026-12-31T22:28:58Z,"SHORT Tendencia Londres/NY 07-17 UTC (SL 1.5ATR, TP 2R)",GOLD#,1.47,0.332,APROBADO
 2026-12-31T22:46:20Z,LONG Rebote Rollover/Asia 22-02 UTC bajo EMA200 (N=376),BTCUSD#,1.03,0.011,VETADO
+2026-12-31T23:28:40Z,"Rupturas Tendencia H1 (Hurst>0.60, 10k MC OOS)",BTCUSD#,0.09,-0.768,VETADO
+2026-12-31T23:30:30Z,Breakeven temprano (+0.85R/+1.35R) en GOLD# SHORT OOS,GOLD#,0.61,-0.196,VETADO
