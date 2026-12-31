@@ -19,6 +19,20 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def clasificar_sesion_utc(dt_utc: datetime) -> dict:
+    mins = dt_utc.hour * 60 + dt_utc.minute
+    if dt_utc.weekday() >= 5:
+        return {"session": "FIN_DE_SEMANA_CRYPTO_ONLY", "liquidity_grade": "BAJA", "allow_new_entries": False}
+    if 1305 <= mins <= 1395:
+        return {"session": "ROLLOVER_BANCARIO_ALERTA", "liquidity_grade": "CRITICA_SPREAD_ALTO", "allow_new_entries": False}
+    if 780 <= mins <= 1019:
+        return {"session": "SOLAPAMIENTO_LONDRES_NY", "liquidity_grade": "MAXIMA_INSTITUCIONAL", "allow_new_entries": True}
+    if 420 <= mins <= 779:
+        return {"session": "SESION_LONDRES", "liquidity_grade": "ALTA", "allow_new_entries": True}
+    if 1020 <= mins <= 1304:
+        return {"session": "SESION_NUEVA_YORK_TARDE", "liquidity_grade": "MODERADA", "allow_new_entries": True}
+    return {"session": "SESION_ASIA_RANGO", "liquidity_grade": "BAJA_ASIA", "allow_new_entries": True}
+
 def sincronizar_y_obtener_velas(cands: list[str], tf_id: int, dias_atras: int, n_fallback: int) -> tuple[str | None, np.ndarray | None]:
     ahora_utc = datetime.now(timezone.utc)
     desde = ahora_utc - timedelta(days=dias_atras)
@@ -395,9 +409,9 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.3_prado_ffd_cusum",
+        "schema_version": "quant_desk_ia_v2.4_session_clock",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
+        "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"), "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
         "metrology_ram": met_cal,
         "macro_sensors": sensores_out,
