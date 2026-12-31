@@ -19,6 +19,48 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def analizar_horizonte_macro(df_d1: pd.DataFrame, precio_act: float) -> dict:
+    cl = df_d1["close"].astype(float)
+    hi = df_d1["high"].astype(float)
+    lo = df_d1["low"].astype(float)
+
+    lo_60, hi_60 = float(lo.tail(60).min()), float(hi.tail(60).max())
+    pct_60d = ((precio_act - lo_60) / max(hi_60 - lo_60, 1e-9)) * 100.0
+
+    n_1y = min(len(cl), 252)
+    lo_1y, hi_1y = float(lo.tail(n_1y).min()), float(hi.tail(n_1y).max())
+    pct_1y = ((precio_act - lo_1y) / max(hi_1y - lo_1y, 1e-9)) * 100.0
+
+    n_sma = min(len(cl), 200)
+    sma200 = float(cl.tail(n_sma).mean())
+    std200 = float(cl.tail(n_sma).std(ddof=1))
+    z_sma200 = (precio_act - sma200) / max(std200, 1e-9)
+
+    rets_d = np.log(cl / cl.shift(1)).dropna()
+    hv_rolling = rets_d.rolling(20).std() * np.sqrt(252) * 100.0
+    hv_act = float(hv_rolling.iloc[-1]) if len(hv_rolling.dropna()) > 0 else 0.0
+    hv_hist = hv_rolling.dropna().tail(252)
+    vol_pct_1y = float((hv_hist <= hv_act).mean() * 100.0) if len(hv_hist) > 10 else 50.0
+
+    y_log = np.log(cl.tail(60).values)
+    x = np.arange(len(y_log))
+    slope, intercept = np.polyfit(x, y_log, 1)
+    y_hat = slope * x + intercept
+    ss_res = float(np.sum((y_log - y_hat) ** 2))
+    ss_tot = float(np.sum((y_log - np.mean(y_log)) ** 2))
+    r2_60d = 1.0 - (ss_res / max(ss_tot, 1e-14))
+    ret_anual_60d = (np.exp(slope * 252) - 1.0) * 100.0
+
+    return {
+        "pct_range_60d": round(float(np.clip(pct_60d, 0, 100)), 1),
+        "pct_range_1y": round(float(np.clip(pct_1y, 0, 100)), 1),
+        "z_sma200": round(z_sma200, 2),
+        "hv_20d_pct": round(hv_act, 1),
+        "vol_percentile_1y": round(vol_pct_1y, 1),
+        "trend_60d_r2": round(float(np.clip(r2_60d, 0, 1)), 3),
+        "trend_60d_ann_pct": round(float(ret_anual_60d), 1),
+    }
+
 def clasificar_sesion_utc(dt_utc: datetime) -> dict:
     mins = dt_utc.hour * 60 + dt_utc.minute
     if dt_utc.weekday() >= 5:
@@ -316,7 +358,7 @@ def main() -> None:
         sym, rm5 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M5, dias_atras=3, n_fallback=150)
         _, rm15 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M15, dias_atras=10, n_fallback=500)
         _, rh1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H1, dias_atras=35, n_fallback=500)
-        _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150)
+        _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150); _, rd1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_D1, dias_atras=380, n_fallback=270)
 
         if not sym or rm5 is None or rm15 is None or rh1 is None or rh4 is None:
             continue
@@ -386,7 +428,7 @@ def main() -> None:
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
-            "prado_ffd_cusum": ffd_cusum,
+            "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {}, "prado_ffd_cusum": ffd_cusum,
             "liquidity_vwap": liq_data,
             "volume_profile_m5": poc_m5_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
@@ -409,7 +451,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.4_session_clock",
+        "schema_version": "quant_desk_ia_v2.5_macro_horizon",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"), "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
