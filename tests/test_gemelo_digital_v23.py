@@ -14,7 +14,7 @@ def main() -> None:
         rets = np.zeros(n)
         for i in range(1, n):
             rets[i] = 0.48 * rets[i - 1] + eps[i]
-        # AÃ±adir ruptura estructural limpia en las ultimas 3 velas cerradas
+        # AÃƒÂ±adir ruptura estructural limpia en las ultimas 3 velas cerradas
         rets[-4:-1] += 0.0045
         cl = p_ini * np.exp(np.cumsum(rets))
         op = np.roll(cl, 1); op[0] = p_ini
@@ -63,7 +63,7 @@ def main() -> None:
     b = res["core_production_assets"]["BTCUSD#"]
 
     print("=" * 100)
-    print(" TEST DE GEMELO DIGITAL (MOCK END-TO-END 7/7) â€” VERIFICACION DE SISTEMA COMPLETO")
+    print(" TEST DE GEMELO DIGITAL (MOCK END-TO-END 7/7) Ã¢â‚¬â€ VERIFICACION DE SISTEMA COMPLETO")
     print("=" * 100)
     checks = [
         ("1. Metrologia RAM en arranque", res["metrology_ram"]["status"] == "PASS", res["metrology_ram"]["status"]),
