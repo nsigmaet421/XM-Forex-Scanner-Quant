@@ -9,7 +9,7 @@ DIR_DATA = ROOT_LAB / "data_cache"
 ACTIVOS_UNIVERSO = [
     "USDJPY#", "EURJPY#", "GBPJPY#", "CHFJPY#", "CADJPY#",
     "EURUSD#", "GBPUSD#", "AUDUSD#", "USDCHF#",
-    "GOLD#", "BTCUSD#", "ETHUSD#"
+    "GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#"
 ]
 
 TIMEFRAMES = [
@@ -91,3 +91,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
