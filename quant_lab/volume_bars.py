@@ -60,7 +60,7 @@ def metrologia_volume_bars() -> bool:
         "tick_volume": np.full(100, 10.0),
     })
     vb, umbral = construir_volume_bars(df_syn, n_target_bars=10)
-    return abs(umbral - 100.0) < 1e-6 and len(vb) == 10 and abs(vb["volume"].iloc[0] - 100.0) < 1e-6
+    return abs(umbral - 100.0) < 1e-6 and len(vb) == 10 and abs(vb["volume"].iloc[1] - 100.0) < 1e-6
 
 def main() -> None:
     if not metrologia_volume_bars():
@@ -111,3 +111,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
