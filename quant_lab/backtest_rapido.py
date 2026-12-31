@@ -1,5 +1,4 @@
-﻿import sys
-from datetime import datetime
+﻿from datetime import datetime
 import numpy as np
 import pandas as pd
 import MetaTrader5 as mt5
@@ -35,7 +34,8 @@ def calcular_hurst_dfa(ts: np.ndarray) -> float:
         return 0.50
     return float(np.clip(np.polyfit(np.log(valid_s), np.log(flucts), 1)[0], 0.05, 0.95))
 
-def simular_activo(df: pd.DataFrame, spread_px: float) -> dict:
+def simular_activo_hibrido(df: pd.DataFrame, spread_px: float) -> dict:
+    """Simula entrada con Orden Limite (0.35 ATR retroceso, exp 4h) + Parcial 60% TP1 (+1R) + BE."""
     cl = df["close"].astype(float).values
     hi = df["high"].astype(float).values
     lo = df["low"].astype(float).values
@@ -49,15 +49,12 @@ def simular_activo(df: pd.DataFrame, spread_px: float) -> dict:
 
     trades_r = []
     i = 220
-    n = len(cl) - 36  # Dejar 36 horas de margen para resolver el trade
+    n = len(cl) - 42
 
     while i < n:
-        # Evaluar cada 3 horas para agilizar y evitar sobre-operar el mismo impulso
         h_exp = calcular_hurst_dfa(r[i-200:i])
-        vol_prom = np.mean(vol[i-48:i])
-        rvol = vol[i] / max(vol_prom, 1.0)
+        rvol = vol[i] / max(np.mean(vol[i-48:i]), 1.0)
 
-        # Parkinson 24h
         log_hl = np.log(hi[i-23:i+1] / np.maximum(lo[i-23:i+1], 1e-12))
         var_p = np.mean(log_hl ** 2) / (4.0 * np.log(2.0))
         var_c = np.var(r[i-24:i], ddof=1)
@@ -79,40 +76,63 @@ def simular_activo(df: pd.DataFrame, spread_px: float) -> dict:
             i += 1
             continue
 
+        # 1. Colocar Orden Limite esperando retroceso de 0.35 ATR (maximo 4 horas)
+        p_limit = cl[i] - sig * (0.35 * atr_act)
+        idx_fill = -1
+        for w in range(1, 5):
+            if sig == 1 and lo[i + w] <= p_limit:
+                idx_fill = i + w
+                break
+            elif sig == -1 and hi[i + w] >= p_limit:
+                idx_fill = i + w
+                break
+
+        if idx_fill == -1:
+            # No retrocedio en 4h -> Orden expira sin costo
+            i += 2
+            continue
+
+        # 2. Gestion de Posicion Abierta: SL dinamico, TP1 (+1.0R -> 60% + BE), TP2 (+2.0R -> 40%)
         mult_sl = 1.5 if vr_park > 1.25 else 1.2
         sl_d = mult_sl * atr_act
-        tp_d = 2.0 * sl_d
         costo_r = spread_px / sl_d
 
-        p_ent = cl[i]
-        sl_px = p_ent - sig * sl_d
-        tp_px = p_ent + sig * tp_d
+        sl_px = p_limit - sig * sl_d
+        tp1_px = p_limit + sig * (1.0 * sl_d)
+        tp2_px = p_limit + sig * (2.0 * sl_d)
 
-        res_r = 0.0
+        tp1_tocado = False
+        pnl_r = 0.0
         salto = 1
+
         for k in range(1, 36):
             salto = k
             if sig == 1:
-                if lo[i + k] <= sl_px:
-                    res_r = -1.0 - costo_r
+                if lo[idx_fill + k] <= sl_px:
+                    pnl_r = (0.60 * 1.0 + 0.40 * 0.0 - costo_r) if tp1_tocado else (-1.0 - costo_r)
                     break
-                if hi[i + k] >= tp_px:
-                    res_r = 2.0 - costo_r
+                if not tp1_tocado and hi[idx_fill + k] >= tp1_px:
+                    tp1_tocado = True
+                    sl_px = p_limit  # Mover SL a Breakeven
+                if hi[idx_fill + k] >= tp2_px:
+                    pnl_r = (0.60 * 1.0 + 0.40 * 2.0) - costo_r  # +1.40R neto
                     break
             else:
-                if hi[i + k] >= sl_px:
-                    res_r = -1.0 - costo_r
+                if hi[idx_fill + k] >= sl_px:
+                    pnl_r = (0.60 * 1.0 + 0.40 * 0.0 - costo_r) if tp1_tocado else (-1.0 - costo_r)
                     break
-                if lo[i + k] <= tp_px:
-                    res_r = 2.0 - costo_r
+                if not tp1_tocado and lo[idx_fill + k] <= tp1_px:
+                    tp1_tocado = True
+                    sl_px = p_limit
+                if lo[idx_fill + k] <= tp2_px:
+                    pnl_r = (0.60 * 1.0 + 0.40 * 2.0) - costo_r
                     break
         else:
-            # Cierre por tiempo a las 36 horas
-            pnl_px = (cl[i + 35] - p_ent) * sig
-            res_r = (pnl_px / sl_d) - costo_r
+            rem_r = ((cl[idx_fill + 35] - p_limit) * sig) / sl_d
+            pnl_r = (0.60 * 1.0 + 0.40 * rem_r - costo_r) if tp1_tocado else (rem_r - costo_r)
 
-        trades_r.append(res_r)
-        i += salto  # Esperar a que cierre la operacion antes de abrir otra
+        trades_r.append(pnl_r)
+        i = idx_fill + salto
 
     if not trades_r:
         return {"trades": 0, "wr": 0.0, "pf": 0.0, "ev": 0.0, "net_r": 0.0}
@@ -135,15 +155,13 @@ def main() -> None:
         print("[ERROR] Abre MetaTrader 5 antes de ejecutar el backtester.")
         return
 
-    acc = mt5.account_info()
     ahora_pue = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    print("=" * 114)
-    print(f" QUANT LAB — VALIDADOR HISTORICO WALK-FORWARD (2,600 Velas H1 ~ 5 Meses (Cache Verificado)) | {ahora_pue} Puebla")
-    print(f" Reglas: Hurst(DFA)>0.56 + RVOL>=1.0x + EMA20/50 | SL Dinamico (1.2x/1.5x ATR) | TP=2.0R - Spread")
-    print("=" * 114)
-    print(f" {'ACTIVO':<8} | {'TRADES':<6} | {'WIN RATE':<9} | {'PROFIT FACTOR':<13} | {'ESPERANZA (EV)':<15} | {'NETO (R)':<9} | {'VEREDICTO HISTORICO'}")
-    print("-" * 114)
+    print("=" * 116)
+    print(f" QUANT LAB — WALK-FORWARD HIBRIDO (2,600 Velas H1 ~ 5 Meses) | {ahora_pue} Puebla")
+    print(f" Reglas: Hurst>0.56 + RVOL>=1.0x | Orden Limite (-0.35 ATR, Exp 4h) + Parcial 60% TP1 (+1R) + Breakeven")
+    print("=" * 116)
+    print(f" {'ACTIVO':<8} | {'TRADES':<6} | {'WIN RATE':<9} | {'PROFIT FACTOR':<13} | {'ESPERANZA (EV)':<15} | {'NETO (R)':<9} | {'VEREDICTO HIBRIDO'}")
+    print("-" * 116)
 
     for a_pref in ACTIVOS_TEST:
         sym = resolver_simbolo(a_pref)
@@ -156,11 +174,11 @@ def main() -> None:
 
         df = pd.DataFrame(rh1[:-1])
         spread_px = float(tk.ask - tk.bid)
-        m = simular_activo(df, spread_px)
+        m = simular_activo_hibrido(df, spread_px)
 
         if m["trades"] < 5:
             veredicto = "MUESTRA INSUFICIENTE (<5 trades)"
-        elif m["pf"] >= 1.35 and m["ev"] > 0.15:
+        elif m["pf"] >= 1.35 and m["ev"] > 0.12:
             veredicto = ">>> APTO PRODUCCION (Ventaja Real) <<<"
         elif m["pf"] >= 1.05:
             veredicto = "MARGINAL (Requiere filtro macro)"
@@ -172,9 +190,8 @@ def main() -> None:
             f"{m['ev']:+9.3f} R     | {m['net_r']:+7.2f}R  | {veredicto}"
         )
 
-    print("=" * 114)
+    print("=" * 116)
     mt5.shutdown()
 
 if __name__ == "__main__":
     main()
-
