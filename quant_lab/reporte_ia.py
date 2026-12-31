@@ -1,9 +1,14 @@
 import csv
 import json
+import math
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import linkage, leaves_list, fcluster
+from scipy.spatial.distance import squareform
+from scipy.stats import f as f_dist, t as student_t, kurtosis, jarque_bera
 import MetaTrader5 as mt5
 
 ROOT_LAB = Path(__file__).resolve().parent
@@ -11,6 +16,7 @@ OUT_JSON = ROOT_LAB / "reporte_ia.json"
 CSV_BITACORA = ROOT_LAB / "bitacora_ia.csv"
 
 ACTIVOS_CORE = ["GOLD#", "BTCUSD#"]
+UNIVERSO_SISTEMICO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURUSD#"]
 SENSORES_MACRO = [
     ("EURUSD", ["EURUSD#", "EURUSD"]),
     ("USDJPY", ["USDJPY#", "USDJPY"]),
@@ -19,6 +25,206 @@ SENSORES_MACRO = [
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
 ]
 
+def clasificar_sesion_utc(dt_utc: datetime) -> dict:
+    mins = dt_utc.hour * 60 + dt_utc.minute
+    if dt_utc.weekday() >= 5:
+        return {"session": "FIN_DE_SEMANA_CRYPTO_ONLY", "liquidity_grade": "BAJA", "allow_new_entries": False}
+    if 1305 <= mins <= 1395:
+        return {"session": "ROLLOVER_BANCARIO_ALERTA", "liquidity_grade": "CRITICA_SPREAD_ALTO", "allow_new_entries": False}
+    if 780 <= mins <= 1019:
+        return {"session": "SOLAPAMIENTO_LONDRES_NY", "liquidity_grade": "MAXIMA_INSTITUCIONAL", "allow_new_entries": True}
+    if 420 <= mins <= 779:
+        return {"session": "SESION_LONDRES", "liquidity_grade": "ALTA", "allow_new_entries": True}
+    if 1020 <= mins <= 1304:
+        return {"session": "SESION_NUEVA_YORK_TARDE", "liquidity_grade": "MODERADA", "allow_new_entries": True}
+    return {"session": "SESION_ASIA_RANGO", "liquidity_grade": "BAJA_ASIA", "allow_new_entries": True}
+
+def sincronizar_y_obtener_velas(cands: list[str], tf_id: int, dias_atras: int, n_fallback: int) -> tuple[str | None, np.ndarray | None]:
+    ahora_utc = datetime.now(timezone.utc)
+    desde = ahora_utc - timedelta(days=dias_atras)
+    for s in cands:
+        if mt5.symbol_info(s) is not None:
+            mt5.symbol_select(s, True)
+            rates = mt5.copy_rates_range(s, tf_id, desde, ahora_utc)
+            if rates is None or len(rates) < 50:
+                rates = mt5.copy_rates_from_pos(s, tf_id, 0, n_fallback)
+            if rates is not None and len(rates) > 0:
+                return s, rates
+    return None, None
+
+def calcular_hurst_dfa(ts: np.ndarray) -> float:
+    n = len(ts)
+    if n < 80:
+        return 0.50
+    y = np.cumsum(ts - np.mean(ts))
+    scales = np.unique(np.logspace(np.log10(8), np.log10(n // 4), num=10).astype(int))
+    flucts, valid_s = [], []
+    for s in scales:
+        n_segs = n // s
+        if n_segs < 2:
+            continue
+        x = np.arange(s)
+        rms = [np.sqrt(np.mean((y[v*s:(v+1)*s] - np.polyval(np.polyfit(x, y[v*s:(v+1)*s], 1), x))**2)) for v in range(n_segs)]
+        m = np.mean(rms)
+        if m > 1e-12:
+            flucts.append(m)
+            valid_s.append(s)
+    if len(valid_s) < 3:
+        return 0.50
+    return float(np.clip(np.polyfit(np.log(valid_s), np.log(flucts), 1)[0], 0.05, 0.95))
+
+def calcular_volume_bars_metrics(df_m1: pd.DataFrame, ret_time: np.ndarray) -> dict:
+    if df_m1 is None or len(df_m1) < 1500 or len(ret_time) < 100:
+        return {"status": "INSUFFICIENT_M1"}
+    vol_total = float(df_m1["tick_volume"].sum())
+    vol_umbral = max(vol_total / max(len(ret_time), 1), 1.0)
+    df = df_m1.copy()
+    df["bar_id"] = np.floor(np.cumsum(df["tick_volume"].astype(float).values) / vol_umbral).astype(int)
+    vbars = df.groupby("bar_id", as_index=False).agg(close=("close", "last"), n_mins=("time", "count"))
+    if len(vbars) > 2:
+        vbars = vbars.iloc[:-1]
+    if len(vbars) < 90:
+        return {"status": "FEW_VBARS"}
+    ret_vol = np.log(vbars["close"].values[1:] / vbars["close"].values[:-1])
+    jb_t = float(jarque_bera(ret_time)[0])
+    jb_v = float(jarque_bera(ret_vol)[0])
+    mejora_iid = ((jb_t - jb_v) / max(jb_t, 1.0)) * 100.0
+    h_vbar = calcular_hurst_dfa(ret_vol[-250:])
+    mins_ult = float(vbars["n_mins"].tail(5).mean())
+    return {
+        "vol_threshold_ticks": round(vol_umbral, 0),
+        "kurtosis_vbar": round(float(kurtosis(ret_vol)), 2),
+        "iid_normality_gain_pct": round(mejora_iid, 1),
+        "hurst_dfa1_vbar": round(h_vbar, 3),
+        "vbar_regime": "TRENDING" if h_vbar > 0.58 else ("MEAN_REVERTING" if h_vbar < 0.42 else "RANDOM_WALK"),
+        "info_pace_min_per_bar": round(mins_ult, 1),
+    }
+def permutation_entropy(ts: np.ndarray, order: int = 4, delay: int = 1) -> float:
+    n = len(ts)
+    if n < order * delay + 10:
+        return 1.0
+    perms = [tuple(np.argsort(ts[i : i + order * delay : delay])) for i in range(n - (order - 1) * delay)]
+    counts = Counter(perms)
+    total = float(len(perms))
+    probs = np.array([c / total for c in counts.values()], dtype=float)
+    pe = -float(np.sum(probs * np.log2(probs)))
+    return float(np.clip(pe / math.log2(math.factorial(order)), 0.0, 1.0))
+
+def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float = 1e-4) -> dict:
+    w = [1.0]
+    k = 1
+    while True:
+        w_k = -w[-1] / k * (d - k + 1)
+        if abs(w_k) < thres or k > 100:
+            break
+        w.append(w_k)
+        k += 1
+    w = np.array(w[::-1])
+    width = len(w)
+    if len(log_prices) <= width + 20:
+        return {"z_ffd_d04": 0.0, "cusum_break": False, "cusum_dir": "NONE", "jidoka_status": "NORMAL"}
+
+    ffd_vals = np.array([np.dot(w, log_prices[i - width + 1 : i + 1]) for i in range(width - 1, len(log_prices))])
+    mu_ffd = float(np.mean(ffd_vals[-120:]))
+    sd_ffd = float(np.std(ffd_vals[-120:], ddof=1))
+    z_ffd = (float(ffd_vals[-1]) - mu_ffd) / max(sd_ffd, 1e-12)
+
+    rets = np.diff(log_prices[-30:])
+    h_umbral = 2.5 * max(float(np.std(rets[:-4], ddof=1)), 1e-9)
+    s_pos, s_neg = 0.0, 0.0
+    evento = "NONE"
+    for r_i in rets[-6:]:
+        s_pos = max(0.0, s_pos + r_i)
+        s_neg = min(0.0, s_neg + r_i)
+        if s_pos > h_umbral:
+            evento = "BULLISH_BREAK"
+            s_pos = 0.0
+        elif s_neg < -h_umbral:
+            evento = "BEARISH_BREAK"
+            s_neg = 0.0
+
+    brk = evento != "NONE"
+    return {
+        "z_ffd_d04": round(z_ffd, 2),
+        "cusum_break": brk,
+        "cusum_dir": evento,
+        "jidoka_status": "ALERTA_RUPTURA_ESTRUCTURAL" if brk else "NORMAL",
+    }
+
+def calcular_parkinson(df: pd.DataFrame, ventana: int = 24) -> tuple[float, float]:
+    hi = df["high"].astype(float).tail(ventana)
+    lo = df["low"].astype(float).tail(ventana)
+    cl = df["close"].astype(float).tail(ventana + 1)
+    log_hl = np.log(hi / np.maximum(lo, 1e-12))
+    var_p = float(np.mean(log_hl ** 2) / (4.0 * np.log(2.0)))
+    r_cc = np.log(cl / cl.shift(1)).dropna()
+    var_c = float(np.var(r_cc, ddof=1))
+    vr = float(np.sqrt(var_p / max(var_c, 1e-14)))
+    sub = df.tail(12)
+    efic = float(((sub["close"] - sub["open"]).abs() / (sub["high"] - sub["low"]).replace(0, np.nan)).dropna().mean())
+    return vr, efic
+
+def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
+    df = df_m15.copy()
+    dt = pd.to_datetime(df["time"], unit="s", utc=True)
+    df["dt"] = dt
+    hoy_corte = dt.iloc[-1].replace(hour=0, minute=0, second=0, microsecond=0)
+    if dt.iloc[-1] < hoy_corte:
+        hoy_corte = hoy_corte - pd.Timedelta(days=1)
+    sub = df[df["dt"] >= hoy_corte]
+    if len(sub) < 2:
+        sub = df.tail(24)
+
+    tp = (sub["high"].astype(float) + sub["low"].astype(float) + sub["close"].astype(float)) / 3.0
+    vol = sub["tick_volume"].astype(float).clip(lower=1.0)
+    cum_v = vol.cumsum()
+    vwap = (tp * vol).cumsum() / cum_v
+    var = (((tp ** 2) * vol).cumsum() / cum_v) - (vwap ** 2)
+    std = np.sqrt(np.maximum(var, 1e-12))
+
+    v_act = float(vwap.iloc[-1])
+    s_act = float(std.iloc[-1])
+    px_act = float(sub["close"].iloc[-1])
+    z_vwap = (px_act - v_act) / max(s_act, 1e-9)
+
+    sub_f = df_m15.tail(17).copy()
+    diff = sub_f["close"].astype(float).diff().dropna()
+    vol_f = sub_f["tick_volume"].astype(float).iloc[1:]
+    buy_v = float(vol_f[diff > 0].sum())
+    sell_v = float(vol_f[diff < 0].sum())
+    tot_v = max(buy_v + sell_v, 1.0)
+    return {
+        "vwap_daily": round(v_act, digits),
+        "z_vwap": round(float(z_vwap), 2),
+        "band_2sigma": [round(v_act - 2.0 * s_act, digits), round(v_act + 2.0 * s_act, digits)],
+        "order_flow_delta": round(float((buy_v - sell_v) / tot_v), 3),
+        "buy_pressure_pct": round((buy_v / tot_v) * 100.0, 1),
+    }
+
+def calcular_poc_y_absorcion_m5(df_m5: pd.DataFrame, digits: int) -> dict:
+    sub_6h = df_m5.tail(72).copy()
+    cl_6h = sub_6h["close"].astype(float)
+    vol_6h = sub_6h["tick_volume"].astype(float)
+    if cl_6h.max() > cl_6h.min():
+        bins = pd.cut(cl_6h, bins=12)
+        poc_interval = vol_6h.groupby(bins, observed=False).sum().idxmax()
+        poc_low, poc_high = float(poc_interval.left), float(poc_interval.right)
+    else:
+        poc_low = poc_high = float(cl_6h.iloc[-1])
+
+    rec = df_m5.tail(8).copy()
+    op, hi, lo, cl = rec["open"].astype(float), rec["high"].astype(float), rec["low"].astype(float), rec["close"].astype(float)
+    rng = (hi - lo).replace(0, np.nan)
+    mecha_inf = ((np.minimum(op, cl) - lo) / rng * 100.0).fillna(0.0)
+    mecha_sup = ((hi - np.maximum(op, cl)) / rng * 100.0).fillna(0.0)
+    return {
+        "poc_6h_range": [round(poc_low, digits), round(poc_high, digits)],
+        "min_6h": round(float(sub_6h["low"].astype(float).min()), digits),
+        "max_6h": round(float(sub_6h["high"].astype(float).max()), digits),
+        "m5_lower_wick_max_pct": round(float(mecha_inf.max()), 1),
+        "m5_upper_wick_max_pct": round(float(mecha_sup.max()), 1),
+        "m5_lower_wick_avg_pct": round(float(mecha_inf.mean()), 1),
+    }
 def motor_historico_blind_walk(sym_clean: str, precio_act: float) -> dict:
     p_d1 = ROOT_LAB / "data_cache" / f"{sym_clean}_D1.csv"
     if not p_d1.exists():
@@ -98,182 +304,10 @@ def analizar_horizonte_macro(df_d1: pd.DataFrame, precio_act: float) -> dict:
         "trend_60d_ann_pct": round(float(ret_anual_60d), 1),
     }
 
-def clasificar_sesion_utc(dt_utc: datetime) -> dict:
-    mins = dt_utc.hour * 60 + dt_utc.minute
-    if dt_utc.weekday() >= 5:
-        return {"session": "FIN_DE_SEMANA_CRYPTO_ONLY", "liquidity_grade": "BAJA", "allow_new_entries": False}
-    if 1305 <= mins <= 1395:
-        return {"session": "ROLLOVER_BANCARIO_ALERTA", "liquidity_grade": "CRITICA_SPREAD_ALTO", "allow_new_entries": False}
-    if 780 <= mins <= 1019:
-        return {"session": "SOLAPAMIENTO_LONDRES_NY", "liquidity_grade": "MAXIMA_INSTITUCIONAL", "allow_new_entries": True}
-    if 420 <= mins <= 779:
-        return {"session": "SESION_LONDRES", "liquidity_grade": "ALTA", "allow_new_entries": True}
-    if 1020 <= mins <= 1304:
-        return {"session": "SESION_NUEVA_YORK_TARDE", "liquidity_grade": "MODERADA", "allow_new_entries": True}
-    return {"session": "SESION_ASIA_RANGO", "liquidity_grade": "BAJA_ASIA", "allow_new_entries": True}
-
-def sincronizar_y_obtener_velas(cands: list[str], tf_id: int, dias_atras: int, n_fallback: int) -> tuple[str | None, np.ndarray | None]:
-    ahora_utc = datetime.now(timezone.utc)
-    desde = ahora_utc - timedelta(days=dias_atras)
-    for s in cands:
-        if mt5.symbol_info(s) is not None:
-            mt5.symbol_select(s, True)
-            rates = mt5.copy_rates_range(s, tf_id, desde, ahora_utc)
-            if rates is None or len(rates) < 50:
-                rates = mt5.copy_rates_from_pos(s, tf_id, 0, n_fallback)
-            if rates is not None and len(rates) > 0:
-                return s, rates
-    return None, None
-
-def calcular_hurst_dfa(ts: np.ndarray) -> float:
-    n = len(ts)
-    if n < 80:
-        return 0.50
-    y = np.cumsum(ts - np.mean(ts))
-    scales = np.unique(np.logspace(np.log10(8), np.log10(n // 4), num=10).astype(int))
-    flucts, valid_s = [], []
-    for s in scales:
-        n_segs = n // s
-        if n_segs < 2:
-            continue
-        x = np.arange(s)
-        rms = [np.sqrt(np.mean((y[v*s:(v+1)*s] - np.polyval(np.polyfit(x, y[v*s:(v+1)*s], 1), x))**2)) for v in range(n_segs)]
-        m = np.mean(rms)
-        if m > 1e-12:
-            flucts.append(m)
-            valid_s.append(s)
-    if len(valid_s) < 3:
-        return 0.50
-    return float(np.clip(np.polyfit(np.log(valid_s), np.log(flucts), 1)[0], 0.05, 0.95))
-
-def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float = 1e-4) -> dict:
-    """Diferenciacion Fraccionaria de ventana fija (Lopez de Prado AFML Cap 5) + Filtro CUSUM (Cap 2)."""
-    w = [1.0]
-    k = 1
-    while True:
-        w_k = -w[-1] / k * (d - k + 1)
-        if abs(w_k) < thres or k > 100:
-            break
-        w.append(w_k)
-        k += 1
-    w = np.array(w[::-1])
-    width = len(w)
-
-    if len(log_prices) <= width + 20:
-        return {"z_ffd": 0.0, "cusum_break": False, "cusum_dir": "NONE", "jidoka_status": "NORMAL"}
-
-    ffd_vals = np.array([np.dot(w, log_prices[i - width + 1 : i + 1]) for i in range(width - 1, len(log_prices))])
-    mu_ffd = float(np.mean(ffd_vals[-120:]))
-    sd_ffd = float(np.std(ffd_vals[-120:], ddof=1))
-    z_ffd = (float(ffd_vals[-1]) - mu_ffd) / max(sd_ffd, 1e-12)
-
-    # Filtro CUSUM simetrico sobre ultimos 24 retornos (umbral = 2.5x desviacion estandar)
-    rets = np.diff(log_prices[-30:])
-    h_umbral = 2.5 * max(float(np.std(rets[:-4], ddof=1)), 1e-9)
-    s_pos, s_neg = 0.0, 0.0
-    evento = "NONE"
-    for r_i in rets[-6:]:
-        s_pos = max(0.0, s_pos + r_i)
-        s_neg = min(0.0, s_neg + r_i)
-        if s_pos > h_umbral:
-            evento = "BULLISH_BREAK"
-            s_pos = 0.0
-        elif s_neg < -h_umbral:
-            evento = "BEARISH_BREAK"
-            s_neg = 0.0
-
-    brk = evento != "NONE"
-    return {
-        "z_ffd_d04": round(z_ffd, 2),
-        "cusum_break": brk,
-        "cusum_dir": evento,
-        "jidoka_status": "ALERTA_RUPTURA_ESTRUCTURAL" if brk else "NORMAL",
-    }
-
-def calcular_parkinson(df: pd.DataFrame, ventana: int = 24) -> tuple[float, float]:
-    hi = df["high"].astype(float).tail(ventana)
-    lo = df["low"].astype(float).tail(ventana)
-    cl = df["close"].astype(float).tail(ventana + 1)
-    log_hl = np.log(hi / np.maximum(lo, 1e-12))
-    var_p = float(np.mean(log_hl ** 2) / (4.0 * np.log(2.0)))
-    r_cc = np.log(cl / cl.shift(1)).dropna()
-    var_c = float(np.var(r_cc, ddof=1))
-    vr = float(np.sqrt(var_p / max(var_c, 1e-14)))
-    sub = df.tail(12)
-    efic = float(((sub["close"] - sub["open"]).abs() / (sub["high"] - sub["low"]).replace(0, np.nan)).dropna().mean())
-    return vr, efic
-
-def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
-    df = df_m15.copy()
-    dt = pd.to_datetime(df["time"], unit="s", utc=True)
-    df["dt"] = dt
-    hoy_corte = dt.iloc[-1].replace(hour=0, minute=0, second=0, microsecond=0)
-    if dt.iloc[-1] < hoy_corte:
-        hoy_corte = hoy_corte - pd.Timedelta(days=1)
-
-    sub = df[df["dt"] >= hoy_corte]
-    if len(sub) < 2:
-        sub = df.tail(24)
-
-    tp = (sub["high"].astype(float) + sub["low"].astype(float) + sub["close"].astype(float)) / 3.0
-    vol = sub["tick_volume"].astype(float).clip(lower=1.0)
-    cum_v = vol.cumsum()
-    vwap = (tp * vol).cumsum() / cum_v
-    var = (((tp ** 2) * vol).cumsum() / cum_v) - (vwap ** 2)
-    std = np.sqrt(np.maximum(var, 1e-12))
-
-    v_act = float(vwap.iloc[-1])
-    s_act = float(std.iloc[-1])
-    px_act = float(sub["close"].iloc[-1])
-    z_vwap = (px_act - v_act) / max(s_act, 1e-9)
-
-    sub_f = df_m15.tail(17).copy()
-    diff = sub_f["close"].astype(float).diff().dropna()
-    vol_f = sub_f["tick_volume"].astype(float).iloc[1:]
-    buy_v = float(vol_f[diff > 0].sum())
-    sell_v = float(vol_f[diff < 0].sum())
-    tot_v = max(buy_v + sell_v, 1.0)
-    delta_ratio = (buy_v - sell_v) / tot_v
-
-    return {
-        "vwap_daily": round(v_act, digits),
-        "z_vwap": round(float(z_vwap), 2),
-        "band_2sigma": [round(v_act - 2.0 * s_act, digits), round(v_act + 2.0 * s_act, digits)],
-        "order_flow_delta": round(float(delta_ratio), 3),
-        "buy_pressure_pct": round((buy_v / tot_v) * 100.0, 1),
-    }
-
-def calcular_poc_y_absorcion_m5(df_m5: pd.DataFrame, digits: int) -> dict:
-    sub_6h = df_m5.tail(72).copy()
-    cl_6h = sub_6h["close"].astype(float)
-    vol_6h = sub_6h["tick_volume"].astype(float)
-
-    if cl_6h.max() > cl_6h.min():
-        bins = pd.cut(cl_6h, bins=12)
-        poc_interval = vol_6h.groupby(bins, observed=False).sum().idxmax()
-        poc_low, poc_high = float(poc_interval.left), float(poc_interval.right)
-    else:
-        poc_low = poc_high = float(cl_6h.iloc[-1])
-
-    rec = df_m5.tail(8).copy()
-    op, hi, lo, cl = rec["open"].astype(float), rec["high"].astype(float), rec["low"].astype(float), rec["close"].astype(float)
-    rng = (hi - lo).replace(0, np.nan)
-    mecha_inf = ((np.minimum(op, cl) - lo) / rng * 100.0).fillna(0.0)
-    mecha_sup = ((hi - np.maximum(op, cl)) / rng * 100.0).fillna(0.0)
-
-    return {
-        "poc_6h_range": [round(poc_low, digits), round(poc_high, digits)],
-        "min_6h": round(float(sub_6h["low"].astype(float).min()), digits),
-        "max_6h": round(float(sub_6h["high"].astype(float).max()), digits),
-        "m5_lower_wick_max_pct": round(float(mecha_inf.max()), 1),
-        "m5_upper_wick_max_pct": round(float(mecha_sup.max()), 1),
-        "m5_lower_wick_avg_pct": round(float(mecha_inf.mean()), 1),
-    }
-
-def simular_cono_mc(p0: float, sig_dir: int, z_pool: np.ndarray, sig_act: float, sl_d: float) -> dict:
+def simular_cono_mc(p0: float, sig_dir: int, z_pool: np.ndarray, sig_act: float, sl_d: float, pasos: int = 32) -> dict:
     rng = np.random.default_rng(42)
     z_clean = z_pool[~np.isnan(z_pool)]
-    shocks = rng.choice(z_clean, size=(3000, 32), replace=True) * sig_act
+    shocks = rng.choice(z_clean, size=(5000, pasos), replace=True) * sig_act
     paths = p0 * np.exp(np.cumsum(shocks, axis=1))
 
     sl_px = p0 - sig_dir * sl_d
@@ -299,6 +333,106 @@ def simular_cono_mc(p0: float, sig_dir: int, z_pool: np.ndarray, sig_act: float,
         "ev_2r": round(ev_2r, 3),
     }
 
+def granger_f_test(y: np.ndarray, x: np.ndarray, lag: int = 1) -> float:
+    n = len(y) - lag
+    Y = y[lag:]
+    X_r = np.column_stack([np.ones(n)] + [y[lag - k : len(y) - k] for k in range(1, lag + 1)])
+    beta_r, _, _, _ = np.linalg.lstsq(X_r, Y, rcond=None)
+    rss_r = float(np.sum((Y - X_r @ beta_r) ** 2))
+    X_u = np.column_stack([X_r] + [x[lag - k : len(x) - k] for k in range(1, lag + 1)])
+    beta_u, _, _, _ = np.linalg.lstsq(X_u, Y, rcond=None)
+    rss_u = float(np.sum((Y - X_u @ beta_u) ** 2))
+    df1, df2 = lag, n - X_u.shape[1]
+    if rss_u <= 1e-16 or df2 <= 0:
+        return 1.0
+    f_stat = ((rss_r - rss_u) / df1) / (rss_u / df2)
+    return float(1.0 - f_dist.cdf(max(f_stat, 0.0), df1, df2))
+def calcular_artilleria_sistemica(bal: float) -> dict:
+    rets_h1, rets_m15 = {}, {}
+    for s in UNIVERSO_SISTEMICO:
+        if not mt5.symbol_info(s):
+            continue
+        mt5.symbol_select(s, True)
+        tk = mt5.symbol_info_tick(s)
+        rh1 = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_H1, 0, 400)
+        rm15 = mt5.copy_rates_from_pos(s, mt5.TIMEFRAME_M15, 0, 300)
+        if tk and rh1 is not None and len(rh1) > 200:
+            dfh = pd.DataFrame(rh1[:-1]).set_index("time")
+            atr = float((dfh["high"] - dfh["low"]).tail(24).mean())
+            if ((tk.ask - tk.bid) / max(atr, 1e-9)) * 100.0 <= 7.5:
+                rets_h1[s] = np.log(dfh["close"] / dfh["close"].shift(1)).dropna()
+        if rm15 is not None and len(rm15) > 200:
+            dfm = pd.DataFrame(rm15[:-1]).set_index("time")
+            rets_m15[s] = np.log(dfm["close"] / dfm["close"].shift(1)).dropna()
+
+    hrp_out = {}
+    df_h = pd.DataFrame(rets_h1).dropna()
+    if len(df_h.columns) >= 2 and len(df_h) >= 100:
+        cov, corr = df_h.cov() * 24, df_h.corr()
+        dist = np.sqrt(np.clip(0.5 * (1.0 - corr.values), 0.0, 1.0))
+        np.fill_diagonal(dist, 0.0)
+        link = linkage(squareform(dist), method="single")
+        sort_ix = corr.index[leaves_list(link)].tolist()
+        cov_s = cov.loc[sort_ix, sort_ix]
+        cids = {sym: int(cid) for sym, cid in zip(corr.index, fcluster(link, t=0.55, criterion="distance"))}
+        w = pd.Series(1.0, index=sort_ix)
+        clusters = [sort_ix]
+        while clusters:
+            clusters = [c[j:k] for c in clusters for j, k in ((0, len(c) // 2), (len(c) // 2, len(c))) if len(c) > 1]
+            for i in range(0, len(clusters), 2):
+                c0, c1 = clusters[i], clusters[i + 1]
+                w0 = 1.0 / np.diag(cov_s.loc[c0, c0].values)
+                w0 /= w0.sum()
+                v0 = float(w0 @ cov_s.loc[c0, c0].values @ w0)
+                w1 = 1.0 / np.diag(cov_s.loc[c1, c1].values)
+                w1 /= w1.sum()
+                v1 = float(w1 @ cov_s.loc[c1, c1].values @ w1)
+                alpha = 1.0 - v0 / max(v0 + v1, 1e-16)
+                w[c0] *= alpha
+                w[c1] *= (1.0 - alpha)
+        for sym, peso in w.sort_values(ascending=False).items():
+            hrp_out[sym] = {"cluster": cids[sym], "hrp_weight_pct": round(float(peso * 100.0), 1), "suggested_risk_pct": round(float(peso * 2.0), 2)}
+
+    df_m = pd.DataFrame(rets_m15).dropna().tail(250)
+    leads = []
+    if len(df_m.columns) >= 2 and len(df_m) >= 100:
+        for lid in df_m.columns:
+            for rez in df_m.columns:
+                if lid == rez:
+                    continue
+                for lag in (1, 2):
+                    pv = granger_f_test(df_m[rez].values, df_m[lid].values, lag=lag)
+                    if pv < 0.025:
+                        cr = float(np.corrcoef(df_m[lid].iloc[:-lag], df_m[rez].iloc[lag:])[0, 1])
+                        leads.append({"leader": lid, "follower": rez, "lag_min": lag * 15, "corr": round(cr, 2), "p_val": round(pv, 4)})
+    leads.sort(key=lambda x: x["p_val"])
+
+    riesgo_nom = 0.0
+    for o in (mt5.orders_get() or []):
+        inf = mt5.symbol_info(o.symbol)
+        if inf and o.sl > 0:
+            tv = inf.trade_tick_value_loss if inf.trade_tick_value_loss > 0 else inf.trade_tick_value
+            riesgo_nom += (abs(o.price_open - o.sl) / inf.trade_tick_size) * tv * o.volume_current
+    for p in (mt5.positions_get() or []):
+        inf = mt5.symbol_info(p.symbol)
+        if inf and p.sl > 0:
+            tv = inf.trade_tick_value_loss if inf.trade_tick_value_loss > 0 else inf.trade_tick_value
+            riesgo_nom += (abs(p.price_open - p.sl) / inf.trade_tick_size) * tv * p.volume
+    if riesgo_nom <= 0:
+        riesgo_nom = bal * 0.015
+
+    rng_evt = np.random.default_rng(42)
+    p1 = riesgo_nom * (1.0 + np.abs(student_t.rvs(df=2.5, size=5000, random_state=rng_evt)) * 0.25)
+    r5 = np.sum(riesgo_nom * (1.0 + np.abs(student_t.rvs(df=2.5, size=(5000, 5), random_state=rng_evt)) * 0.25), axis=1)
+    return {
+        "hrp_portfolio_clusters": hrp_out,
+        "granger_lead_lag_m15": leads[:6],
+        "evt_black_swan_stress": {
+            "committed_risk_usd": round(riesgo_nom, 2),
+            "single_crisis_95pct_usd": round(-float(np.percentile(p1, 95)), 2),
+            "five_black_swans_dd_pct": round(float(np.percentile(r5, 99)) / max(bal, 1.0) * 100.0, 2),
+        },
+    }
 def metrologia_ram() -> tuple[bool, dict]:
     rng = np.random.default_rng(2026)
     h_rw = float(np.mean([calcular_hurst_dfa(rng.normal(0.0, 1.0, size=300)) for _ in range(25)]))
@@ -318,11 +452,8 @@ def metrologia_ram() -> tuple[bool, dict]:
         "tick_volume": [100.0, 100.0, 100.0, 100.0],
     })
     vw_res = calcular_vwap_y_flujo(df_vw, 2)
-
     df_m5_t = pd.DataFrame({"open": [103.0], "high": [104.0], "low": [100.0], "close": [104.0], "tick_volume": [500.0]})
     m5_res = calcular_poc_y_absorcion_m5(df_m5_t, 2)
-
-    # Test sintetico FFD + CUSUM: salto brusco al final debe disparar BULLISH_BREAK
     lp_salto = np.concatenate([np.log(100.0 + rng.normal(0, 0.05, 160)), np.log(np.array([103.0, 104.0]))])
     ffd_res = calcular_ffd_y_cusum(lp_salto, d=0.40)
 
@@ -386,16 +517,19 @@ def main() -> None:
         for p in pos_abiertas
     ]
 
+    sistemico_out = calcular_artilleria_sistemica(acc.balance)
+
     core_out = {}
     registros_csv = []
     riesgo_usd = acc.balance * 0.015
-
     for a_pref in ACTIVOS_CORE:
         cands = [a_pref, a_pref.replace("#", "")]
-        sym, rm5 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M5, dias_atras=3, n_fallback=150)
+        sym, rm1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M1, dias_atras=5, n_fallback=5000)
+        _, rm5 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M5, dias_atras=3, n_fallback=150)
         _, rm15 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M15, dias_atras=10, n_fallback=500)
         _, rh1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H1, dias_atras=35, n_fallback=500)
-        _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150); _, rd1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_D1, dias_atras=380, n_fallback=270)
+        _, rh4 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_H4, dias_atras=45, n_fallback=150)
+        _, rd1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_D1, dias_atras=380, n_fallback=270)
 
         if not sym or rm5 is None or rm15 is None or rh1 is None or rh4 is None:
             continue
@@ -406,6 +540,7 @@ def main() -> None:
             continue
 
         df5, df15, df1h, df4h = pd.DataFrame(rm5[:-1]), pd.DataFrame(rm15[:-1]), pd.DataFrame(rh1[:-1]), pd.DataFrame(rh4[:-1])
+        df1 = pd.DataFrame(rm1[:-1]) if (rm1 is not None and len(rm1) > 100) else None
         ult_ts = datetime.fromtimestamp(int(df15["time"].iloc[-1]) + 900, tz=timezone.utc)
         antig_h = max(0.0, (ahora_utc - ult_ts).total_seconds() / 3600.0)
 
@@ -420,6 +555,8 @@ def main() -> None:
 
         h_dfa = calcular_hurst_dfa(r15.values[-300:])
         ar1 = float(r15.tail(100).autocorr(lag=1))
+        pe_info = permutation_entropy(c15.values[-200:], order=4, delay=1)
+        vbars_info = calcular_volume_bars_metrics(df1, r15.values[-350:])
         ffd_cusum = calcular_ffd_y_cusum(np.log(c1h.values[-250:]), d=0.40)
         vr_park, efic = calcular_parkinson(df1h, 24)
         kurt = float(r1h.tail(60).kurt())
@@ -455,8 +592,10 @@ def main() -> None:
         z_pool = r15.values[60:] / np.maximum(sig_m15[60:], 1e-12)
         sig_act = float(sig_m15[-1])
 
-        mc_long = simular_cono_mc(float(tk.ask), 1, z_pool, sig_act, sl_d)
-        mc_short = simular_cono_mc(float(tk.bid), -1, z_pool, sig_act, sl_d)
+        mc_8h_long = simular_cono_mc(float(tk.ask), 1, z_pool, sig_act, sl_d, pasos=32)
+        mc_8h_short = simular_cono_mc(float(tk.bid), -1, z_pool, sig_act, sl_d, pasos=32)
+        mc_48h_long = simular_cono_mc(float(tk.ask), 1, z_pool, sig_act, sl_d * 1.5, pasos=192)
+        mc_48h_short = simular_cono_mc(float(tk.bid), -1, z_pool, sig_act, sl_d * 1.5, pasos=192)
 
         regimen = "TRENDING" if h_dfa > 0.58 else ("MEAN_REVERTING" if h_dfa < 0.42 else "RANDOM_WALK")
 
@@ -464,13 +603,17 @@ def main() -> None:
             "status": "OK" if peaje < 12.0 else "HIGH_SPREAD_TOLL",
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
-            "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
-            "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {}, "blind_walk_historical_5d": motor_historico_blind_walk(sym.replace("#", ""), float(tk.bid)), "prado_ffd_cusum": ffd_cusum,
+            "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "shannon_entropy": round(pe_info, 4), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
+            "information_volume_bars": vbars_info,
+            "macro_horizon_d1": analizar_horizonte_macro(pd.DataFrame(rd1[:-1]), float(tk.bid)) if (rd1 is not None and len(rd1) >= 65) else {},
+            "blind_walk_historical_5d": motor_historico_blind_walk(sym.replace("#", ""), float(tk.bid)),
+            "prado_ffd_cusum": ffd_cusum,
             "liquidity_vwap": liq_data,
             "volume_profile_m5": poc_m5_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
             "sizing_1_5pct": {"sl_dist": sl_d, "lot": lote},
-            "monte_carlo_cone": {"LONG": mc_long, "SHORT": mc_short},
+            "monte_carlo_8h_intraday": {"LONG": mc_8h_long, "SHORT": mc_8h_short},
+            "monte_carlo_48h_swing": {"LONG": mc_48h_long, "SHORT": mc_48h_short},
         }
 
         registros_csv.append({
@@ -483,17 +626,19 @@ def main() -> None:
             "rvol": round(rvol, 2),
             "z_vwap": liq_data["z_vwap"],
             "flow_delta": liq_data["order_flow_delta"],
-            "ev_long_2r": mc_long["ev_2r"],
-            "ev_short_2r": mc_short["ev_2r"],
+            "ev_long_2r": mc_8h_long["ev_2r"],
+            "ev_short_2r": mc_8h_short["ev_2r"],
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.6_full_stack_blindwalk",
+        "schema_version": "quant_desk_ia_v3.0_full_deterministic_artillery",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"), "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
+        "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
+        "session_liquidity_clock": clasificar_sesion_utc(ahora_utc),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
         "metrology_ram": met_cal,
         "macro_sensors": sensores_out,
+        "systemic_portfolio_analytics": sistemico_out,
         "core_production_assets": core_out,
     }
 
