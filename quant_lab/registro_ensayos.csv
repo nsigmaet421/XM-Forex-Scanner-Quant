@@ -1,0 +1,5 @@
+timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
+2026-12-31T22:28:56Z,Compra ciega Z-VWAP <= -1.90 M15,BTCUSD#,0.65,-0.15,VETADO
+2026-12-31T22:28:57Z,SHORT Momentum M15 bajo EMA200,BTCUSD#,0.59,-0.297,VETADO
+2026-12-31T22:28:58Z,Rupturas tendencia NY/Londres H1,OILCash#,0.68,-0.226,VETADO
+2026-12-31T22:28:58Z,"SHORT Tendencia Londres/NY 07-17 UTC (SL 1.5ATR, TP 2R)",GOLD#,1.47,0.332,APROBADO

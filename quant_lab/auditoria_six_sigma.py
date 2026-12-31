@@ -49,9 +49,10 @@ def auditar_cobertura_cono(cl: np.ndarray, span: int = 60, horizonte: int = 4) -
     return {"cov_68_real": round(cov_68, 1), "cov_95_real": round(cov_95, 1), "en_control": en_control}
 
 def calcular_n_efectivo_dsr(n_ensayos: int, rho_promedio: float = 0.35) -> float:
-    """Calcula N Efectivo ajustado por correlacion entre ensayos (Exhibit 4, Bailey & Prado 2014)."""
+    """Formula exacta Exhibit 4 (Bailey & Prado 2014): N_hat = M*(1-rho) / (1 + (M-1)*rho)."""
+    m = max(float(n_ensayos), 1.0)
     rho = float(np.clip(rho_promedio, 0.0, 0.99))
-    return max(1.0, 1.0 + (max(n_ensayos, 1) - 1.0) * (1.0 - rho))
+    return max(1.0, (m * (1.0 - rho)) / (1.0 + (m - 1.0) * rho))
 
 def calcular_dsr(sharpe_obs: float, n_trades: int, n_pruebas: int = 5, skew: float = 0.0, kurt: float = 3.0) -> float:
     """Calcula el Deflated Sharpe Ratio (Bailey & Lopez de Prado, 2014)."""
