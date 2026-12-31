@@ -1,14 +1,7 @@
-﻿# QUANT LAB — Línea de Investigación y Desarrollo Econométrico (Python + IA)
+﻿# QUANT LAB — Arquitectura Cuantitativa Institucional (Python/MT5 + IA)
 
-## Objetivo
-Herramienta analítica calibrada bajo disciplina Kaizen donde **Python/MT5** sincroniza historiales reales y extrae estadísticos de memoria fractal, microestructura y cointegración, y la **IA** realiza la síntesis econométrica y macroeconómica para ejecutar operaciones de alta probabilidad.
-
-## Herramientas en Producción (`quant_lab/`)
-1. `sincronizar_datos.py`: Auditor de integridad y descargador de historial MT5 (`copy_rates_range`) hacia `data_cache/` (detecta activos congelados).
-2. `mesa_analisis.py` **(Orquestador Maestro v2.0):** Test Kaizen en RAM (`DFA-1` + `Kendall HL`), escaneo de regímenes, drivers macro, cointegración y bitácora CSV.
-3. `microestructura_v2.py` **(v2.1):** Volatilidad de rango de Parkinson (`VR_Parkinson`), eficiencia de vela y curtosis/colas pesadas.
-4. `backtest_rapido.py`: Validador histórico Walk-Forward (2,600 velas H1 ~ 5 meses).
-
-## Hallazgos Empíricos (Walk-Forward 2,600 Velas H1 — 5 Meses)
-- **Activos con Ventaja Estructural Base:** `GOLD#` (`+10.82R`, PF `1.15`), `CHFJPY#` (`+4.11R`, PF `1.15`) y `BTCUSD#` (`+2.59R`, PF `1.04`).
-- **Conclusión Operativa:** El motor estadístico aporta ventaja positiva base (`EV > 0`), pero requiere el **filtro horario (sesión Londres/NY) y ejecución con orden límite (IA)** para evitar entradas climáticas y elevar el Profit Factor a niveles institucionales (`> 1.50`).
+## Los 4 Pilares Implementados y Calibrados (Kaizen)
+1. **Memoria Fractal & Cointegración (`mesa_analisis.py`):** Exponente de Hurst DFA-1 calibrado en RAM, Drivers Inter-Mercado, RVOL horario, Regresión OLS + Half-Life de Kendall y bitácora automática (`historial_escaneos.csv`).
+2. **Microestructura & Colas Pesadas (`microestructura_v2.py`):** Ratio de volatilidad de rango de Parkinson (`VR_Parkinson`), eficiencia de cuerpo intravela y curtosis/asimetría para ajustar distancias de Stop Loss.
+3. **Gestión de Riesgo Sistémico (`riesgo_portafolio_var.py`):** Simulación histórica de Value at Risk (`VaR 95% / 99%`), Expected Shortfall (`CVaR`), apalancamiento nocional efectivo y beneficio de diversificación en USD.
+4. **Integridad de Datos & Walk-Forward (`sincronizar_datos.py` + `backtest_rapido.py`):** Descarga forzada de historial MT5 (`copy_rates_range`) hacia `data_cache/` y validación histórica sin *look-ahead bias* sobre 2,600 velas H1 (~5 meses).
