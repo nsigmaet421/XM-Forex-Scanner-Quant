@@ -53,6 +53,50 @@ def calcular_hurst_dfa(ts: np.ndarray) -> float:
         return 0.50
     return float(np.clip(np.polyfit(np.log(valid_s), np.log(flucts), 1)[0], 0.05, 0.95))
 
+def calcular_ffd_y_cusum(log_prices: np.ndarray, d: float = 0.40, thres: float = 1e-4) -> dict:
+    """Diferenciacion Fraccionaria de ventana fija (Lopez de Prado AFML Cap 5) + Filtro CUSUM (Cap 2)."""
+    w = [1.0]
+    k = 1
+    while True:
+        w_k = -w[-1] / k * (d - k + 1)
+        if abs(w_k) < thres or k > 100:
+            break
+        w.append(w_k)
+        k += 1
+    w = np.array(w[::-1])
+    width = len(w)
+
+    if len(log_prices) <= width + 20:
+        return {"z_ffd": 0.0, "cusum_break": False, "cusum_dir": "NONE", "jidoka_status": "NORMAL"}
+
+    ffd_vals = np.array([np.dot(w, log_prices[i - width + 1 : i + 1]) for i in range(width - 1, len(log_prices))])
+    mu_ffd = float(np.mean(ffd_vals[-120:]))
+    sd_ffd = float(np.std(ffd_vals[-120:], ddof=1))
+    z_ffd = (float(ffd_vals[-1]) - mu_ffd) / max(sd_ffd, 1e-12)
+
+    # Filtro CUSUM simetrico sobre ultimos 24 retornos (umbral = 2.5x desviacion estandar)
+    rets = np.diff(log_prices[-30:])
+    h_umbral = 2.5 * max(float(np.std(rets[:-4], ddof=1)), 1e-9)
+    s_pos, s_neg = 0.0, 0.0
+    evento = "NONE"
+    for r_i in rets[-6:]:
+        s_pos = max(0.0, s_pos + r_i)
+        s_neg = min(0.0, s_neg + r_i)
+        if s_pos > h_umbral:
+            evento = "BULLISH_BREAK"
+            s_pos = 0.0
+        elif s_neg < -h_umbral:
+            evento = "BEARISH_BREAK"
+            s_neg = 0.0
+
+    brk = evento != "NONE"
+    return {
+        "z_ffd_d04": round(z_ffd, 2),
+        "cusum_break": brk,
+        "cusum_dir": evento,
+        "jidoka_status": "ALERTA_RUPTURA_ESTRUCTURAL" if brk else "NORMAL",
+    }
+
 def calcular_parkinson(df: pd.DataFrame, ventana: int = 24) -> tuple[float, float]:
     hi = df["high"].astype(float).tail(ventana)
     lo = df["low"].astype(float).tail(ventana)
@@ -107,7 +151,6 @@ def calcular_vwap_y_flujo(df_m15: pd.DataFrame, digits: int) -> dict:
     }
 
 def calcular_poc_y_absorcion_m5(df_m5: pd.DataFrame, digits: int) -> dict:
-    """Calcula el Point of Control (POC) de 6h (72 velas M5) y la absorcion institucional reciente (ultimas 8 velas M5)."""
     sub_6h = df_m5.tail(72).copy()
     cl_6h = sub_6h["close"].astype(float)
     vol_6h = sub_6h["tick_volume"].astype(float)
@@ -119,14 +162,9 @@ def calcular_poc_y_absorcion_m5(df_m5: pd.DataFrame, digits: int) -> dict:
     else:
         poc_low = poc_high = float(cl_6h.iloc[-1])
 
-    # Absorcion en ultimas 8 velas M5 (40 minutos)
     rec = df_m5.tail(8).copy()
-    op = rec["open"].astype(float)
-    hi = rec["high"].astype(float)
-    lo = rec["low"].astype(float)
-    cl = rec["close"].astype(float)
+    op, hi, lo, cl = rec["open"].astype(float), rec["high"].astype(float), rec["low"].astype(float), rec["close"].astype(float)
     rng = (hi - lo).replace(0, np.nan)
-
     mecha_inf = ((np.minimum(op, cl) - lo) / rng * 100.0).fillna(0.0)
     mecha_sup = ((hi - np.maximum(op, cl)) / rng * 100.0).fillna(0.0)
 
@@ -188,21 +226,26 @@ def metrologia_ram() -> tuple[bool, dict]:
     })
     vw_res = calcular_vwap_y_flujo(df_vw, 2)
 
-    # Test sintetico M5: mecha inferior 75% (open=103, high=104, low=100, close=104)
     df_m5_t = pd.DataFrame({"open": [103.0], "high": [104.0], "low": [100.0], "close": [104.0], "tick_volume": [500.0]})
     m5_res = calcular_poc_y_absorcion_m5(df_m5_t, 2)
+
+    # Test sintetico FFD + CUSUM: salto brusco al final debe disparar BULLISH_BREAK
+    lp_salto = np.concatenate([np.log(100.0 + rng.normal(0, 0.05, 160)), np.log(np.array([103.0, 104.0]))])
+    ffd_res = calcular_ffd_y_cusum(lp_salto, d=0.40)
 
     ok = (
         (0.47 <= h_rw <= 0.53)
         and (0.85 <= vr_gbm <= 1.15)
         and (abs(vw_res["vwap_daily"] - 101.0) < 1e-4)
         and (abs(m5_res["m5_lower_wick_max_pct"] - 75.0) < 1e-4)
+        and (ffd_res["cusum_break"] is True and ffd_res["cusum_dir"] == "BULLISH_BREAK")
     )
     return ok, {
         "dfa_rw_mean": round(h_rw, 3),
         "parkinson_gbm_mean": round(vr_gbm, 3),
         "vwap_calib": vw_res["vwap_daily"],
         "m5_wick_calib": m5_res["m5_lower_wick_max_pct"],
+        "cusum_calib": ffd_res["cusum_dir"],
         "status": "PASS" if ok else "FAIL",
     }
 
@@ -284,6 +327,7 @@ def main() -> None:
 
         h_dfa = calcular_hurst_dfa(r15.values[-300:])
         ar1 = float(r15.tail(100).autocorr(lag=1))
+        ffd_cusum = calcular_ffd_y_cusum(np.log(c1h.values[-250:]), d=0.40)
         vr_park, efic = calcular_parkinson(df1h, 24)
         kurt = float(r1h.tail(60).kurt())
         skew = float(r1h.tail(60).skew())
@@ -328,6 +372,7 @@ def main() -> None:
             "sync_lag_min": round(antig_h * 60.0, 1),
             "price": {"bid": round(float(tk.bid), info.digits), "ask": round(float(tk.ask), info.digits), "peaje_atr_pct": round(peaje, 1)},
             "regime": {"hurst_dfa1": round(h_dfa, 3), "type": regimen, "ar1": round(ar1, 3), "rvol_hour": round(rvol, 2), "z1h": round(z1h, 2), "z4h": round(z4h, 2)},
+            "prado_ffd_cusum": ffd_cusum,
             "liquidity_vwap": liq_data,
             "volume_profile_m5": poc_m5_data,
             "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
@@ -340,6 +385,8 @@ def main() -> None:
             "symbol": sym,
             "bid": round(float(tk.bid), info.digits),
             "hurst_dfa1": round(h_dfa, 3),
+            "z_ffd": ffd_cusum["z_ffd_d04"],
+            "cusum_dir": ffd_cusum["cusum_dir"],
             "rvol": round(rvol, 2),
             "z_vwap": liq_data["z_vwap"],
             "flow_delta": liq_data["order_flow_delta"],
@@ -348,7 +395,7 @@ def main() -> None:
         })
 
     reporte = {
-        "schema_version": "quant_desk_ia_v2.2_poc_m5",
+        "schema_version": "quant_desk_ia_v2.3_prado_ffd_cusum",
         "timestamp_utc": ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_puebla": ahora_pue.strftime("%Y-%m-%d %H:%M:%S"),
         "account": {"login": acc.login, "currency": acc.currency, "balance": round(acc.balance, 2), "leverage": acc.leverage, "open_positions": pos_list},
