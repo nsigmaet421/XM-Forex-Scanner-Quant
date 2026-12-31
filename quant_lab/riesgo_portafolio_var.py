@@ -37,8 +37,12 @@ def main() -> None:
         mt5.shutdown()
         return
 
-    posiciones = mt5.positions_get() or []
     exposiciones = {}
+    posiciones = mt5.positions_get() or []
+    ordenes_pend = mt5.orders_get() or []
+    for o in ordenes_pend:
+        d = 1 if o.type in (mt5.ORDER_TYPE_BUY_LIMIT, mt5.ORDER_TYPE_BUY_STOP) else -1
+        exposiciones[o.symbol] = exposiciones.get(o.symbol, 0.0) + valor_nocional_usd(o.symbol, o.volume_current, d)
 
     # 1. Leer posiciones reales abiertas en MT5
     for p in posiciones:
@@ -85,7 +89,7 @@ def main() -> None:
     ahora_pue = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print("=" * 110)
     print(f" QUANT LAB — GESTION DE RIESGO DE PORTAFOLIO (VaR & CVaR) | Cuenta #{acc.login} | Balance: ${acc.balance:,.2f}")
-    print(f" Modo: {'SIMULACION PORTAFOLIO HIPOTETICO (Sin pos. abiertas)' if modo_sim else 'POSICIONES REALES EN VIVO'} | {ahora_pue}")
+    print(f" Modo: {'SIMULACION PORTAFOLIO HIPOTETICO (Sin pos. ni ordenes)' if modo_sim else 'EXPOSICION REAL (POSICIONES + ORDENES PENDIENTES)'} | {ahora_pue}")
     print("=" * 110)
     print("\n[1. EXPOSICION NOCIONAL EQUIVALENTE EN USD]")
     for a, val in zip(activos, w_usd):
@@ -104,3 +108,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+

@@ -222,8 +222,7 @@ def main() -> None:
             continue
 
         df15, df1h, df4h = pd.DataFrame(rm15[:-1]), pd.DataFrame(rh1[:-1]), pd.DataFrame(rh4[:-1])
-        ult_ts = datetime.fromtimestamp(int(df1h["time"].iloc[-1]), tz=timezone.utc)
-        antig_h = (ahora_utc - ult_ts).total_seconds() / 3600.0
+        ult_ts = datetime.fromtimestamp(int(df15["time"].iloc[-1]) + 900, tz=timezone.utc); antig_h = max(0.0, (ahora_utc - ult_ts).total_seconds() / 3600.0)
 
         if antig_h > 2.5 and ahora_utc.weekday() < 5:
             core_out[sym] = {"status": "BLOCKED_FROZEN_DATA", "lag_hours": round(antig_h, 1)}
@@ -315,3 +314,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

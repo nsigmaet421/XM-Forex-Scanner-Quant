@@ -98,7 +98,15 @@ def main() -> None:
     hi_24h, lo_24h = float(df1h["high"].tail(24).max()), float(df1h["low"].tail(24).min())
     hi_72h, lo_72h = float(df1h["high"].tail(72).max()), float(df1h["low"].tail(72).min())
 
-    sl_base = round(1.2 * atr1h, dig)
+    hi_24 = df1h["high"].astype(float).tail(24)
+    lo_24 = df1h["low"].astype(float).tail(24)
+    cl_25 = df1h["close"].astype(float).tail(25)
+    var_p = float(np.mean(np.log(hi_24 / np.maximum(lo_24, 1e-12)) ** 2) / (4.0 * np.log(2.0)))
+    r_cc = np.log(cl_25 / cl_25.shift(1)).dropna()
+    vr_park = float(np.sqrt(var_p / max(float(np.var(r_cc, ddof=1)), 1e-14)))
+    kurt_1h = float(np.log(df1h["close"].astype(float) / df1h["close"].astype(float).shift(1)).dropna().tail(60).kurt())
+    mult_sl = 1.5 if (vr_park > 1.25 or kurt_1h > 4.0) else 1.2
+    sl_base = round(mult_sl * atr1h, dig)
     tick_val = info.trade_tick_value_loss if info.trade_tick_value_loss > 0 else info.trade_tick_value
     paso = info.volume_step if info.volume_step > 0 else 0.01
 
@@ -140,3 +148,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
