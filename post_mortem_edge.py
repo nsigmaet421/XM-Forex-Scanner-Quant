@@ -32,7 +32,7 @@ def main() -> None:
         px_act = tk.ask if o.type in (mt5.ORDER_TYPE_BUY_LIMIT, mt5.ORDER_TYPE_BUY_STOP) else tk.bid
         dist = px_act - o.price_open
         exp_str = datetime.fromtimestamp(o.time_expiration).strftime("%H:%M:%S") if o.time_expiration > 0 else "GTC"
-        print(f"  * [PENDIENTE] #{o.ticket} {o.symbol} | Vol={o.volume} | Entrada={o.price_open:.2f} | Actual={px_act:.2f} (Dist={dist:+.2f}) | SL={o.sl:.2f} | TP={o.tp:.2f} | Exp={exp_str} | Tag={o.comment}")
+        print(f"  * [PENDIENTE] #{o.ticket} {o.symbol} | Vol={o.volume_current} | Entrada={o.price_open:.2f} | Actual={px_act:.2f} (Dist={dist:+.2f}) | SL={o.sl:.2f} | TP={o.tp:.2f} | Exp={exp_str} | Tag={o.comment}")
 
     for p in posiciones:
         tk = mt5.symbol_info_tick(p.symbol)
