@@ -112,7 +112,7 @@ Tras auditar 5 meses de historial verificado de XM (`quant_lab/backtest_rapido.p
 3. **Verificación de Riesgo Sistémico:** Si ya existe una posición abierta, validar el impacto marginal con `py quant_lab\riesgo_portafolio_var.py`.
 4. **Ejecución Autónoma:** Disparar la orden estructurada mediante `py ejecutor_demo.py` o `py dividir_orden_servidor.py` (dejando SL, TP1 y TP2 protegidos directamente en el servidor de XM).
 5. **Post-Mortem Continuo:** Auditar métricas reales de la cuenta con `py post_mortem_edge.py`.
-'@ | Set-Content -Path "NUEVA_ETAPA_DESK_HIBRIDO_IA.md" -Encoding UTF8
+
 ## 🚀 Actualización Estratégica (Dic 2026): Nueva Era Desk Híbrido (Python Econométrico + IA)
 
 Sin borrar la evolución histórica ni los motores autónomos documentados arriba (`Gen-4`, `Multi-Cono` y `Motor Estrella`), el proyecto incorpora ahora una **línea institucional de análisis econométrico y ejecución asistida por IA**:
@@ -123,4 +123,3 @@ Sin borrar la evolución histórica ni los motores autónomos documentados arrib
   2. `microestructura_v2.py`: Volatilidad de rango de Parkinson, eficiencia intravela y curtosis/colas pesadas.
   3. `riesgo_portafolio_var.py`: Cálculo de *Value at Risk* (`VaR 95%/99%`), `CVaR` y exposición nocional real en USD.
   4. `backtest_rapido.py` y `sincronizar_datos.py`: Descarga verificada de historiales MT5 y validación Walk-Forward sin *look-ahead bias*.
-'@ | Add-Content -Path "README.md" -Encoding UTF8
