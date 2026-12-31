@@ -14,7 +14,7 @@ def main() -> None:
         rets = np.zeros(n)
         for i in range(1, n):
             rets[i] = 0.48 * rets[i - 1] + eps[i]
-        # Añadir ruptura estructural limpia en las ultimas 3 velas cerradas
+        # AÃ±adir ruptura estructural limpia en las ultimas 3 velas cerradas
         rets[-4:-1] += 0.0045
         cl = p_ini * np.exp(np.cumsum(rets))
         op = np.roll(cl, 1); op[0] = p_ini
@@ -35,7 +35,7 @@ def main() -> None:
     ria.mt5.initialize = lambda: True
     ria.mt5.shutdown = lambda: None
     ria.mt5.symbol_select = lambda s, b: True
-    ria.mt5.positions_get = lambda: []
+    ria.mt5.positions_get = lambda: []; ria.calcular_artilleria_sistemica = lambda bal: {}
     ria.mt5.account_info = lambda: SimpleNamespace(login=999999, currency="USD", balance=1000.0, leverage=100)
     ria.guardar_bitacora = lambda reg: None
     ria.OUT_JSON = SimpleNamespace(write_text=lambda txt, encoding="utf-8": None)
@@ -63,7 +63,7 @@ def main() -> None:
     b = res["core_production_assets"]["BTCUSD#"]
 
     print("=" * 100)
-    print(" TEST DE GEMELO DIGITAL (MOCK END-TO-END 7/7) — VERIFICACION DE SISTEMA COMPLETO")
+    print(" TEST DE GEMELO DIGITAL (MOCK END-TO-END 7/7) â€” VERIFICACION DE SISTEMA COMPLETO")
     print("=" * 100)
     checks = [
         ("1. Metrologia RAM en arranque", res["metrology_ram"]["status"] == "PASS", res["metrology_ram"]["status"]),
