@@ -174,7 +174,8 @@ def metrologia_pbo_dsr() -> None:
     assert "RECHAZADO" in rep_ruido["DICTAMEN"], f"Fallo metrologia ruido: {rep_ruido}"
 
     # 2. Prueba positiva: Estrategia con edge genuino (debe APROBAR)
-    medias = np.linspace(-0.0005, 0.0025, N)`n    m_edge = rng.normal(medias, 0.01, size=(T, N))
+    medias = np.linspace(-0.0005, 0.0025, N)
+    m_edge = rng.normal(medias, 0.01, size=(T, N))
     rep_edge = auditor.auditar_sistema(m_edge)
     assert "APROBADO" in rep_edge["DICTAMEN"], f"Fallo metrologia edge: {rep_edge}"
 
