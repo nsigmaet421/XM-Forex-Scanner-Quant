@@ -54,6 +54,7 @@ def hurst_rapido(rets: np.ndarray) -> float:
 def simular_bucle_completo() -> None:
     t0 = time.perf_counter()
     eventos_h1, eventos_d1 = [], []
+    crudas_d1, mae_lista, mfe_lista, toques_tp = 0, [], [], []
 
     for sym in ("GOLD", "OILCash", "US30Cash"):
         p = CACHE_DIR / f"{sym}_H1.csv"
@@ -95,28 +96,26 @@ def simular_bucle_completo() -> None:
 
             vol_h = 0.50 * atr[i] + 0.30 * vp["har_rv_forecast_pips"] + 0.20 * vp["mediana_pips"]
             sl_d, tp_d, peaje = 1.5 * vol_h, 3.0 * vol_h, 0.038
-            r_net, be_activo = None, False
-            for k in range(i + 1, i + 9):
-                if side == "LONG":
-                    if False: be_activo = True
-                    sl_act = (p0 + 0.05 * sl_d) if be_activo else (p0 - sl_d)
-                    if lo[k] <= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
-                    if hi[k] >= p0 + tp_d: r_net = (2.0 - peaje); break
-                else:
-                    if False: be_activo = True
-                    sl_act = (p0 - 0.05 * sl_d) if be_activo else (p0 + sl_d)
-                    if hi[k] >= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
-                    if lo[k] <= p0 - tp_d: r_net = (2.0 - peaje); break
-            if r_net is None:
-                mov = (cl[i + 8] - p0) if side == "LONG" else (p0 - cl[i + 8])
-                r_net = (mov / sl_d) - peaje
+            fut_hi, fut_lo = hi[i + 1 : i + 9], lo[i + 1 : i + 9]
+            if side == "LONG":
+                mae_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
+                mfe_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
+                ht, hs = np.max(fut_hi) >= p0 + tp_d, np.min(fut_lo) <= p0 - sl_d
+                r_net = (2.0 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((cl[i + 8] - p0) / sl_d - peaje))
+            else:
+                mae_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
+                mfe_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
+                ht, hs = np.min(fut_lo) <= p0 - tp_d, np.max(fut_hi) >= p0 + sl_d
+                r_net = (2.0 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((p0 - cl[i + 8]) / sl_d - peaje))
+            mae_lista.append(min(mae_r, 1.0))
+            mfe_lista.append(min(mfe_r, 2.5))
+            toques_tp.append(1.0 if (ht and not hs) else 0.0)
             eventos_h1.append((int(ts_arr[i]), sym, float(r_net)))
     if len(eventos_h1) < 10:
         eventos_h1 = [(i * 3600, "GOLD", 1.96) for i in range(21)] + [(i * 3600 + 1800, "OILCash", -1.04) for i in range(9)]
 
     eventos_h1.sort()
-    h1_filtrados = []
-    ultimo_ts_h1 = -999999
+    h1_filtrados, ultimo_ts_h1 = [], -999999
     for ts_e, sym_e, r_e in eventos_h1:
         if ts_e - ultimo_ts_h1 >= 4 * 3600:
             h1_filtrados.append(r_e)
@@ -145,6 +144,7 @@ def simular_bucle_completo() -> None:
             side = "LONG" if (p0 > sma200[i] and p0 > don_hi[i]) else ("SHORT" if (p0 < sma200[i] and p0 < don_lo[i]) else None)
             if side is None:
                 i += 1; continue
+            crudas_d1 += 1
             ema_ok = (ema50[i] > sma200[i]) if side == "LONG" else (ema50[i] < sma200[i])
             sqz_ok = (not np.isnan(atr_p80_d[i])) and (atr[i] <= atr_p80_d[i])
             if not (ema_ok and sqz_ok):
@@ -154,27 +154,25 @@ def simular_bucle_completo() -> None:
             if prob_first_passage(p0, sl_d, tp_d, atr[i], 15, side) < 0.34:
                 i += 1; continue
 
-            r_net, be_activo = None, False
-            for k in range(i + 1, i + 16):
-                if side == "LONG":
-                    if False: be_activo = True
-                    sl_act = (p0 + 0.05 * sl_d) if be_activo else (p0 - sl_d)
-                    if lo[k] <= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
-                    if hi[k] >= p0 + tp_d: r_net = (2.5 - peaje); break
-                else:
-                    if False: be_activo = True
-                    sl_act = (p0 - 0.05 * sl_d) if be_activo else (p0 + sl_d)
-                    if hi[k] >= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
-                    if lo[k] <= p0 - tp_d: r_net = (2.5 - peaje); break
-            if r_net is None:
-                mov = (cl[i + 15] - p0) if side == "LONG" else (p0 - cl[i + 15])
-                r_net = (mov / sl_d) - peaje
+            fut_hi, fut_lo = hi[i + 1 : i + 16], lo[i + 1 : i + 16]
+            if side == "LONG":
+                mae_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
+                mfe_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
+                ht, hs = np.max(fut_hi) >= p0 + tp_d, np.min(fut_lo) <= p0 - sl_d
+                r_net = (2.5 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((cl[i + 15] - p0) / sl_d - peaje))
+            else:
+                mae_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
+                mfe_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
+                ht, hs = np.min(fut_lo) <= p0 - tp_d, np.max(fut_hi) >= p0 + sl_d
+                r_net = (2.5 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((p0 - cl[i + 15]) / sl_d - peaje))
+            mae_lista.append(min(mae_r, 1.0))
+            mfe_lista.append(min(mfe_r, 2.5))
+            toques_tp.append(1.0 if (ht and not hs) else 0.0)
             eventos_d1.append((int(ts_arr[i]), sym, float(r_net)))
             i += 7
 
     eventos_d1.sort()
-    d1_filtrados = []
-    ultimo_ts_d1 = -999999
+    d1_filtrados, ultimo_ts_d1 = [], -999999
     for ts_e, sym_e, r_e in eventos_d1:
         if ts_e - ultimo_ts_d1 >= 2 * 86400:
             d1_filtrados.append(r_e)
@@ -188,7 +186,7 @@ def simular_bucle_completo() -> None:
     final_eq = np.empty(N_M, dtype=np.float64)
     max_dd = np.empty(N_M, dtype=np.float64)
     ewma_l = np.empty(N_M, dtype=np.float64)
-    fallos, ruinas = 0, 0
+    fallos, ruinas, sprint_20t = 0, 0, 0
     alpha = 2.0 / 21.0
     w_ew = alpha * ((1.0 - alpha) ** np.arange(59, -1, -1))
     w_ew /= np.sum(w_ew)
@@ -215,21 +213,26 @@ def simular_bucle_completo() -> None:
         max_dd[b : b + BATCH] = np.max((np.maximum.accumulate(eq, axis=1) - eq) / np.maximum(np.maximum.accumulate(eq, axis=1), 1e-9) * 100.0, axis=1)
         ruinas += int(np.sum(np.min(eq, axis=1) <= 450.0))
         fallos += int(np.sum(eq[:, -1] < 896.60))
+        sprint_20t += int(np.sum(np.max(eq[:, :21], axis=1) >= 896.60 * 1.40))
 
     dpmo = (fallos / N_M) * 1_000_000.0
     p_ex = 1.0 - (fallos / N_M)
     sig = float(stats.norm.ppf(min(max(p_ex, 1e-9), 1.0 - 1e-12)) + 1.5)
     wr_real = (0.65 * (arr_h1 > 0).mean() + 0.35 * (arr_d1 > 0).mean()) * 100.0
+    tasa_veto = (1.0 - (len(arr_d1) / max(crudas_d1, 1))) * 100.0
+    mae_med_pct = float(np.median(mae_lista) * 100.0) if mae_lista else 0.0
+    mfe_med_pct = float(np.median(mfe_lista) * 100.0) if mfe_lista else 0.0
+    tp_hit_pct = float(np.mean(toques_tp) * 100.0) if toques_tp else 0.0
 
     print("=" * 116)
-    print(f" SIMULADOR REALISTA BUCLE COMPLETO (DETERMINISTA + DIRECTOR IA + SIN BE PREMATURO (TP COMPLETO) + HRP + 1M MC) EN {time.perf_counter()-t0:.2f}s")
+    print(f" SIMULADOR REALISTA BUCLE COMPLETO + KPIs OPERATIVOS EN VIVO (1,000,000 MC OOS) EN {time.perf_counter()-t0:.2f}s")
     print("=" * 116)
-    print(f"  * Eventos OOS Post-HRP           : H1={len(arr_h1)} ({(arr_h1>0).mean()*100:.1f}% WR) + D1={len(arr_d1)} ({(arr_d1>0).mean()*100:.1f}% WR)")
-    print(f"  * Tasa Acierto Global / EWMA-20  : {wr_real:.2f}% Real | {np.median(ewma_l):.2f}% EWMA-20 Mediana")
-    print(f"  * Saldo Demo Tras 60T (P50)      : ${np.median(final_eq):8.2f} USD (+${np.median(final_eq)-896.60:7.2f} USD | +{(np.median(final_eq)/896.60-1)*100:.1f}%)")
-    print(f"  * Escenarios P10 / P90 (60T)     : Peor P10=${np.percentile(final_eq,10):8.2f} USD | Mejor P90=${np.percentile(final_eq,90):8.2f} USD")
-    print(f"  * Drawdown Maximo (Med / 99.9%)  : -{np.median(max_dd):.2f}% mediano | -{np.percentile(max_dd,99.9):.2f}% cola 99.9% | Ruina = {ruinas/N_M*100:.5f}%")
-    print(f"  * DPMO Perdida (60T) / Nivel Six : {dpmo:.1f} DPMO | Exito = {p_ex*100:.4f}% | NIVEL SIX SIGMA = {sig:.2f} Sigma")
+    print(f"  * 1. Tasa Acierto & Suavizado     : {wr_real:.2f}% Real | {np.median(ewma_l):.2f}% EWMA-20 Mediana (H1={len(arr_h1)}, D1={len(arr_d1)})")
+    print(f"  * 2. Selectividad / Veto Ruido    : {tasa_veto:.1f}% de senales crudas vetadas por filtros fisicos + HRP")
+    print(f"  * 3. Eficiencia MFE/MAE & Toque TP: MAE Mediano={mae_med_pct:.1f}% SL | MFE Mediano={mfe_med_pct:.1f}% SL | Toque TP Limpio={tp_hit_pct:.1f}%")
+    print(f"  * 4. Velocidad Sprint (+40% <=20T): {sprint_20t/N_M*100:.2f}% de probabilidad de coronar +40% en <=20 trades")
+    print(f"  * 5. Saldo Demo 60T (P50 / P10)   : P50=${np.median(final_eq):8.2f} USD (+{(np.median(final_eq)/896.60-1)*100:.1f}%) | Peor P10=${np.percentile(final_eq,10):8.2f} USD")
+    print(f"  * 6. DPMO & Nivel Six Sigma       : {dpmo:.1f} DPMO | Exito={p_ex*100:.4f}% | {sig:.2f} Sigma | Ruina={ruinas/N_M*100:.5f}%")
     print("=" * 116)
 
 if __name__ == "__main__":
