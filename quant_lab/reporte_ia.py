@@ -649,7 +649,7 @@ def main() -> None:
             "prado_ffd_cusum": ffd_cusum,
             "liquidity_vwap": liq_data,
             "volume_profile_m5": poc_m5_data,
-            "pips_variance_six_sigma": medir_varianza_institucional_pips(df15, point_size=float(info.point)),
+            "pips_variance_six_sigma": medir_varianza_institucional_pips(df15, point_size=float(getattr(info, 'point', 0.01))),
         "microstructure": {"vr_parkinson": round(vr_park, 2), "body_efficiency": round(efic, 2), "kurtosis": round(kurt, 2), "skew": round(skew, 2), "sl_mult": mult_sl},
             "sizing_1_5pct": {"sl_dist": sl_d, "lot": lote},
             "monte_carlo_8h_intraday": {"LONG": mc_8h_long, "SHORT": mc_8h_short},
