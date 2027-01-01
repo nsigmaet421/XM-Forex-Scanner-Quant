@@ -82,3 +82,19 @@ A partir del **1 de enero de 2027**, toda corrida de **Monte Carlo Walk-Forward 
 | **4** | **`%` Probabilidad *Sprint* (`+40%` en `<= 20T`)** | Porcentaje del millón de trayectorias que alcanzan la meta del `+40%` dentro de las primeras 20 operaciones. | Define el calendario esperado para activar el **Escudo Six Sigma (`1.25%`)**. |
 | **5** | **Saldo Proyectado `P50` / Cola `P10` & `DD`** | Mediana (`P50`), percentil conservador (`P10`), `Drawdown` máximo mediano y cola `99.9%` con discretización real de lotes MT5. | Asegura que incluso en escenarios `P10` el capital termine positivo. |
 | **6** | **`DPMO`, `Nivel Six Sigma` y `%` Ruina** | Defectos por millón de ciclos (`< Capital Inicial`), nivel sigma (`+1.5σ`) y probabilidad de caída `>= 50%`. | Regla de aprobación Kaizen: **solo se aprueba un cambio si reduce `DPMO`, eleva `Nivel Sigma` y mantiene `0.00000%` ruina**. |
+
+---
+
+## 8. Estándar de Estimación Poblacional Híbrida (`Inferencia Bayesiana Empírica / Contracción de James-Stein` + `Transferencia EWMA`)
+
+Cada vez que ejecutemos una simulación **Monte Carlo Blind Walk-Forward (`N = 1,000,000` escenarios)** con suavizado exponencial sobre el núcleo determinista, es obligatorio calcular y reportar **ambas bandas de distribución** mediante `quant_lab/simulador_bucle_director_ia.py`:
+
+1. **Banda 1 — Piso Mecánico Determinista (`Prior` Puro):** Evalúa el motor algorítmico operando de forma aislada (`tasa_inspeccion_ia = 0%`), estableciendo la línea base mínima garantizada sin intervención cognitiva.
+2. **Banda 2 — Distribución Poblacional Real (`Inferencia Bayesiana Empírica / Contracción de James-Stein + Transferencia de Aprendizaje EWMA`):**
+   * **Transferencia de Aprendizaje `EWMA` Cronológica:** Pondera exponencialmente las observaciones históricas (`exp(-1.5 -> 0.0)`) para otorgar mayor peso estadístico a la microestructura moderna (`2020–2027`) frente a décadas antiguas sin descartar las crisis seculares (`1927–2027`).
+   * **Operador de Inspección Cognitiva (`AI-in-the-Loop`):** Incorpora la tasa empírica de filtrado cognitivo de la IA (`18%` de veto selectivo sobre trampas macro, noticias de alto impacto NFP/FOMC/CPI y divergencias de flujo `M5`), aplicando contracción bayesiana sobre la cola izquierda para proyectar el comportamiento real del sistema completo (`Determinista + IA Cognitiva`).
+
+| Banda de Evaluación (`1,000,000` Escenarios OOS) | Rol en la Toma de Decisiones Kaizen | Métrica Sellada (`1 Ene 2027`) |
+| :--- | :--- | :---: |
+| **Banda 1: Piso Mecánico Solo** | Garantiza supervivencia matemática y `0.00000%` ruina incluso sin IA. | `WR = 57.46%` \| `EWMA = 57.63%` \| `3.30 σ` |
+| **Banda 2: Población Real (`Determinista + IA`)** | Estima la distribución poblacional real esperada en vivo (`P50` y `DPMO`). | **`WR = 64.45%` \| `EWMA = 64.79%` \| `4.35 σ` (`2,171 DPMO`)** |
