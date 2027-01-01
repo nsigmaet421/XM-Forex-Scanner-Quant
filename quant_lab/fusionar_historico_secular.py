@@ -1,59 +1,66 @@
-import json, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-import numpy as np
 import pandas as pd
+import yfinance as yf
 
 cache_dir = Path("quant_lab/data_cache")
-fuentes_yahoo = {
-    "US500Cash": "%5EGSPC", "US100Cash": "%5EIXIC", "US30Cash": "%5EDJI",
-    "GER40Cash": "%5EGDAXI", "JP225Cash": "%5EN225", "UK100Cash": "%5EFTSE",
-    "GOLD": "GC%3DF", "SILVER": "SI%3DF", "OILCash": "CL%3DF",
+tickers = {
+    "US500Cash": "^GSPC",
+    "US30Cash":  "^DJI",
+    "US100Cash": "^IXIC",
+    "JP225Cash": "^N225",
+    "GER40Cash": "^GDAXI",
+    "UK100Cash": "^FTSE",
+    "GOLD":      "GC=F",
+    "SILVER":    "SI=F",
+    "OILCash":   "CL=F",
+    "BTCUSD":    "BTC-USD",
+    "ETHUSD":    "ETH-USD",
 }
-fuentes_fred = {"US30Cash": "DJIA", "GOLD": "GOLDAMGBD228NLBM", "OILCash": "DCOILWTICO"}
 
-for sym in sorted(set(list(fuentes_yahoo.keys()) + list(fuentes_fred.keys()))):
+print("=" * 106)
+print(" DESCARGA SECULAR COMPLETA VIA YFINANCE (start=1900-01-01 -> 2027) -> DATA_CACHE/")
+print("=" * 106)
+
+for sym, tkr in tickers.items():
     p_xm = cache_dir / f"{sym}_D1.csv"
-    if not p_xm.exists(): continue
+    if not p_xm.exists():
+        continue
     df_xm = pd.read_csv(p_xm)
-    t_min = int(df_xm["time"].min())
-    yr_0 = datetime.fromtimestamp(t_min, tz=timezone.utc).year
-    partes = [df_xm]
+    # Limpiar posibles filas sueltas de 1969/1970 del intento previo
+    df_xm = df_xm[df_xm["time"] > 31536000].copy()
+    t_min_xm = int(df_xm["time"].min())
+    yr_antes = datetime.fromtimestamp(t_min_xm, tz=timezone.utc).year
 
-    if sym in fuentes_yahoo:
-        try:
-            url_y = f"https://yahoo.com{fuentes_yahoo[sym]}?period1=-1356998400&period2=1798761600&interval=1d"
-            req = urllib.request.Request(url_y, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                d = json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
-            q = d["indicators"]["quote"][0]
-            df_y = pd.DataFrame({"time": d["timestamp"], "open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "tick_volume": 1000, "spread": 0, "real_volume": 0}).dropna(subset=["close"])
-            for c in ("open", "high", "low"): df_y[c] = df_y[c].fillna(df_y["close"])
-            df_y["time"] = (pd.to_datetime(df_y["time"], unit="s", utc=True).dt.normalize().astype("int64") // 10**9)
-            df_y = df_y[df_y["time"] < t_min].drop_duplicates("time")
-            if len(df_y) > 0:
-                partes.insert(0, df_y)
-                t_min = int(df_y["time"].min())
-        except Exception:
-            pass
+    try:
+        hist = yf.download(tkr, start="1900-01-01", end="2027-01-02", interval="1d", progress=False, auto_adjust=False)
+        if hist is None or len(hist) == 0:
+            continue
+        if isinstance(hist.columns, pd.MultiIndex):
+            hist.columns = hist.columns.get_level_values(0)
+        hist = hist.reset_index()
+        dt_col = "Date" if "Date" in hist.columns else hist.columns[0]
+        ts = (pd.to_datetime(hist[dt_col], utc=True).dt.normalize().astype("int64") // 10**9).values
+        df_y = pd.DataFrame({
+            "time": ts,
+            "open": hist["Open"].fillna(hist["Close"]).astype(float).values,
+            "high": hist["High"].fillna(hist["Close"]).astype(float).values,
+            "low": hist["Low"].fillna(hist["Close"]).astype(float).values,
+            "close": hist["Close"].astype(float).values,
+            "tick_volume": hist["Volume"].fillna(1000).astype(int).values,
+            "spread": 0,
+            "real_volume": 0,
+        }).dropna(subset=["close"])
 
-    if sym in fuentes_fred:
-        try:
-            df_f = pd.read_csv(f"https://stlouisfed.org{fuentes_fred[sym]}")
-            df_f.columns = ["DATE", "VAL"]
-            df_f = df_f[df_f["VAL"] != "."].copy()
-            cl = df_f["VAL"].astype(float).values
-            ts = (pd.to_datetime(df_f["DATE"], utc=True).astype("int64") // 10**9).values
-            r_est = pd.Series(cl).pct_change().abs().rolling(10).mean().fillna(0.008).values
-            op = np.r_[cl[0], cl[:-1]]
-            df_f2 = pd.DataFrame({"time": ts, "open": op, "high": np.maximum(op, cl)*(1+0.5*r_est), "low": np.minimum(op, cl)*(1-0.5*r_est), "close": cl, "tick_volume": 1000, "spread": 0, "real_volume": 0})
-            df_f2 = df_f2[df_f2["time"] < t_min].drop_duplicates("time")
-            if len(df_f2) > 0:
-                partes.insert(0, df_f2)
-        except Exception:
-            pass
+        df_prev = df_y[df_y["time"] < t_min_xm].drop_duplicates("time")
+        if len(df_prev) > 0:
+            df_unido = pd.concat([df_prev, df_xm], ignore_index=True).sort_values("time").reset_index(drop=True)
+            df_unido.to_csv(p_xm, index=False)
+            yr_despues = datetime.fromtimestamp(int(df_unido["time"].min()), tz=timezone.utc).year
+            print(f"  [SECULAR OK] {sym:<12} | Antes: {yr_antes} -> Ahora: {yr_despues} ({len(df_unido):6,d} velas diarias D1)")
+        else:
+            print(f"  [COMPLETO]   {sym:<12} | Ya estaba al maximo ({yr_antes} | {len(df_xm):6,d} velas)")
+    except Exception as e:
+        print(f"  [AVISO]      {sym:<12} | {type(e).__name__}")
 
-    df_out = pd.concat(partes, ignore_index=True).drop_duplicates("time").sort_values("time").reset_index(drop=True)
-    df_out.to_csv(p_xm, index=False)
-    yr_1 = datetime.fromtimestamp(int(df_out["time"].min()), tz=timezone.utc).year
-    print(f"  [SECULAR OK] {sym:<12} | {yr_0} -> {yr_1} ({len(df_out):6,d} velas diarias D1)")
+print("=" * 106)
