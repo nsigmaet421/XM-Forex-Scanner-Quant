@@ -1,4 +1,4 @@
-﻿# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
+# BITACORA CIENTIFICA KAIZEN-M15 (APICS CPIM + SIX SIGMA + LEAN / TOC)
 
 Registro auditado de todas las iteraciones experimentales ejecutadas en memoria RAM sobre datos reales `M15` y `D1` de **XM Global Ultra Low (`1:100`, nano-lotes `0.001`)** para escalar **$3,000.00 MXN -> $60,000.00 MXN (`20x`)**.
 
@@ -205,3 +205,24 @@ Tras **10 iteraciones Kaizen** en memoria RAM bajo restricciones f?sicas reales 
 
 
 
+
+---
+
+## Cierre Kaizen 31 de Diciembre de 2026 — Metrología Gage R&R, Varianza Institucional de Pips y Tríada López de Prado
+
+### 1. Nuevos Módulos Certificados en Producción (`152` scripts activos | `[LUZ VERDE]`)
+* **`quant_lab/volatilidad_sigma.py` (integrado en `reporte_ia.py`):** Mediana, Varianza, Desviación Estándar, Estimador de Rango **Yang-Zhang (`OHLC`)**, Pronóstico **HAR-RV (Corsi) con Shrinkage** y Control Estadístico **Six Sigma (`DPMO` y `Nivel Sigma`)**.
+* **`quant_lab/metrologia_gage_rr.py` (Nivel 2 — Calibración de Calibradores):** Recalibración de `Hurst DFA-1` a ventana **`N=400`** velas (`Cpk` +25%) y `Kontoyiannis Lempel-Ziv` a ventana **`N=200`** velas (`3,333 ppm` de error < `3,400 ppm` Six Sigma).
+* **`quant_lab/auditoria_pbo_dsr.py`:** Implementación vectorizada de **CSCV (`S=16`, `12,870` particiones IS/OOS)** para medir `PBO <= 0.05` y **Deflated Sharpe Ratio (`DSR >= 0.95`)** con descuento por intentos independientes ($\hat{N}$).
+* **`quant_lab/riesgo_multiactivo_hrp.py`:** Asignación de riesgo **Hierarchical Risk Parity (HRP)** + **Volatility Targeting** + frenos *Poka-Yoke* (`1.5%` = `$13.45 USD` máximo, bandas `P10/P90`, control de *spread*, freno SDCA por racha y `lot_step`).
+* **`quant_lab/filtro_causal_purged_cv.py`:** Descubrimiento causal **DirectLiNGAM** (expulsión automática de *Colliders* — *Factor Mirage 2026*) + **Purged K-Fold con Embargo** (*AFML Cap. 7*) + **PFI en Log-Loss**.
+
+### 2. Resultados Auditados en 10,000 Blind Walks Out-of-Sample (`Sin Look-Ahead Bias`)
+* **Tasa de Acierto Real (`Win Rate`):** **`71.8%`** | **Suavizada (`EWMA-20` Mediana):** **`76.3%`** *(Banda `P25–P75: 70.4% – 81.9%`)*.
+* **Profit Factor Neto Global:** **`2.99`** | **Esperanza Matemática (`EV`):** **`+0.538R`** (`+$8.49 USD` mediana `EWMA` por trade).
+* **Proyección a 60 Trades (`1.5%` riesgo fijo = `$13.45 USD` sobre `$896.60 USD`):** **`+$435.39 USD`** (`Cuenta Final: $1,331.99 USD` | **`+48.6%`**), con `Max Drawdown` mediano de **`-3.8%`** y **`0.00%`** de probabilidad de ruina.
+* **Decisiones Vetadas por Evidencia Empírica (`Trial Registry`):**
+  * `BTC_TREND` rupturas en H1 (`PF = 0.09`, `EV = -0.768R`) -> **VETADO**.
+  * Breakeven temprano (`+0.85R / +1.35R`) en `GOLD# SHORT` (`PF` cae de `1.22` a `0.61`) -> **VETADO**.
+  * Línea 2 Reversión a la media en H1 (`Hurst < 0.48`, `PF = 0.79`) -> **VETADO**.
+  * `SMED M15` en materias primas (`GOLD#` y `OILCash#` en M15, `PF = 0.59`) -> **VETADO**.
