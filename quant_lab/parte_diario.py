@@ -27,7 +27,8 @@ def main() -> None:
             "6. No estrangular trades tendenciales (GOLD# SHORT) con Breakeven prematuro (+0.85R/+1.35R): degrada el PF de 1.22 (+$85.92) a 0.61 (-$158.33). Dejar correr libre entre SL=1.5xATR y TP=2.0R.",
             "7. Lista Blanca Multi-Activo para Rupturas H1 (Hurst>0.56, RVOL>0.90x, SL=1.5ATR, TP=2.0R): GOLD# SHORT, OILCash#, AUDUSD#, US30Cash#, EURUSD#, GBPUSD# (WR OOS=61.6%, PF=2.22, +$307.08 en 60 trades). Vetar rupturas directas en cruces JPY y Cripto.",
             "8. Mejora DMAIC Lean Six Sigma (Body Efficiency >= 0.45 + |Z_FFD d=0.40| > 0.50 + Segregacion Pareto LZ<0.85 solo en GOLD/OIL/GBP/EUR): eleva WR EWMA a 66.0%, PF a 2.41, MaxDD -4.4% y proyeccion 60 trades a +$345.71 USD.",
-            "9. Medidor Institucional de Pips (Nivel Sigma >= 2.50s + SL/TP hibrido 0.5*ATR + 0.3*HAR-RV + 0.2*Mediana): eleva WR OOS a 67.5% (EWMA 71.8%), PF a 2.86, MaxDD -3.9% y proyeccion 60 trades a +$410.92 USD (+45.8%), concentrando disparos en GOLD# SHORT (PF=4.25), OILCash# (PF=2.82) y US30Cash# (PF=2.14)."
+            "9. Medidor Institucional de Pips (Nivel Sigma >= 2.50s + SL/TP hibrido 0.5*ATR + 0.3*HAR-RV + 0.2*Mediana): eleva WR OOS a 67.5% (EWMA 71.8%), PF a 2.86, MaxDD -3.9% y proyeccion 60 trades a +$410.92 USD (+45.8%), concentrando disparos en GOLD# SHORT (PF=4.25), OILCash# (PF=2.82) y US30Cash# (PF=2.14).",
+            "10. Yang-Zhang Squeeze Breakout (s_yz <= P65): NO bloquear compresion (<P10) en GOLD# SHORT, sino vetar entradas tardias en euforia (>P65). Eleva WR real a 68.2% (EWMA 73.0%), PF a 2.68 y proyeccion 60 trades a +$385.51 USD."
         ],
         "setup_certificado_vigente": {
             "nombre": "GOLD# SHORT Tendencia Londres/NY (H1)",
