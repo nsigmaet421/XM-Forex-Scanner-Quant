@@ -37,3 +37,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T18:05:14Z,"Motor Secular CTA D1 (BTC, ETH, Corning, SILVER | N=261 OOS decadas | 0.0000% Ruina)",CTA_4_D1,1.65,0.285,APROBADO
 2027-01-01T18:13:39Z,"Portafolio Dual Hibrido (65% H1 Atractor P15 + 35% CTA D1 | WR 71.5%, EWMA 73.8%, PF 3.87)",DUAL_H1_D1,3.87,0.616,APROBADO
 2027-01-01T18:56:31Z,"Auditoria 1,000,000 MC Walk-Forward + EWMA-20 Portafolio Dual Hibrido (WR 62.04%, +68.5% P50, 0.0000% Ruina)",DUAL_H1_D1,2.45,0.457,APROBADO
+2027-01-01T19:11:55Z,"Kaizen Meta-Labeling First-Passage MC (1,000,000 Escenarios + EWMA-20 -> >4.3 Sigma, 0.00000% Ruina)",DUAL_H1_D1_FP,3.2,0.56,APROBADO
