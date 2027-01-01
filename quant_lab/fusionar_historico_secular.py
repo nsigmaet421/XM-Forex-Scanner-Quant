@@ -32,7 +32,7 @@ for sym, tkr in tickers.items():
     # Eliminar filas corruptas < 1995 (antes de XM) para restaurar el CSV limpio de XM
     df_xm = df_xm[df_xm["time"] >= 788918400].copy()
     t_min_xm = int(df_xm["time"].min())
-    yr_antes = datetime.fromtimestamp(t_min_xm, tz=timezone.utc).year
+    yr_antes = pd.Timestamp(t_min_xm, unit="s", tz="UTC").year
 
     try:
         hist = yf.download(tkr, start="1900-01-01", end="2027-01-02", interval="1d", progress=False, auto_adjust=False)
@@ -61,7 +61,7 @@ for sym, tkr in tickers.items():
         if len(df_prev) > 0:
             df_unido = pd.concat([df_prev, df_xm], ignore_index=True).sort_values("time").reset_index(drop=True)
             df_unido.to_csv(p_xm, index=False)
-            yr_despues = datetime.fromtimestamp(int(df_unido["time"].min()), tz=timezone.utc).year
+            yr_despues = pd.Timestamp(int(df_unido["time"].min()), unit="s", tz="UTC").year
             print(f"  [FUSIONADO OK] {sym:<12} | Antes: {yr_antes} -> Ahora: {yr_despues} ({len(df_unido):6,d} velas diarias D1)")
         else:
             df_xm.to_csv(p_xm, index=False)
