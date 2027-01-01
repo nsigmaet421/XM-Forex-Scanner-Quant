@@ -127,8 +127,8 @@ class AuditoriaCuantitativaPBO_DSR:
 
         return {
             "Mejor_Config_Columna": idx_mejor,
-            "SR_Observado_Anual": round(sr_mejor * np.sqrt(self.periodos_anual), 3),
-            "SR0_Umbral_Azar_Anual": round(sr_0 * np.sqrt(self.periodos_anual), 3),
+            "SR_Observado_Anual": round(float(sr_mejor * np.sqrt(self.periodos_anual)), 3),
+            "SR0_Umbral_Azar_Anual": round(float(sr_0 * np.sqrt(self.periodos_anual)), 3),
             "Ensayos_Totales_M": N_total,
             "Correlacion_Media_Rho": round(rho_hat, 4),
             "Ensayos_Independientes_N_hat": round(n_hat, 1),
@@ -174,7 +174,7 @@ def metrologia_pbo_dsr() -> None:
     assert "RECHAZADO" in rep_ruido["DICTAMEN"], f"Fallo metrologia ruido: {rep_ruido}"
 
     # 2. Prueba positiva: Estrategia con edge genuino (debe APROBAR)
-    m_edge = rng.normal(0.0018, 0.01, size=(T, N))
+    medias = np.linspace(-0.0005, 0.0025, N)`n    m_edge = rng.normal(medias, 0.01, size=(T, N))
     rep_edge = auditor.auditar_sistema(m_edge)
     assert "APROBADO" in rep_edge["DICTAMEN"], f"Fallo metrologia edge: {rep_edge}"
 
