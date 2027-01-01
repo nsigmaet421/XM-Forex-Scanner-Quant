@@ -22,3 +22,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T02:55:58Z,USDJPY M15 Liquidity Sweep Reversion (Spread Ultra Low 0.7p OOS),USDJPY_M15,0.7,-0.199,VETADO
 2027-01-01T03:10:04Z,Punto Dulce Frontera Eficiente (Sprint 4.5% -> Escudo 1.25% al +40% 10k MC OOS),MULTI_3_H1,2.68,0.478,APROBADO
 2027-01-01T16:10:36Z,"Baseline v1.0 Log-Normal Exacto USDJPY M15 (t=48, k=4, N=47 OOS)",USDJPY_M15,1.43,0.066,OBSERVACION
+2027-01-01T16:37:42Z,Modelo 6 Fases (Aceleracion Geometrica + Log-Lineal + Weibull k=3 OOS),MULTI_4_H1,0.5,-0.305,VETADO
