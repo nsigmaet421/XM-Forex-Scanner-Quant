@@ -16,3 +16,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T01:36:25Z,SMED M15 Rupturas Materias Primas (GOLD/OIL 10k OOS),MULTI_3_M15,0.59,-0.236,VETADO
 2027-01-01T01:37:56Z,"Barrido 16 Activos H1 Sigma>=2.50s (US30 PF=2.00, OIL PF=1.76, GOLD PF=1.63)",UNIVERSO_16,1.8,0.288,APROBADO
 2027-01-01T02:26:12Z,Yang-Zhang Squeeze Breakout (s_yz <= P65 en GOLD/OIL/US30 10k OOS),MULTI_3,2.68,0.478,APROBADO
+2027-01-01T02:31:51Z,Formula Definitiva 3 Motores H1 (GOLD/OIL/US30 + Gage R&R + YZ Squeeze 10k OOS),MULTI_3_H1,3.56,0.561,APROBADO
