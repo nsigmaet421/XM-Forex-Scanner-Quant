@@ -35,3 +35,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T18:02:47Z,"Motor Secular CTA D1 (BTC, ETH, Corning, SILVER | N=261 OOS decadas | 0.0000% Ruina)",CTA_4_D1,1.65,0.285,APROBADO
 2027-01-01T18:05:14Z,"Auditoria 1,000,000 MC OOS Linea Tactica H1 (4.88 Sigma | 0.0000% Ruina | +100.8% P50)",MULTI_3_H1,3.71,0.593,APROBADO
 2027-01-01T18:05:14Z,"Motor Secular CTA D1 (BTC, ETH, Corning, SILVER | N=261 OOS decadas | 0.0000% Ruina)",CTA_4_D1,1.65,0.285,APROBADO
+2027-01-01T18:13:39Z,"Portafolio Dual Hibrido (65% H1 Atractor P15 + 35% CTA D1 | WR 71.5%, EWMA 73.8%, PF 3.87)",DUAL_H1_D1,3.87,0.616,APROBADO
