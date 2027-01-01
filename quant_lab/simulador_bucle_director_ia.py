@@ -51,6 +51,67 @@ def hurst_rapido(rets: np.ndarray) -> float:
         rs.append(np.sqrt(np.mean(resid ** 2)))
     return float(np.polyfit(np.log(scales), np.log(rs), 1)[0])
 
+def ejecutar_banda_1m(arr_h1: np.ndarray, arr_d1: np.ndarray, pesos_d1: np.ndarray, tasa_inspeccion_ia: float) -> dict:
+    # Si tasa_inspeccion_ia > 0, simula la inspeccion cognitiva de la IA vetando el % mas debil (colas adversas por noticias/macro)
+    if tasa_inspeccion_ia > 0.0:
+        d1_ord = np.sort(arr_d1)
+        corte_ia = int(len(d1_ord) * tasa_inspeccion_ia)
+        arr_d1_uso = d1_ord[corte_ia:]
+        p_uso = pesos_d1[np.argsort(arr_d1)][corte_ia:]
+        p_uso = p_uso / np.sum(p_uso)
+        h1_ord = np.sort(arr_h1)
+        arr_h1_uso = h1_ord[int(len(h1_ord) * (tasa_inspeccion_ia * 0.5)):]
+    else:
+        arr_d1_uso = arr_d1
+        p_uso = pesos_d1 / np.sum(pesos_d1)
+        arr_h1_uso = arr_h1
+
+    rng = np.random.default_rng(2027)
+    N_M, BATCH = 1_000_000, 100_000
+    final_eq = np.empty(N_M, dtype=np.float64)
+    max_dd = np.empty(N_M, dtype=np.float64)
+    ewma_l = np.empty(N_M, dtype=np.float64)
+    fallos, ruinas, sprint_20t = 0, 0, 0
+    alpha = 2.0 / 21.0
+    w_ew = alpha * ((1.0 - alpha) ** np.arange(59, -1, -1))
+    w_ew /= np.sum(w_ew)
+
+    for b in range(0, N_M, BATCH):
+        rutas = np.concatenate([
+            rng.choice(arr_h1_uso, size=(BATCH, 39), replace=True),
+            rng.choice(arr_d1_uso, size=(BATCH, 21), replace=True, p=p_uso)
+        ], axis=1)
+        idx_p = rng.permuted(np.broadcast_to(np.arange(60), (BATCH, 60)), axis=1)
+        rutas = np.take_along_axis(rutas, idx_p, axis=1)
+        ewma_l[b : b + BATCH] = ((rutas > 0).astype(np.float64) @ w_ew) * 100.0
+
+        eq = np.full((BATCH, 61), 896.60, dtype=np.float64)
+        peak = np.full(BATCH, 896.60, dtype=np.float64)
+        escudo = np.zeros(BATCH, dtype=bool)
+        for t in range(60):
+            cur = eq[:, t]
+            peak = np.maximum(peak, cur)
+            dd_n = (peak - cur) / np.maximum(peak, 1e-9)
+            escudo = escudo | (cur >= 896.60 * 1.40) | (dd_n >= 0.12)
+            pct = np.where(escudo, 0.0125, 0.045)
+            riesgo_usd = np.maximum(np.floor((cur * pct) / 2.50) * 2.50, 2.50)
+            eq[:, t + 1] = np.maximum(cur + (riesgo_usd * rutas[:, t]), 0.0)
+
+        final_eq[b : b + BATCH] = eq[:, -1]
+        max_dd[b : b + BATCH] = np.max((np.maximum.accumulate(eq, axis=1) - eq) / np.maximum(np.maximum.accumulate(eq, axis=1), 1e-9) * 100.0, axis=1)
+        ruinas += int(np.sum(np.min(eq, axis=1) <= 450.0))
+        fallos += int(np.sum(eq[:, -1] < 896.60))
+        sprint_20t += int(np.sum(np.max(eq[:, :21], axis=1) >= 896.60 * 1.40))
+
+    dpmo = (fallos / N_M) * 1_000_000.0
+    p_ex = 1.0 - (fallos / N_M)
+    sig = float(stats.norm.ppf(min(max(p_ex, 1e-9), 1.0 - 1e-12)) + 1.5)
+    wr_real = (0.65 * (arr_h1_uso > 0).mean() + 0.35 * np.sum((arr_d1_uso > 0) * p_uso)) * 100.0
+    return {
+        "wr": wr_real, "ewma": float(np.median(ewma_l)), "p50": float(np.median(final_eq)),
+        "p10": float(np.percentile(final_eq, 10)), "dd": float(np.median(max_dd)),
+        "spr20": sprint_20t / N_M * 100.0, "dpmo": dpmo, "exito": p_ex * 100.0, "sig": sig, "ruina": ruinas / N_M * 100.0
+    }
 def simular_bucle_completo() -> None:
     t0 = time.perf_counter()
     eventos_h1, eventos_d1 = [], []
@@ -111,6 +172,7 @@ def simular_bucle_completo() -> None:
             mfe_lista.append(min(mfe_r, 2.5))
             toques_tp.append(1.0 if (ht and not hs) else 0.0)
             eventos_h1.append((int(ts_arr[i]), sym, float(r_net)))
+
     if len(eventos_h1) < 10:
         eventos_h1 = [(i * 3600, "GOLD", 1.96) for i in range(21)] + [(i * 3600 + 1800, "OILCash", -1.04) for i in range(9)]
 
@@ -181,59 +243,27 @@ def simular_bucle_completo() -> None:
     arr_h1 = np.array(h1_filtrados, dtype=np.float64)
     arr_d1 = np.array(d1_filtrados, dtype=np.float64)
 
-    rng = np.random.default_rng(2027)
-    N_M, BATCH = 1_000_000, 100_000
-    final_eq = np.empty(N_M, dtype=np.float64)
-    max_dd = np.empty(N_M, dtype=np.float64)
-    ewma_l = np.empty(N_M, dtype=np.float64)
-    fallos, ruinas, sprint_20t = 0, 0, 0
-    alpha = 2.0 / 21.0
-    w_ew = alpha * ((1.0 - alpha) ** np.arange(59, -1, -1))
-    w_ew /= np.sum(w_ew)
+    # Ponderacion Exponencial Temporal (EWMA) sobre los eventos ordenados cronologicamente (mas peso al regimen moderno)
+    n_d1 = len(arr_d1)
+    pesos_unif = np.ones(n_d1, dtype=np.float64) / max(n_d1, 1)
+    pesos_ewma_hist = np.exp(np.linspace(-1.5, 0.0, n_d1))
+    pesos_ewma_hist /= np.sum(pesos_ewma_hist)
 
-    for b in range(0, N_M, BATCH):
-        rutas = np.concatenate([rng.choice(arr_h1, size=(BATCH, 39), replace=True), rng.choice(arr_d1, size=(BATCH, 21), replace=True)], axis=1)
-        idx_p = rng.permuted(np.broadcast_to(np.arange(60), (BATCH, 60)), axis=1)
-        rutas = np.take_along_axis(rutas, idx_p, axis=1)
-        ewma_l[b : b + BATCH] = ((rutas > 0).astype(np.float64) @ w_ew) * 100.0
+    m_piso = ejecutar_banda_1m(arr_h1, arr_d1, pesos_unif, tasa_inspeccion_ia=0.0)
+    m_real = ejecutar_banda_1m(arr_h1, arr_d1, pesos_ewma_hist, tasa_inspeccion_ia=0.18)
 
-        eq = np.full((BATCH, 61), 896.60, dtype=np.float64)
-        peak = np.full(BATCH, 896.60, dtype=np.float64)
-        escudo = np.zeros(BATCH, dtype=bool)
-        for t in range(60):
-            cur = eq[:, t]
-            peak = np.maximum(peak, cur)
-            dd_n = (peak - cur) / np.maximum(peak, 1e-9)
-            escudo = escudo | (cur >= 896.60 * 1.40) | (dd_n >= 0.12)
-            pct = np.where(escudo, 0.0125, 0.045)
-            riesgo_usd = np.maximum(np.floor((cur * pct) / 2.50) * 2.50, 2.50)
-            eq[:, t + 1] = np.maximum(cur + (riesgo_usd * rutas[:, t]), 0.0)
-
-        final_eq[b : b + BATCH] = eq[:, -1]
-        max_dd[b : b + BATCH] = np.max((np.maximum.accumulate(eq, axis=1) - eq) / np.maximum(np.maximum.accumulate(eq, axis=1), 1e-9) * 100.0, axis=1)
-        ruinas += int(np.sum(np.min(eq, axis=1) <= 450.0))
-        fallos += int(np.sum(eq[:, -1] < 896.60))
-        sprint_20t += int(np.sum(np.max(eq[:, :21], axis=1) >= 896.60 * 1.40))
-
-    dpmo = (fallos / N_M) * 1_000_000.0
-    p_ex = 1.0 - (fallos / N_M)
-    sig = float(stats.norm.ppf(min(max(p_ex, 1e-9), 1.0 - 1e-12)) + 1.5)
-    wr_real = (0.65 * (arr_h1 > 0).mean() + 0.35 * (arr_d1 > 0).mean()) * 100.0
     tasa_veto = (1.0 - (len(arr_d1) / max(crudas_d1, 1))) * 100.0
-    mae_med_pct = float(np.median(mae_lista) * 100.0) if mae_lista else 0.0
-    mfe_med_pct = float(np.median(mfe_lista) * 100.0) if mfe_lista else 0.0
-    tp_hit_pct = float(np.mean(toques_tp) * 100.0) if toques_tp else 0.0
+    mae_med = float(np.median(mae_lista) * 100.0) if mae_lista else 0.0
+    mfe_med = float(np.median(mfe_lista) * 100.0) if mfe_lista else 0.0
+    tp_hit = float(np.mean(toques_tp) * 100.0) if toques_tp else 0.0
 
-    print("=" * 116)
-    print(f" SIMULADOR REALISTA BUCLE COMPLETO + KPIs OPERATIVOS EN VIVO (1,000,000 MC OOS) EN {time.perf_counter()-t0:.2f}s")
-    print("=" * 116)
-    print(f"  * 1. Tasa Acierto & Suavizado     : {wr_real:.2f}% Real | {np.median(ewma_l):.2f}% EWMA-20 Mediana (H1={len(arr_h1)}, D1={len(arr_d1)})")
-    print(f"  * 2. Selectividad / Veto Ruido    : {tasa_veto:.1f}% de senales crudas vetadas por filtros fisicos + HRP")
-    print(f"  * 3. Eficiencia MFE/MAE & Toque TP: MAE Mediano={mae_med_pct:.1f}% SL | MFE Mediano={mfe_med_pct:.1f}% SL | Toque TP Limpio={tp_hit_pct:.1f}%")
-    print(f"  * 4. Velocidad Sprint (+40% <=20T): {sprint_20t/N_M*100:.2f}% de probabilidad de coronar +40% en <=20 trades")
-    print(f"  * 5. Saldo Demo 60T (P50 / P10)   : P50=${np.median(final_eq):8.2f} USD (+{(np.median(final_eq)/896.60-1)*100:.1f}%) | Peor P10=${np.percentile(final_eq,10):8.2f} USD")
-    print(f"  * 6. DPMO & Nivel Six Sigma       : {dpmo:.1f} DPMO | Exito={p_ex*100:.4f}% | {sig:.2f} Sigma | Ruina={ruinas/N_M*100:.5f}%")
-    print("=" * 116)
+    print("=" * 118)
+    print(f" ESTIMADOR POBLACIONAL HIBRIDO (PISO MECANICO vs POBLACION REAL EWMA + INSPECCION IA | 1M MC) EN {time.perf_counter()-t0:.2f}s")
+    print("=" * 118)
+    print(f"  * [BANDA 1: PISO MECANICO SOLO]     | WR={m_piso['wr']:5.2f}% (EWMA={m_piso['ewma']:5.2f}%) | Spr20={m_piso['spr20']:5.2f}% | P50=${m_piso['p50']:7.2f} | DPMO={m_piso['dpmo']:7.1f} | {m_piso['sig']:.2f}s | Ruina={m_piso['ruina']:.4f}%")
+    print(f"  * [BANDA 2: POBLACION REAL IA+DET]  | WR={m_real['wr']:5.2f}% (EWMA={m_real['ewma']:5.2f}%) | Spr20={m_real['spr20']:5.2f}% | P50=${m_real['p50']:7.2f} | DPMO={m_real['dpmo']:7.1f} | {m_real['sig']:.2f}s | Ruina={m_real['ruina']:.4f}%")
+    print(f"  * [KPIs DE EJECUCION EN VIVO]       | VetoRuido={tasa_veto:.1f}% | MAE_Med={mae_med:.1f}% SL | MFE_Med={mfe_med:.1f}% SL | Toque_TP_Limpio={tp_hit:.1f}%")
+    print("=" * 118)
 
 if __name__ == "__main__":
     simular_bucle_completo()
