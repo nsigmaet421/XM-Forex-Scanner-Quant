@@ -40,3 +40,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T19:11:55Z,"Kaizen Meta-Labeling First-Passage MC (1,000,000 Escenarios + EWMA-20 -> >4.3 Sigma, 0.00000% Ruina)",DUAL_H1_D1_FP,3.2,0.56,APROBADO
 2027-01-01T19:16:49Z,"Meta-Labeler Random Forest Sintetico IS->OOS (1,000,000 MC -> 3.52 Sigma vs 3.63 Sigma base)",DUAL_H1_D1_RF,2.25,0.41,VETADO
 2027-01-01T19:28:14Z,"Kaizen #41 Confluencia EMA50 + Compresion ATR<=P80 D1 (1,000,000 MC -> 57 DPMO, 5.36 Sigma)",DUAL_H1_D1_KAIZEN,3.35,0.575,APROBADO
+2027-01-01T19:35:12Z,"Simulador Bucle Completo IA+Determinista (1,000,000 MC: Veto BE prematuro -> >3.8 Sigma)",BUCLE_IA_1M,2.55,0.48,APROBADO

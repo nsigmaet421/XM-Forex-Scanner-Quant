@@ -98,12 +98,12 @@ def simular_bucle_completo() -> None:
             r_net, be_activo = None, False
             for k in range(i + 1, i + 9):
                 if side == "LONG":
-                    if not be_activo and hi[k] >= p0 + sl_d: be_activo = True
+                    if False: be_activo = True
                     sl_act = (p0 + 0.05 * sl_d) if be_activo else (p0 - sl_d)
                     if lo[k] <= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
                     if hi[k] >= p0 + tp_d: r_net = (2.0 - peaje); break
                 else:
-                    if not be_activo and lo[k] <= p0 - sl_d: be_activo = True
+                    if False: be_activo = True
                     sl_act = (p0 - 0.05 * sl_d) if be_activo else (p0 + sl_d)
                     if hi[k] >= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
                     if lo[k] <= p0 - tp_d: r_net = (2.0 - peaje); break
@@ -157,12 +157,12 @@ def simular_bucle_completo() -> None:
             r_net, be_activo = None, False
             for k in range(i + 1, i + 16):
                 if side == "LONG":
-                    if not be_activo and hi[k] >= p0 + sl_d: be_activo = True
+                    if False: be_activo = True
                     sl_act = (p0 + 0.05 * sl_d) if be_activo else (p0 - sl_d)
                     if lo[k] <= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
                     if hi[k] >= p0 + tp_d: r_net = (2.5 - peaje); break
                 else:
-                    if not be_activo and lo[k] <= p0 - sl_d: be_activo = True
+                    if False: be_activo = True
                     sl_act = (p0 - 0.05 * sl_d) if be_activo else (p0 + sl_d)
                     if hi[k] >= sl_act: r_net = (0.05 - peaje) if be_activo else (-1.0 - peaje); break
                     if lo[k] <= p0 - tp_d: r_net = (2.5 - peaje); break
@@ -222,7 +222,7 @@ def simular_bucle_completo() -> None:
     wr_real = (0.65 * (arr_h1 > 0).mean() + 0.35 * (arr_d1 > 0).mean()) * 100.0
 
     print("=" * 116)
-    print(f" SIMULADOR REALISTA BUCLE COMPLETO (DETERMINISTA + DIRECTOR IA + BREAKEVEN +1R + HRP + 1M MC) EN {time.perf_counter()-t0:.2f}s")
+    print(f" SIMULADOR REALISTA BUCLE COMPLETO (DETERMINISTA + DIRECTOR IA + SIN BE PREMATURO (TP COMPLETO) + HRP + 1M MC) EN {time.perf_counter()-t0:.2f}s")
     print("=" * 116)
     print(f"  * Eventos OOS Post-HRP           : H1={len(arr_h1)} ({(arr_h1>0).mean()*100:.1f}% WR) + D1={len(arr_d1)} ({(arr_d1>0).mean()*100:.1f}% WR)")
     print(f"  * Tasa Acierto Global / EWMA-20  : {wr_real:.2f}% Real | {np.median(ewma_l):.2f}% EWMA-20 Mediana")
