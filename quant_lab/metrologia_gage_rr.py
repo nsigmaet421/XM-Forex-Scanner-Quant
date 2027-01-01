@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 from quant_lab.reporte_ia import calcular_hurst_dfa
 from quant_lab.entropia_shannon import calcular_lempel_ziv
