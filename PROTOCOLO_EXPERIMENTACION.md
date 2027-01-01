@@ -67,3 +67,18 @@ Si falta evidencia decisiva, la IA debe estructurar su solicitud en exactamente 
 * Envío mediante `py gestor_ordenes.py NUEVA ...` (con candado Demo).
 * Seguimiento dinámico mediante `py gestor_ordenes.py PROTEGER` (`Breakeven` a `+0.85R` y *Trailing ATR* a `+1.50R`).
 * Etiquetado automático de resultados cerrados con `py quant_lab\sincronizar_bitacora_ml.py` y actualización de relevo con `py quant_lab\parte_diario.py`.
+
+---
+
+## 7. Estándar Obligatorio de Evaluación Kaizen (`N = 1,000,000` MC + 6 KPIs Operativos en Vivo)
+
+A partir del **1 de enero de 2027**, toda corrida de **Monte Carlo Walk-Forward con suavizado exponencial (`EWMA-20`)** y todo experimento Kaizen sobre el sistema determinista (`quant_lab/simulador_bucle_director_ia.py`) debe ejecutarse obligatoriamente con **`N = 1,000,000` de trayectorias *Out-of-Sample*** sobre la base secular (`1927–2027`) y reportar los **6 KPIs operativos** que conectan la estadística con la ejecución híbrida (`Núcleo Determinista + Director IA`):
+
+| # | KPI Operativo Obligatorio | Qué Mide en el Simulador (`1M` MC) y en Vivo | Cómo Guía al Bucle `IA + Determinista` en Tiempo Real |
+| :-: | :--- | :--- | :--- |
+| **1** | **Tasa de Acierto Real & `EWMA-20`** | Porcentaje real de aciertos y su mediana suavizada exponencialmente (`alpha = 2/21`) con desviación estándar (`±DE`). | Activa alerta de cambio de régimen si `EWMA-20 < 48%` en vivo. |
+| **2** | **`%` de Selectividad / Veto de Ruido** | Proporción de señales crudas rechazadas por los filtros físicos (`First-Passage >= 34%`, `EMA50`, `ATR <= P80`, `HRP`). | Valida que el motor filtra `~72%+` de ruido antes de pasar la señal a la IA. |
+| **3** | **Eficiencia `MAE %` / `MFE %` & `%` Toque `TP`** | Retroceso mediano (`MAE % SL`), avance máximo (`MFE % SL`) y tasa de toque limpio de `TP` vs. cierre por horizonte. | Si `MAE >= 50% SL`, la IA fija **órdenes límite (`BUY/SELL LIMIT`)** en el retroceso y divide tomas (`65% TP1 + 35% TP2`). |
+| **4** | **`%` Probabilidad *Sprint* (`+40%` en `<= 20T`)** | Porcentaje del millón de trayectorias que alcanzan la meta del `+40%` dentro de las primeras 20 operaciones. | Define el calendario esperado para activar el **Escudo Six Sigma (`1.25%`)**. |
+| **5** | **Saldo Proyectado `P50` / Cola `P10` & `DD`** | Mediana (`P50`), percentil conservador (`P10`), `Drawdown` máximo mediano y cola `99.9%` con discretización real de lotes MT5. | Asegura que incluso en escenarios `P10` el capital termine positivo. |
+| **6** | **`DPMO`, `Nivel Six Sigma` y `%` Ruina** | Defectos por millón de ciclos (`< Capital Inicial`), nivel sigma (`+1.5σ`) y probabilidad de caída `>= 50%`. | Regla de aprobación Kaizen: **solo se aprueba un cambio si reduce `DPMO`, eleva `Nivel Sigma` y mantiene `0.00000%` ruina**. |
