@@ -42,3 +42,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T19:28:14Z,"Kaizen #41 Confluencia EMA50 + Compresion ATR<=P80 D1 (1,000,000 MC -> 57 DPMO, 5.36 Sigma)",DUAL_H1_D1_KAIZEN,3.35,0.575,APROBADO
 2027-01-01T19:35:12Z,"Simulador Bucle Completo IA+Determinista (1,000,000 MC: Veto BE prematuro -> >3.8 Sigma)",BUCLE_IA_1M,2.55,0.48,APROBADO
 2027-01-01T20:09:22Z,"Kaizen #43 Orden Limite Retroceso -0.35x SL + TP 1.5/1.8R (1,000,000 MC -> Seleccion Adversa 1.50 Sigma)",DUAL_LIMIT_PULLBACK,1.01,0.002,VETADO
+2027-01-01T20:13:42Z,"Kaizen #43 Orden Limite Retroceso -0.35x SL + TP 1.5/1.8R (1,000,000 MC -> Seleccion Adversa 1.50 Sigma)",DUAL_LIMIT_PULLBACK,1.01,0.002,VETADO
