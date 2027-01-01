@@ -12,3 +12,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T00:09:26Z,Protocolo Director Lista Blanca + Kontoyiannis LZ<0.85 (10k OOS EWMA),MULTI_6,2.26,0.39,APROBADO
 2027-01-01T00:14:46Z,DMAIC Lean Six Sigma (+BodyEff>=0.45 +|Z_FFD|>0.50 +Pareto LZ OOS),MULTI_6,2.41,0.428,APROBADO
 2027-01-01T00:43:33Z,Medidor Institucional Pips (HAR-RV + Mediana + Sigma>=2.50s 10k OOS),MULTI_6,2.86,0.51,APROBADO
+2027-01-01T01:03:09Z,"Gage R&R Calibrado (Hurst N=400, LZ N=200, Sigma>=2.50s 10k OOS)",MULTI_6,2.99,0.538,APROBADO
