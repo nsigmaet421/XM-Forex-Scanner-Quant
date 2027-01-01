@@ -188,3 +188,31 @@ Registro auditado de todas las iteraciones experimentales ejecutadas en memoria 
   * Breakeven temprano (`+0.85R / +1.35R`) en `GOLD# SHORT` (`PF` cae de `1.22` a `0.61`) -> **VETADO**.
   * Línea 2 Reversión a la media en H1 (`Hurst < 0.48`, `PF = 0.79`) -> **VETADO**.
   * `SMED M15` en materias primas (`GOLD#` y `OILCash#` en M15, `PF = 0.59`) -> **VETADO**.
+
+---
+
+## Capítulo VIII — Apertura Científica 2027: Base Secular (1927–2027), Auditoría de 1,000,000 Escenarios Six Sigma y Doble Pista Aislada
+
+**Fecha de Sellado:** 1 de enero de 2027 (`12:45 PM` Puebla) | **Estado de Planta:** `[LUZ VERDE - APTA PARA OPERAR]`
+
+### 1. Estándar de Profundidad Histórica Secular (`240` Archivos | `11.75M+` Velas: `1927–2027`)
+Para eliminar el sesgo de supervivencia de regímenes cortos y capturar la geometría invariante del atractor del mercado (*Teorema de Takens*), la planta abandonó las muestras cortas y consolidó una base de datos industrial en `quant_lab/data_cache/`:
+* **Extracción Intradía Máxima (`quant_lab/descargar_base_industrial.py`):** `99,999` velas por activo y temporalidad (`M1`, `M5`, `M15`, `H1`, `H4`) en los 30 instrumentos del catálogo (`11,720,113` velas).
+* **Fusión Secular (`quant_lab/fusionar_historico_secular.py`):** Integración limpia de series históricas oficiales (`XM + Yahoo Finance + FRED`) con timestamps UTC verificados:
+  * **`US500Cash_D1.csv`:** `1927 – 2027` (**`100` años** | `25,133` velas diarias).
+  * **`JP225Cash_D1.csv`:** `1965 – 2027` (**`62` años** | `15,358` velas diarias).
+  * **`EURUSD`, `USDJPY`, `USDCHF`, `US100Cash` (`D1`):** `1971 – 2027` (**`56` años** | `~14,500` velas diarias cada uno).
+  * **`UK100Cash` (`1984`), `GER40Cash` (`1987`), `US30Cash` (`1992`), `GOLD/SILVER/OILCash` (`2000–2027`):** `27 a 43` años completos.
+
+### 2. Estándar de Certificación Estocástica: `1,000,000` Escenarios Monte Carlo + Walk-Forward + EWMA-20
+Toda validación estadística de estrategia o gestión de riesgo exige ahora **`N = 1,000,000` de trayectorias Monte Carlo Out-of-Sample** (`60,000,000` de operaciones simuladas) combinadas con **suavizado exponencial (`EWMA-20`)** y medición Six Sigma industrial (**`DPMO`** y **`Nivel Sigma`** con desplazamiento `1.5σ`):
+* **Portafolio Dual Híbrido Certificado (`Ensayo #37`):**
+  * **Línea 1 Táctica `H1` (`65%` de flujo — `GOLD# SHORT`, `OILCash#`, `US30Cash#` + Frontera Atractor Secular `ATR >= P15`):** `WR Real = 82.7%` | `EWMA-20 = 78.5%` | `PF = 6.30` | `EV = +0.674R`.
+  * **Línea 2 Secular `CTA D1` (`35%` de flujo — `BTCUSD#`, `ETHUSD#`, `Corning`, `SILVER#`, `N = 261` OOS):** `WR Real = 48.7%` | `EWMA-20 = 48.9%` | `PF = 1.65` | `EV = +0.285R`.
+  * **Consolidado Dual Híbrido:** **`WR Real = 71.5%` | `EWMA-20 Mediana = 73.8%` | `PF = 3.87` | `EV = +0.616R` | `0.0000%` Probabilidad de Ruina** (`Saldo Demo proyectado a 60 trades: $1,707.49 USD` / `+90.4%`).
+* **Política de Capital (`Punto Dulce 2`):** `Sprint 4.5%` del equity hasta coronar `+40%` (`$1,255.24 USD` Demo / `$4,200.00 MXN` Real) -> **Escudo Six Sigma `1.25%`** (o freno preventivo si `DD >= 12%`).
+
+### 3. Gobernanza de Ejecución Aislada Bajo Demanda (`--modo demo` vs. `--modo real`)
+Para evitar contaminación de métricas entre la cuenta Demo Standard (`USD`) y la simulación de cuenta real XM Ultra Low Micro (`$3,000.00 MXN`), `quant_lab/libro_mayor_auditoria.py` opera estrictamente bajo demanda en dos pistas separadas:
+* **Pista A (`py quant_lab\libro_mayor_auditoria.py --modo demo`):** Audita exclusivamente MetaTrader 5 (`#346699306`), midiendo *spread* real y *slippage* efectivo en pips (`quant_lab/bitacora_demo_mt5.csv`).
+* **Pista B (`py quant_lab\libro_mayor_auditoria.py --modo real`):** Audita exclusivamente los **6 candidatos de bajo *spread* real en XM Ultra Low Micro** (`EURUSD`, `AUDUSD`, `US500Cash`, `US100Cash`, `GER40Cash`, `JP225Cash`) sobre `$3,000.00 MXN` inyectando el *slippage* empírico medido en MT5 (`quant_lab/pizarron_cuenta_real_mxn.csv`).

@@ -1,35 +1,38 @@
-# Protocolo del Pizarrón Paper Trading & Libro Mayor de Auditoría (`Demo + Shadow Ultra Low Micro`)
+# Protocolo del Pizarrón Paper Trading & Auditoría de Doble Pista (`--modo demo` vs. `--modo real`)
 
-Este documento establece la gobernanza de medición unificada para auditar simultáneamente **las operaciones ejecutadas en Cuenta Demo (`#346699306`)** y **las señales en sombra (`Shadow Tracking`) de los 23 activos restantes** bajo las tarifas reales de **XM Ultra Low Micro**, incorporando medición empírica de **Spread** y **Slippage (deslizamiento)** antes de escalar a capital real (`$3,000.00 MXN`).
-
----
-
-## 1. Arquitectura de Doble Carril (`quant_lab/libro_mayor_auditoria.py`)
-
-| Carril de Auditoría | Origen en Libro Mayor | Qué Mide y Registra | Regla de Capital |
-| :--- | :--- | :--- | :--- |
-| **Carril 1: Producción Activa**<br>*(Línea Táctica H1 + Línea Secular CTA D1)* | `CUENTA_DEMO_MT5` | Extrae de MetaTrader 5 ticket, fecha, día de la semana, hora exacta UTC, activo, dirección (`BUY`/`SELL`), lotaje, precio solicitado vs. precio ejecutado (**`slippage_pips` real**), **`spread_pips`**, pips netos, PnL en USD y múltiplo `R`. | Ejecución en servidor XM (`Sprint 4.5%` -> `Escudo 1.25%`). |
-| **Carril 2: Pizarrón *Shadow* Ultra Low**<br>*(23 activos en observación)* | `PIZARRON_SHADOW_ULTRALOW` | Registra señales generadas en `quant_lab/pizarron_shadow_ultralow.csv` aplicando el peaje real de XM Ultra Low Micro (`0.80` pips spread + `0.25` pips slippage simulado) para detectar activos que se gradúen sin arriesgar capital. | **`$0.00` de riesgo** hasta superar `N >= 15` trades y `PF >= 1.60`. |
+Este documento establece la gobernanza oficial para auditar de forma **100% aislada y bajo demanda** tanto las operaciones ejecutadas en la **Cuenta Demo Standard (`#346699306` en USD)** como la simulación de **Cuenta Real XM Ultra Low Micro (`$3,000.00 MXN`)**, integrando medición empírica de **Spread**, **Slippage** y **Base Secular (`1927–2027`)**.
 
 ---
 
-## 2. Calibración Empírica de Slippage (TCA Pre-Real)
+## 1. Arquitectura de Pistas Separadas (`quant_lab/libro_mayor_auditoria.py`)
 
-Antes de migrar a la cuenta real **XM Ultra Low Micro (`$3,000.00 MXN`)**, el script calcula el deslizamiento efectivo en cada ejecución real de MetaTrader 5:
+El auditor nunca mezcla ambas pistas; se invoca explícitamente según la pista que desees consultar:
 
-$$\text{Slippage}_{\text{pips}} = \begin{cases} \dfrac{P_{\text{ejecutado}} - P_{\text{solicitado}}}{\text{PointSize}} & \text{si es } \mathbf{BUY} \\[8pt] \dfrac{P_{\text{solicitado}} - P_{\text{ejecutado}}}{\text{PointSize}} & \text{si es } \mathbf{SELL} \end{cases}$$
-
-* **Umbral de Calidad de Ejecución:** Si el `Slippage` mediano supera el **`5%` de la distancia del `Stop Loss`**, el activo o horario queda marcado para operar exclusivamente mediante **órdenes límite (`BUY LIMIT` / `SELL LIMIT`)** en lugar de órdenes a mercado.
+| Comando Obligatorio | Pista Auditada | Divisa / Capital Base | Activos Incluidos | Archivo Generado |
+| :--- | :--- | :---: | :--- | :--- |
+| **`py quant_lab\libro_mayor_auditoria.py --modo demo`** | **Pista A: Cuenta Demo MT5 (`#346699306`)** | **`$896.60 USD`** | **Portafolio Dual Híbrido Certificado:** `GOLD# SHORT`, `OILCash#`, `US30Cash#` (`H1`) + `BTCUSD#`, `ETHUSD#`, `Corning`, `SILVER#` (`D1`). | `quant_lab/bitacora_demo_mt5.csv` |
+| **`py quant_lab\libro_mayor_auditoria.py --modo real`** | **Pista B: Paper Trading Real Ultra Low** | **`$3,000.00 MXN`** | **6 Candidatos de Bajo Spread Real (`1927–2027`):** `EURUSD`, `AUDUSD`, `US500Cash`, `US100Cash`, `GER40Cash`, `JP225Cash`. | `quant_lab/pizarron_cuenta_real_mxn.csv` |
 
 ---
 
-## 3. Comandos de Ejecución Diaria
+## 2. Medición Empírica de Slippage (TCA Pre-Real) y Estándar Monte Carlo `1,000,000`
 
-1. **Actualizar señales y resultados del Pizarrón *Shadow* (23 activos):**
+1. **Sensor de Deslizamiento (`Slippage` en Pips):** Cada orden ejecutada en MetaTrader 5 compara `precio_solicitado` contra `precio_ejecutado` y alimenta automáticamente el modelo de costos de la **Pista B (`--modo real`)**.
+2. **Estándar Estocástico (`N = 1,000,000` Escenarios):** Toda evaluación de robustez utiliza **`1,000,000` de trayectorias Monte Carlo Out-of-Sample** + **suavizado exponencial `EWMA-20`** calibrado sobre nuestra base histórica secular de **`11.75M+` velas (`1927–2027`)**, verificando **`0.0000%` probabilidad de ruina** y métricas **Six Sigma (`DPMO` / `Nivel Sigma`)**.
+
+---
+
+## 3. Rutina Operativa Oficial (Apertura Enero 2027)
+
+1. **Actualizar señales del Pizarrón *Shadow* Ultra Low Micro:**
    ```powershell
    py quant_lab\pizarron_shadow_ultralow.py
    ```
-2. **Consolidar el Libro Mayor Unificado (`Demo MT5 + Pizarrón Shadow + Slippage`):**
+2. **Auditar exclusivamente la Cuenta Demo (`Pista A`):**
    ```powershell
-   py quant_lab\libro_mayor_auditoria.py
+   py quant_lab\libro_mayor_auditoria.py --modo demo
+   ```
+3. **Auditar exclusivamente la Simulación de Cuenta Real `$3,000 MXN` (`Pista B`):**
+   ```powershell
+   py quant_lab\libro_mayor_auditoria.py --modo real
    ```
