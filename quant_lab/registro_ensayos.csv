@@ -24,3 +24,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T16:10:36Z,"Baseline v1.0 Log-Normal Exacto USDJPY M15 (t=48, k=4, N=47 OOS)",USDJPY_M15,1.43,0.066,OBSERVACION
 2027-01-01T16:37:42Z,Modelo 6 Fases (Aceleracion Geometrica + Log-Lineal + Weibull k=3 OOS),MULTI_4_H1,0.5,-0.305,VETADO
 2027-01-01T16:40:50Z,Benchmark Densidad MC 739 pasos OOS (RW_EWMA 92.69% cob vs GEOM/LOG/WEIBULL 51%),USDJPY_M15,1.0,0.0,APROBADO
+2027-01-01T17:17:39Z,Multi-Frecuencia M5 -> H1 (HAR-RV M5 + Micro-Flow 10k OOS),MULTI_3_H1,2.59,0.562,VETADO
