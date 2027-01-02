@@ -49,7 +49,7 @@ def main() -> None:
         paso = 300 if tf_id == ria.mt5.TIMEFRAME_M5 else (900 if tf_id == ria.mt5.TIMEFRAME_M15 else (3600 if tf_id == ria.mt5.TIMEFRAME_H1 else 14400))
         arr = hacer_velas_tendencia_ruptura(350, paso, 3500.0 if sym == "GOLD#" else 49000.0, 500.0, mecha_ult=(tf_id == ria.mt5.TIMEFRAME_M5))
         if sym == "BTCUSD#":
-            arr["time"] -= 6 * 3600
+            arr["time"] -= 72 * 3600
         return sym, arr
 
     ria.sincronizar_y_obtener_velas = mock_rates
