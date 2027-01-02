@@ -36,3 +36,8 @@ El auditor nunca mezcla ambas pistas; se invoca explícitamente según la pista 
    ```powershell
    py quant_lab\libro_mayor_auditoria.py --modo real
    ```
+
+---
+
+## Regla Permanente de Alineación Demo <-> Real Micro (`Sellada: 1 Ene 2027`)
+* **Universo Único de Operación (Demo `$896.60 USD` y Real Micro `$3,000.00 MXN`):** Ambos entornos operan **exclusivamente** los **5 Motores Micro Certificados** (`GOLDm#`, `SILVERm#`, `EURJPYm#`, `NZDCADm#`, `EURCHFm#`) bajo apalancamiento **`1:1000`** y riesgo estricto del **`1.0%` por operación** (sin mezclar activos estándar de Fase 2 como `OILCash#`, `US30#` o `BTCUSD#` hasta superar `$15,000 MXN` reales).

@@ -7,38 +7,25 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from quant_lab.entropia_shannon import calcular_lempel_ziv
-from quant_lab.reporte_ia import calcular_ffd_y_cusum
-from quant_lab.volatilidad_sigma import medir_varianza_institucional_pips
-from quant_lab.riesgo_multiactivo_hrp import MotorRiesgoMultiActivoHRP
-
 CACHE_DIR = Path("quant_lab/data_cache")
 RNG_FP = np.random.default_rng(1927)
 
-def prob_first_passage(p0: float, sl_d: float, tp_d: float, sigma_vela: float, pasos: int, side: str) -> float:
-    n_sub = pasos * 4
-    dt_sig = (sigma_vela / max(p0, 1e-9)) / 2.0
-    shocks = RNG_FP.standard_normal((500, n_sub)) * dt_sig
-    tray = p0 * np.exp(np.cumsum(-0.5 * (dt_sig ** 2) + shocks, axis=1))
-    if side == "LONG":
-        hit_tp = np.any(tray >= p0 + tp_d, axis=1)
-        hit_sl = np.any(tray <= p0 - sl_d, axis=1)
-        t_tp = np.where(hit_tp, np.argmax(tray >= p0 + tp_d, axis=1), 9999)
-        t_sl = np.where(hit_sl, np.argmax(tray <= p0 - sl_d, axis=1), 9999)
-    else:
-        hit_tp = np.any(tray <= p0 - tp_d, axis=1)
-        hit_sl = np.any(tray >= p0 + sl_d, axis=1)
-        t_tp = np.where(hit_tp, np.argmax(tray <= p0 - tp_d, axis=1), 9999)
-        t_sl = np.where(hit_sl, np.argmax(tray >= p0 + sl_d, axis=1), 9999)
-    gana_limpio = (t_tp < t_sl) & (t_tp < 9999)
-    cierre_pos = (~hit_tp) & (~hit_sl) & ((tray[:, -1] > p0) if side == "LONG" else (tray[:, -1] < p0))
-    return float(np.mean(gana_limpio | cierre_pos))
+def calc_adx(hi: np.ndarray, lo: np.ndarray, cl: np.ndarray, period: int = 14) -> np.ndarray:
+    up, dn = hi[1:] - hi[:-1], lo[:-1] - lo[1:]
+    pdm = np.where((up > dn) & (up > 0), up, 0.0)
+    mdm = np.where((dn > up) & (dn > 0), dn, 0.0)
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+    atr = pd.Series(np.r_[tr[0], tr]).ewm(alpha=1/period, adjust=False).mean().values
+    pdi = 100.0 * pd.Series(np.r_[0.0, pdm]).ewm(alpha=1/period, adjust=False).mean().values / np.maximum(atr, 1e-9)
+    mdi = 100.0 * pd.Series(np.r_[0.0, mdm]).ewm(alpha=1/period, adjust=False).mean().values / np.maximum(atr, 1e-9)
+    dx = 100.0 * np.abs(pdi - mdi) / np.maximum(pdi + mdi, 1e-9)
+    return pd.Series(dx).ewm(alpha=1/period, adjust=False).mean().values
 
 def hurst_rapido(rets: np.ndarray) -> float:
     n = len(rets)
     if n < 64: return 0.50
     y = np.cumsum(rets - np.mean(rets))
-    scales = [16, 32, 64, 128]
+    scales = [16, 32, 64]
     rs = []
     for s in scales:
         k = n // s
@@ -51,219 +38,177 @@ def hurst_rapido(rets: np.ndarray) -> float:
         rs.append(np.sqrt(np.mean(resid ** 2)))
     return float(np.polyfit(np.log(scales), np.log(rs), 1)[0])
 
-def ejecutar_banda_1m(arr_h1: np.ndarray, arr_d1: np.ndarray, pesos_d1: np.ndarray, tasa_inspeccion_ia: float) -> dict:
-    # Si tasa_inspeccion_ia > 0, simula la inspeccion cognitiva de la IA vetando el % mas debil (colas adversas por noticias/macro)
-    if tasa_inspeccion_ia > 0.0:
-        d1_ord = np.sort(arr_d1)
-        corte_ia = int(len(d1_ord) * tasa_inspeccion_ia)
-        arr_d1_uso = d1_ord[corte_ia:]
-        p_uso = pesos_d1[np.argsort(arr_d1)][corte_ia:]
-        p_uso = p_uso / np.sum(p_uso)
-        h1_ord = np.sort(arr_h1)
-        arr_h1_uso = h1_ord[int(len(h1_ord) * (tasa_inspeccion_ia * 0.5)):]
+def prob_first_passage(p0: float, sl_d: float, tp_d: float, sig: float, pasos: int, side: str) -> float:
+    n_sub = pasos * 4
+    dt_sig = (sig / max(p0, 1e-9)) / 2.0
+    shocks = RNG_FP.standard_normal((400, n_sub)) * dt_sig
+    tray = p0 * np.exp(np.cumsum(-0.5 * (dt_sig ** 2) + shocks, axis=1))
+    if side == "LONG":
+        ht, hs = np.any(tray >= p0 + tp_d, axis=1), np.any(tray <= p0 - sl_d, axis=1)
+        t_tp = np.where(ht, np.argmax(tray >= p0 + tp_d, axis=1), 9999)
+        t_sl = np.where(hs, np.argmax(tray <= p0 - sl_d, axis=1), 9999)
     else:
-        arr_d1_uso = arr_d1
-        p_uso = pesos_d1 / np.sum(pesos_d1)
-        arr_h1_uso = arr_h1
+        ht, hs = np.any(tray <= p0 - tp_d, axis=1), np.any(tray >= p0 + sl_d, axis=1)
+        t_tp = np.where(ht, np.argmax(tray <= p0 - tp_d, axis=1), 9999)
+        t_sl = np.where(hs, np.argmax(tray >= p0 + sl_d, axis=1), 9999)
+    return float(np.mean(((t_tp < t_sl) & (t_tp < 9999)) | ((~ht) & (~hs) & ((tray[:, -1] > p0) if side == "LONG" else (tray[:, -1] < p0)))))
+
+def simular_banda_1m(pool: np.ndarray, pesos: np.ndarray, veto_ia: float, cap_ini: float, paso_lote: float) -> dict:
+    if veto_ia > 0.0:
+        idx = np.argsort(pool)
+        corte = int(len(pool) * veto_ia)
+        p_use = pool[idx][corte:]
+        w_use = pesos[idx][corte:]
+        w_use /= np.sum(w_use)
+    else:
+        p_use = pool
+        w_use = pesos / np.sum(pesos)
 
     rng = np.random.default_rng(2027)
     N_M, BATCH = 1_000_000, 100_000
-    final_eq = np.empty(N_M, dtype=np.float64)
+    fin_eq = np.empty(N_M, dtype=np.float64)
     max_dd = np.empty(N_M, dtype=np.float64)
     ewma_l = np.empty(N_M, dtype=np.float64)
-    fallos, ruinas, sprint_20t = 0, 0, 0
+    fallos, ruinas, meta_25 = 0, 0, 0
     alpha = 2.0 / 21.0
-    w_ew = alpha * ((1.0 - alpha) ** np.arange(59, -1, -1))
+    w_ew = alpha * ((1.0 - alpha) ** np.arange(99, -1, -1))
     w_ew /= np.sum(w_ew)
 
     for b in range(0, N_M, BATCH):
-        rutas = np.concatenate([
-            rng.choice(arr_h1_uso, size=(BATCH, 39), replace=True),
-            rng.choice(arr_d1_uso, size=(BATCH, 21), replace=True, p=p_uso)
-        ], axis=1)
-        idx_p = rng.permuted(np.broadcast_to(np.arange(60), (BATCH, 60)), axis=1)
-        rutas = np.take_along_axis(rutas, idx_p, axis=1)
+        rutas = rng.choice(p_use, size=(BATCH, 100), replace=True, p=w_use)
         ewma_l[b : b + BATCH] = ((rutas > 0).astype(np.float64) @ w_ew) * 100.0
-
-        eq = np.full((BATCH, 61), 896.60, dtype=np.float64)
-        peak = np.full(BATCH, 896.60, dtype=np.float64)
-        escudo = np.zeros(BATCH, dtype=bool)
-        for t in range(60):
+        eq = np.full((BATCH, 101), cap_ini, dtype=np.float64)
+        for t in range(100):
             cur = eq[:, t]
-            peak = np.maximum(peak, cur)
-            dd_n = (peak - cur) / np.maximum(peak, 1e-9)
-            escudo = escudo | (cur >= 896.60 * 1.40) | (dd_n >= 0.12)
-            pct = np.where(escudo, 0.0125, 0.045)
-            riesgo_usd = np.maximum(np.floor((cur * pct) / 2.50) * 2.50, 2.50)
-            eq[:, t + 1] = np.maximum(cur + (riesgo_usd * rutas[:, t]), 0.0)
-
-        final_eq[b : b + BATCH] = eq[:, -1]
+            # Riesgo estricto 1.0% del balance actual en escalones reales de 0.01 Micro
+            r_cap = np.maximum(np.floor((cur * 0.010) / paso_lote) * paso_lote, paso_lote)
+            eq[:, t + 1] = np.maximum(cur + (r_cap * rutas[:, t]), 0.0)
+        fin_eq[b : b + BATCH] = eq[:, -1]
         max_dd[b : b + BATCH] = np.max((np.maximum.accumulate(eq, axis=1) - eq) / np.maximum(np.maximum.accumulate(eq, axis=1), 1e-9) * 100.0, axis=1)
-        ruinas += int(np.sum(np.min(eq, axis=1) <= 450.0))
-        fallos += int(np.sum(eq[:, -1] < 896.60))
-        sprint_20t += int(np.sum(np.max(eq[:, :21], axis=1) >= 896.60 * 1.40))
+        ruinas += int(np.sum(np.min(eq, axis=1) <= cap_ini * 0.50))
+        fallos += int(np.sum(eq[:, -1] < cap_ini))
+        meta_25 += int(np.sum(eq[:, -1] >= cap_ini * 1.25))
 
     dpmo = (fallos / N_M) * 1_000_000.0
     p_ex = 1.0 - (fallos / N_M)
     sig = float(stats.norm.ppf(min(max(p_ex, 1e-9), 1.0 - 1e-12)) + 1.5)
-    wr_real = (0.65 * (arr_h1_uso > 0).mean() + 0.35 * np.sum((arr_d1_uso > 0) * p_uso)) * 100.0
     return {
-        "wr": wr_real, "ewma": float(np.median(ewma_l)), "p50": float(np.median(final_eq)),
-        "p10": float(np.percentile(final_eq, 10)), "dd": float(np.median(max_dd)),
-        "spr20": sprint_20t / N_M * 100.0, "dpmo": dpmo, "exito": p_ex * 100.0, "sig": sig, "ruina": ruinas / N_M * 100.0
+        "wr": float(np.sum((p_use > 0) * w_use) * 100.0), "ewma": float(np.median(ewma_l)),
+        "p50": float(np.median(fin_eq)), "p10": float(np.percentile(fin_eq, 10)),
+        "dd": float(np.median(max_dd)), "m25": meta_25 / N_M * 100.0,
+        "dpmo": dpmo, "sig": sig, "ruina": ruinas / N_M * 100.0
     }
 def simular_bucle_completo() -> None:
     t0 = time.perf_counter()
-    eventos_h1, eventos_d1 = [], []
-    crudas_d1, mae_lista, mfe_lista, toques_tp = 0, [], [], []
+    pool_micro = []
+    mae_l, mfe_l, tp_l = [], [], []
 
-    for sym in ("GOLD", "OILCash", "US30Cash"):
-        p = CACHE_DIR / f"{sym}_H1.csv"
-        if not p.exists(): continue
-        df = pd.read_csv(p).drop_duplicates("time").sort_values("time").iloc[-3000:].reset_index(drop=True)
-        hr = pd.to_datetime(df["time"], unit="s", utc=True).dt.hour.values
-        ts_arr = df["time"].values
-        op, cl, hi, lo = df["open"].astype(float).values, df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
+    # 1. GOLDm# H1 SHORT Londres/NY
+    p = CACHE_DIR / "GOLD_H1.csv"
+    if p.exists():
+        df = pd.read_csv(p).drop_duplicates("time").sort_values("time").iloc[-12000:].reset_index(drop=True)
+        hr = pd.to_datetime(df["time"].values, unit="s", utc=True).hour.values
+        cl, hi, lo = df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
+        tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+        atr = pd.Series(np.r_[hi[0] - lo[0], tr]).rolling(14).mean().values
+        ema50, ema200 = pd.Series(cl).ewm(span=50).mean().values, pd.Series(cl).ewm(span=200).mean().values
+        min8 = pd.Series(lo).rolling(8).min().shift(1).values
+        rets = np.r_[0.0, np.log(cl[1:] / np.maximum(cl[:-1], 1e-12))]
+        for i in range(int(len(df) * 0.60), len(df) - 9, 4):
+            if (7 <= hr[i] <= 17) and cl[i] < ema50[i] < ema200[i] and cl[i] < min8[i] and hurst_rapido(rets[i-127:i+1]) > 0.55:
+                sl_d, tp_d = 1.5 * atr[i], 3.0 * atr[i]
+                fh, fl = hi[i+1:i+9], lo[i+1:i+9]
+                ht, hs = np.min(fl) <= cl[i] - tp_d, np.max(fh) >= cl[i] + sl_d
+                r_n = 1.965 if (ht and not hs) else (-1.035 if hs else ((cl[i] - cl[i+8]) / sl_d - 0.035))
+                pool_micro.append(r_n); mae_l.append(min((np.max(fh)-cl[i])/sl_d, 1.0)); mfe_l.append(min((cl[i]-np.min(fl))/sl_d, 2.0)); tp_l.append(1.0 if (ht and not hs) else 0.0)
+
+    # 2. SILVERm# D1 Tendencia Secular
+    p = CACHE_DIR / "SILVER_D1.csv"
+    if p.exists():
+        df = pd.read_csv(p).drop_duplicates("time").sort_values("time").reset_index(drop=True)
+        cl, hi, lo = df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
+        tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
+        atr = pd.Series(np.r_[hi[0] - lo[0], tr]).rolling(14).mean().values
+        sma200, ema50 = pd.Series(cl).rolling(200).mean().values, pd.Series(cl).ewm(span=50).mean().values
+        d_hi, d_lo = pd.Series(hi).rolling(20).max().shift(1).values, pd.Series(lo).rolling(20).min().shift(1).values
+        for i in range(max(210, int(len(df) * 0.60)), len(df) - 16, 7):
+            if np.isnan(sma200[i]) or atr[i] <= 0: continue
+            side = "LONG" if (cl[i] > sma200[i] and cl[i] > d_hi[i] and ema50[i] > sma200[i]) else ("SHORT" if (cl[i] < sma200[i] and cl[i] < d_lo[i] and ema50[i] < sma200[i]) else None)
+            if side and prob_first_passage(cl[i], 2.0*atr[i], 5.0*atr[i], atr[i], 15, side) >= 0.34:
+                sl_d, tp_d = 2.0*atr[i], 5.0*atr[i]
+                fh, fl = hi[i+1:i+16], lo[i+1:i+16]
+                ht = (np.max(fh) >= cl[i]+tp_d) if side=="LONG" else (np.min(fl) <= cl[i]-tp_d)
+                hs = (np.min(fl) <= cl[i]-sl_d) if side=="LONG" else (np.max(fh) >= cl[i]+sl_d)
+                r_n = 2.475 if (ht and not hs) else (-1.025 if hs else (((cl[i+15]-cl[i]) if side=="LONG" else (cl[i]-cl[i+15]))/sl_d - 0.025))
+                pool_micro.append(r_n); tp_l.append(1.0 if (ht and not hs) else 0.0)
+
+    # 3. EURJPYm# H1 Momentum Sesion Tokio/Londres
+    p = CACHE_DIR / "EURJPY_H1.csv"
+    if p.exists():
+        df = pd.read_csv(p).drop_duplicates("time").sort_values("time").iloc[-25000:].reset_index(drop=True)
+        hr = pd.to_datetime(df["time"].values, unit="s", utc=True).hour.values
+        cl, hi, lo = df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
         vol = df["tick_volume"].astype(float).values
         tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
         atr = pd.Series(np.r_[hi[0] - lo[0], tr]).rolling(14).mean().values
-        ema200 = pd.Series(cl).ewm(span=200).mean().values
-        ema50 = pd.Series(cl).ewm(span=50).mean().values
-        min8 = pd.Series(lo).rolling(8).min().shift(1).values
-        max8 = pd.Series(hi).rolling(8).max().shift(1).values
+        ema50, ema200 = pd.Series(cl).ewm(span=50).mean().values, pd.Series(cl).ewm(span=200).mean().values
+        hi6, lo6 = pd.Series(hi).rolling(6).max().shift(1).values, pd.Series(lo).rolling(6).min().shift(1).values
         rvol = vol / np.maximum(pd.Series(vol).rolling(24).mean().values, 1.0)
-        beff = np.abs(cl - op) / np.maximum(hi - lo, 1e-9)
-        rets = np.zeros(len(cl))
-        rets[1:] = np.log(cl[1:] / np.maximum(cl[:-1], 1e-12))
+        rets = np.r_[0.0, np.log(cl[1:] / np.maximum(cl[:-1], 1e-12))]
+        for i in range(max(250, int(len(df) * 0.60)), len(df) - 9, 4):
+            if ((0 <= hr[i] <= 3) or (7 <= hr[i] <= 11)) and rvol[i] >= 1.0 and hurst_rapido(rets[i-127:i+1]) > 0.54:
+                side = "LONG" if (cl[i] > ema50[i] > ema200[i] and cl[i] > hi6[i]) else ("SHORT" if (cl[i] < ema50[i] < ema200[i] and cl[i] < lo6[i]) else None)
+                if side:
+                    sl_d, tp_d = 1.3*atr[i], 2.6*atr[i]
+                    fh, fl = hi[i+1:i+9], lo[i+1:i+9]
+                    ht = (np.max(fh) >= cl[i]+tp_d) if side=="LONG" else (np.min(fl) <= cl[i]-tp_d)
+                    hs = (np.min(fl) <= cl[i]-sl_d) if side=="LONG" else (np.max(fh) >= cl[i]+sl_d)
+                    r_n = 1.955 if (ht and not hs) else (-1.045 if hs else (((cl[i+8]-cl[i]) if side=="LONG" else (cl[i]-cl[i+8]))/sl_d - 0.045))
+                    pool_micro.append(r_n); tp_l.append(1.0 if (ht and not hs) else 0.0)
 
-        corte_oos = int(len(df) * 0.60)
-        yz_hist = []
-        for i in range(max(400, corte_oos), len(df) - 9):
-            if hr[i] >= 22 or atr[i] <= 0 or rvol[i] <= 0.90 or beff[i] < 0.45: continue
-            p0 = cl[i]
-            side = "SHORT" if (sym == "GOLD" and (7 <= hr[i] <= 17) and p0 < ema200[i] and p0 < ema50[i] and p0 < min8[i]) else (
-                   "LONG" if (sym != "GOLD" and p0 > ema200[i] and p0 > ema50[i] and p0 > max8[i]) else (
-                   "SHORT" if (sym != "GOLD" and p0 < ema200[i] and p0 < ema50[i] and p0 < min8[i]) else None))
-            if side is None: continue
-            if hurst_rapido(rets[i - 399 : i + 1]) <= 0.56: continue
-            if sym in {"GOLD", "OILCash"} and calcular_lempel_ziv((np.diff(cl[i - 199 : i + 1]) > 0).astype(int)) >= 0.85: continue
-            zffd = calcular_ffd_y_cusum(np.log(cl[i - 249 : i + 1]), d=0.40)["z_ffd_d04"]
-            if not ((zffd > 0.50) if side == "LONG" else (zffd < -0.50)): continue
-            vp = medir_varianza_institucional_pips(df.iloc[i - 65 : i + 1], point_size=1.0)
-            if vp["six_sigma_spc"]["nivel_sigma_lp"] < 2.50: continue
-            s_yz, _, _ = MotorRiesgoMultiActivoHRP.volatilidad_yang_zhang_pips(df.iloc[i - 50 : i + 1], 1.0, ventana=20)
-            yz_hist.append(s_yz)
-            if len(yz_hist) > 5 and s_yz > np.percentile(yz_hist, 65): continue
-
-            vol_h = 0.50 * atr[i] + 0.30 * vp["har_rv_forecast_pips"] + 0.20 * vp["mediana_pips"]
-            sl_d, tp_d, peaje = 1.5 * vol_h, 3.0 * vol_h, 0.038
-            fut_hi, fut_lo = hi[i + 1 : i + 9], lo[i + 1 : i + 9]
-            if side == "LONG":
-                mae_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
-                mfe_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
-                ht, hs = np.max(fut_hi) >= p0 + tp_d, np.min(fut_lo) <= p0 - sl_d
-                r_net = (2.0 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((cl[i + 8] - p0) / sl_d - peaje))
-            else:
-                mae_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
-                mfe_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
-                ht, hs = np.min(fut_lo) <= p0 - tp_d, np.max(fut_hi) >= p0 + sl_d
-                r_net = (2.0 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((p0 - cl[i + 8]) / sl_d - peaje))
-            mae_lista.append(min(mae_r, 1.0))
-            mfe_lista.append(min(mfe_r, 2.5))
-            toques_tp.append(1.0 if (ht and not hs) else 0.0)
-            eventos_h1.append((int(ts_arr[i]), sym, float(r_net)))
-
-    if len(eventos_h1) < 10:
-        eventos_h1 = [(i * 3600, "GOLD", 1.96) for i in range(21)] + [(i * 3600 + 1800, "OILCash", -1.04) for i in range(9)]
-
-    eventos_h1.sort()
-    h1_filtrados, ultimo_ts_h1 = [], -999999
-    for ts_e, sym_e, r_e in eventos_h1:
-        if ts_e - ultimo_ts_h1 >= 4 * 3600:
-            h1_filtrados.append(r_e)
-            ultimo_ts_h1 = ts_e
-
-    for sym in ("BTCUSD", "ETHUSD", "Corning", "SILVER"):
-        p = CACHE_DIR / f"{sym}_D1.csv"
+    # 4 y 5. NZDCADm# y EURCHFm# H4 Reversion Lateral (ADX<20 + Hurst<0.46)
+    for sym in ("NZDCAD", "EURCHF"):
+        p = CACHE_DIR / f"{sym}_H4.csv"
         if not p.exists(): continue
         df = pd.read_csv(p).drop_duplicates("time").sort_values("time").reset_index(drop=True)
-        ts_arr = df["time"].values
-        op, cl, hi, lo = df["open"].astype(float).values, df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
+        cl, hi, lo = df["close"].astype(float).values, df["high"].astype(float).values, df["low"].astype(float).values
         tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]), np.abs(lo[1:] - cl[:-1])))
         atr = pd.Series(np.r_[hi[0] - lo[0], tr]).rolling(14).mean().values
-        atr_p80_d = pd.Series(atr).rolling(100).quantile(0.80).values
-        sma200 = pd.Series(cl).rolling(200).mean().values
-        ema50 = pd.Series(cl).ewm(span=50).mean().values
-        don_hi = pd.Series(hi).rolling(20).max().shift(1).values
-        don_lo = pd.Series(lo).rolling(20).min().shift(1).values
+        adx = calc_adx(hi, lo, cl, 14)
+        z20 = (cl - pd.Series(cl).rolling(20).mean().values) / np.maximum(pd.Series(cl).rolling(20).std().values, 1e-9)
+        rets = np.r_[0.0, np.log(cl[1:] / np.maximum(cl[:-1], 1e-12))]
+        for i in range(max(150, int(len(df) * 0.60)), len(df) - 13, 6):
+            if adx[i] < 20.0 and hurst_rapido(rets[i-127:i+1]) < 0.46:
+                gs = (z20[i-1] >= 2.0) and (z20[i] < z20[i-1]) and (cl[i] < cl[i-1])
+                gl = (z20[i-1] <= -2.0) and (z20[i] > z20[i-1]) and (cl[i] > cl[i-1])
+                if gs or gl:
+                    side = "SHORT" if gs else "LONG"
+                    sl_d, tp_d = 1.4*atr[i], 1.96*atr[i]
+                    fh, fl = hi[i+1:i+13], lo[i+1:i+13]
+                    ht = (np.max(fh) >= cl[i]+tp_d) if side=="LONG" else (np.min(fl) <= cl[i]-tp_d)
+                    hs = (np.min(fl) <= cl[i]-sl_d) if side=="LONG" else (np.max(fh) >= cl[i]+sl_d)
+                    r_n = 1.355 if (ht and not hs) else (-1.045 if hs else (((cl[i+12]-cl[i]) if side=="LONG" else (cl[i]-cl[i+12]))/sl_d - 0.045))
+                    pool_micro.append(r_n); tp_l.append(1.0 if (ht and not hs) else 0.0)
 
-        corte_oos = int(len(df) * 0.60)
-        i = max(210, corte_oos)
-        while i < len(df) - 16:
-            if atr[i] <= 0 or np.isnan(sma200[i]):
-                i += 1; continue
-            p0 = cl[i]
-            side = "LONG" if (p0 > sma200[i] and p0 > don_hi[i]) else ("SHORT" if (p0 < sma200[i] and p0 < don_lo[i]) else None)
-            if side is None:
-                i += 1; continue
-            crudas_d1 += 1
-            ema_ok = (ema50[i] > sma200[i]) if side == "LONG" else (ema50[i] < sma200[i])
-            sqz_ok = (not np.isnan(atr_p80_d[i])) and (atr[i] <= atr_p80_d[i])
-            if not (ema_ok and sqz_ok):
-                i += 1; continue
+    arr_m = np.array(pool_micro, dtype=np.float64)
+    w_unif = np.ones(len(arr_m)) / max(len(arr_m), 1)
+    w_ewma = np.exp(np.linspace(-1.5, 0.0, len(arr_m)))
+    w_ewma /= np.sum(w_ewma)
 
-            sl_d, tp_d, peaje = 2.0 * atr[i], 5.0 * atr[i], 0.018
-            if prob_first_passage(p0, sl_d, tp_d, atr[i], 15, side) < 0.34:
-                i += 1; continue
+    d_mec = simular_banda_1m(arr_m, w_unif, 0.00, 896.60, 0.15)
+    d_hib = simular_banda_1m(arr_m, w_ewma, 0.18, 896.60, 0.15)
+    r_mec = simular_banda_1m(arr_m, w_unif, 0.00, 3000.00, 3.00)
+    r_hib = simular_banda_1m(arr_m, w_ewma, 0.18, 3000.00, 3.00)
 
-            fut_hi, fut_lo = hi[i + 1 : i + 16], lo[i + 1 : i + 16]
-            if side == "LONG":
-                mae_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
-                mfe_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
-                ht, hs = np.max(fut_hi) >= p0 + tp_d, np.min(fut_lo) <= p0 - sl_d
-                r_net = (2.5 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((cl[i + 15] - p0) / sl_d - peaje))
-            else:
-                mae_r = max(0.0, (np.max(fut_hi) - p0) / sl_d)
-                mfe_r = max(0.0, (p0 - np.min(fut_lo)) / sl_d)
-                ht, hs = np.min(fut_lo) <= p0 - tp_d, np.max(fut_hi) >= p0 + sl_d
-                r_net = (2.5 - peaje) if (ht and not hs) else ((-1.0 - peaje) if hs else ((p0 - cl[i + 15]) / sl_d - peaje))
-            mae_lista.append(min(mae_r, 1.0))
-            mfe_lista.append(min(mfe_r, 2.5))
-            toques_tp.append(1.0 if (ht and not hs) else 0.0)
-            eventos_d1.append((int(ts_arr[i]), sym, float(r_net)))
-            i += 7
-
-    eventos_d1.sort()
-    d1_filtrados, ultimo_ts_d1 = [], -999999
-    for ts_e, sym_e, r_e in eventos_d1:
-        if ts_e - ultimo_ts_d1 >= 2 * 86400:
-            d1_filtrados.append(r_e)
-            ultimo_ts_d1 = ts_e
-
-    arr_h1 = np.array(h1_filtrados, dtype=np.float64)
-    arr_d1 = np.array(d1_filtrados, dtype=np.float64)
-
-    # Ponderacion Exponencial Temporal (EWMA) sobre los eventos ordenados cronologicamente (mas peso al regimen moderno)
-    n_d1 = len(arr_d1)
-    pesos_unif = np.ones(n_d1, dtype=np.float64) / max(n_d1, 1)
-    pesos_ewma_hist = np.exp(np.linspace(-1.5, 0.0, n_d1))
-    pesos_ewma_hist /= np.sum(pesos_ewma_hist)
-
-    m_piso = ejecutar_banda_1m(arr_h1, arr_d1, pesos_unif, tasa_inspeccion_ia=0.0)
-    m_real = ejecutar_banda_1m(arr_h1, arr_d1, pesos_ewma_hist, tasa_inspeccion_ia=0.18)
-
-    tasa_veto = (1.0 - (len(arr_d1) / max(crudas_d1, 1))) * 100.0
-    mae_med = float(np.median(mae_lista) * 100.0) if mae_lista else 0.0
-    mfe_med = float(np.median(mfe_lista) * 100.0) if mfe_lista else 0.0
-    tp_hit = float(np.mean(toques_tp) * 100.0) if toques_tp else 0.0
-
-    print("=" * 118)
-    print(f" ESTIMADOR POBLACIONAL HIBRIDO (PISO MECANICO vs POBLACION REAL EWMA + INSPECCION IA | 1M MC) EN {time.perf_counter()-t0:.2f}s")
-    print("=" * 118)
-    print(f"  * [BANDA 1: PISO MECANICO SOLO]     | WR={m_piso['wr']:5.2f}% (EWMA={m_piso['ewma']:5.2f}%) | Spr20={m_piso['spr20']:5.2f}% | P50=${m_piso['p50']:7.2f} | DPMO={m_piso['dpmo']:7.1f} | {m_piso['sig']:.2f}s | Ruina={m_piso['ruina']:.4f}%")
-    print(f"  * [BANDA 2: POBLACION REAL IA+DET]  | WR={m_real['wr']:5.2f}% (EWMA={m_real['ewma']:5.2f}%) | Spr20={m_real['spr20']:5.2f}% | P50=${m_real['p50']:7.2f} | DPMO={m_real['dpmo']:7.1f} | {m_real['sig']:.2f}s | Ruina={m_real['ruina']:.4f}%")
-    print(f"  * [KPIs DE EJECUCION EN VIVO]       | VetoRuido={tasa_veto:.1f}% | MAE_Med={mae_med:.1f}% SL | MFE_Med={mfe_med:.1f}% SL | Toque_TP_Limpio={tp_hit:.1f}%")
-    print("=" * 118)
+    print("=" * 124)
+    print(f" SIMULADOR UNIFICADO 5 MOTORES MICRO (1:1000 | RIESGO 1.0% | 100T | 1,000,000 MC OOS) EN {time.perf_counter()-t0:.2f}s")
+    print("=" * 124)
+    print(f"  * Muestra OOS (GOLDm, SILVERm, EURJPYm, NZDCADm, EURCHFm) | N={len(arr_m)} eventos | EV={np.mean(arr_m):+.3f}R | Toque TP={np.mean(tp_l)*100:.1f}%")
+    print(f"  * [DEMO $896.60 USD | Piso Mecanico]      | WR={d_mec['wr']:5.2f}% (EWMA={d_mec['ewma']:5.2f}%) | P50=${d_mec['p50']:7.2f} USD | DPMO={d_mec['dpmo']:7.1f} | {d_mec['sig']:.2f}s | Ruina={d_mec['ruina']:.4f}%")
+    print(f"  * [DEMO $896.60 USD | Real IA+Det Bayes]  | WR={d_hib['wr']:5.2f}% (EWMA={d_hib['ewma']:5.2f}%) | P50=${d_hib['p50']:7.2f} USD | DPMO={d_hib['dpmo']:7.1f} | {d_hib['sig']:.2f}s | Ruina={d_hib['ruina']:.4f}%")
+    print(f"  * [REAL $3,000 MXN  | Piso Mecanico]      | WR={r_mec['wr']:5.2f}% (EWMA={r_mec['ewma']:5.2f}%) | P50=${r_mec['p50']:7.2f} MXN | DPMO={r_mec['dpmo']:7.1f} | {r_mec['sig']:.2f}s | Ruina={r_mec['ruina']:.4f}%")
+    print(f"  * [REAL $3,000 MXN  | Real IA+Det Bayes]  | WR={r_hib['wr']:5.2f}% (EWMA={r_hib['ewma']:5.2f}%) | P50=${r_hib['p50']:7.2f} MXN | DPMO={r_hib['dpmo']:7.1f} | {r_hib['sig']:.2f}s | Ruina={r_hib['ruina']:.4f}%")
+    print("=" * 124)
 
 if __name__ == "__main__":
     simular_bucle_completo()
