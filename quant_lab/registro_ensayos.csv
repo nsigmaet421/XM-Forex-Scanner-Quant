@@ -45,3 +45,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-01T20:13:42Z,"Kaizen #43 Orden Limite Retroceso -0.35x SL + TP 1.5/1.8R (1,000,000 MC -> Seleccion Adversa 1.50 Sigma)",DUAL_LIMIT_PULLBACK,1.01,0.002,VETADO
 2027-01-02T02:03:30Z,"Auditoria PCA 9 Factores Macro (1,000,000 MC): Vetar Divisas D1 (PF<=1.05) y Fraccionar 1:1000 solo en 4 Motores Certificados (4.67 Sigma)",PCA_4_FACTORES,1.93,0.411,APROBADO
 2027-01-02T02:38:35Z,"Fase 2 Bloque Yen: EURJPYm# Momentum Sesion Tokio/Londres H1 (OOS Ciego -> WR 52.6%, PF 1.76, +0.354R)",EURJPY_H1_SESION,1.76,0.354,APROBADO
+2027-01-02T02:51:27Z,Fase 2 Factor 4 USD (EURUSD/GBPUSD/AUDUSD): Sweep M15 (PF 0.51) y London Breakout M15 (PF 0.66) -> Ruido Bidireccional,USD_M15_INTRADAY,0.66,-0.252,VETADO
