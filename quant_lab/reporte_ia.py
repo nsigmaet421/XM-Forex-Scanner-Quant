@@ -16,7 +16,18 @@ ROOT_LAB = Path(__file__).resolve().parent
 OUT_JSON = ROOT_LAB / "reporte_ia.json"
 CSV_BITACORA = ROOT_LAB / "bitacora_ia.csv"
 
-ACTIVOS_CORE = ["GOLD#", "BTCUSD#"]
+def cargar_portafolio_unico() -> tuple[list[str], float, dict]:
+    p_cfg = Path(__file__).resolve().parent.parent / "config_portafolio_activo.json"
+    if p_cfg.exists():
+        data = json.loads(p_cfg.read_text(encoding="utf-8"))
+        activos = [f"{a['simbolo']}#" for a in data.get("activos", []) if a.get("activo", False)]
+        riesgo = float(data.get("riesgo_por_operacion_pct", 1.0)) / 100.0
+        mapa = {a["simbolo"]: a for a in data.get("activos", []) if a.get("activo", False)}
+        if activos:
+            return activos, riesgo, mapa
+    return ["GOLD#", "SILVER#", "NZDCAD#", "EURCHF#", "AI_INDX#", "ChinaInternet#", "Crypto_10#", "TrumpWinners#"], 0.010, {}
+
+ACTIVOS_CORE, RIESGO_PORTAFOLIO_PCT, MAPA_FACTORES_ACTIVOS = cargar_portafolio_unico()
 UNIVERSO_SISTEMICO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURJPY#", "NZDCAD#", "EURCHF#", "AI_INDX#", "ChinaInternet#", "Crypto_10#", "EURUSD#"]
 SENSORES_MACRO = [
     ("EURUSD", ["EURUSD#", "EURUSD"]),
@@ -560,7 +571,7 @@ def main() -> None:
 
     core_out = {}
     registros_csv = []
-    riesgo_usd = acc.balance * 0.015
+    riesgo_usd = acc.balance * RIESGO_PORTAFOLIO_PCT
     for a_pref in ACTIVOS_CORE:
         cands = [a_pref, a_pref.replace("#", "")]
         sym, rm1 = sincronizar_y_obtener_velas(cands, mt5.TIMEFRAME_M1, dias_atras=5, n_fallback=5000)
