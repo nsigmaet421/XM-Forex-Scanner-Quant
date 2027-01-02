@@ -103,7 +103,11 @@ def correr_blind_walk_1m(series: dict[str, np.ndarray], cap_ini: float, paso_lot
         for arr_d in series.values():
             max_ini = len(arr_d) - HORIZONTE_DIAS - 1
             if max_ini <= 10: continue
-            starts = rng.integers(0, max_ini, size=BATCH)
+            # Suavizacion Exponencial (EWMA, half-life = 2.5 anios): pondera mas los cortes recientes que los antiguos
+            t_idx = np.arange(max_ini, dtype=np.float64)
+            w_exp = np.exp(-0.28 * (max_ini - 1 - t_idx) / 252.0)
+            w_exp /= np.sum(w_exp)
+            starts = rng.choice(max_ini, size=BATCH, replace=True, p=w_exp)
             idx = starts[:, None] + np.arange(HORIZONTE_DIAS)[None, :]
             vals = arr_d[idx]
             if usar_ia_roc:
@@ -146,7 +150,7 @@ def simular_bucle_completo() -> None:
     series = construir_series_blind_walk(activos_on)
 
     print("=" * 122)
-    print(f" BLIND WALK OFICIAL SOBRE EL PASADO (1,000,000 CORTES T -> AVANCE 252 DIAS REALES | {len(series)} ACTIVOS ACTIVOS)")
+    print(f" BLIND WALK + WALK-FORWARD CON SUAVIZACION EXPONENCIAL EWMA (1,000,000 CORTES T -> 252 DIAS REALES) (1,000,000 CORTES T -> AVANCE 252 DIAS REALES | {len(series)} ACTIVOS ACTIVOS)")
     print("=" * 122)
     for label, cap, paso, ia in [
         ("DEMO $896.60 USD | Piso Mecanico", 896.60, 0.15, False),
