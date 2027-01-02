@@ -1,17 +1,17 @@
 {
-  "version": "6.0-CARTERA-ELITE-8-MOTORES-6SIGMA",
+  "version": "7.0-CARTERA-ELITE-9-MOTORES-6.25SIGMA",
   "apalancamiento": 1000,
   "riesgo_por_operacion_pct": 1.5,
-  "max_posiciones_simultaneas": 8,
+  "max_posiciones_simultaneas": 9,
   "activos": [
-    {"simbolo": "GOLD",         "factor": "1_Oro_D1",         "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.025, "swap_dia_r": 0.000},
+    {"simbolo": "GOLD",         "factor": "1_Oro_D1",         "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.022, "swap_dia_r": 0.000},
     {"simbolo": "SILVER",       "factor": "2_Plata_D1",       "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.030, "swap_dia_r": 0.004},
-    {"simbolo": "AI_INDX",      "factor": "3_Tech_IA_USA",    "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.030, "swap_dia_r": 0.007},
-    {"simbolo": "Crypto_10",    "factor": "4_Cripto_Canasta", "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.030, "swap_dia_r": 0.008},
-    {"simbolo": "TrumpWinners", "factor": "5_Ciclico_USA",    "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.030, "swap_dia_r": 0.007},
-    {"simbolo": "GOLD_H4",      "factor": "6_Oro_H4_Swing",   "motor": "TENDENCIA_H4",  "activo": true,  "peaje_r": 0.030, "swap_dia_r": 0.000},
-    {"simbolo": "NZDCAD",       "factor": "7_Oceania_H4",     "motor": "LATERAL_H4",    "activo": true,  "peaje_r": 0.045, "swap_dia_r": 0.006},
-    {"simbolo": "EURJPY",       "factor": "8_Yen_H1_Sesion",  "motor": "JPY_H1_SESION", "activo": true,  "peaje_r": 0.045, "swap_dia_r": 0.000},
-    {"simbolo": "EURCHF",       "factor": "9_Europa_H4",      "motor": "LATERAL_H4",    "activo": false, "peaje_r": 0.045, "swap_dia_r": 0.005}
+    {"simbolo": "AI_INDX",      "factor": "3_Tech_IA_USA",    "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.028, "swap_dia_r": 0.007},
+    {"simbolo": "Crypto_10",    "factor": "4_Cripto_Canasta", "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.032, "swap_dia_r": 0.008},
+    {"simbolo": "TrumpWinners", "factor": "5_Ciclico_USA",    "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.028, "swap_dia_r": 0.007},
+    {"simbolo": "FAANGs_10",    "factor": "6_Tech_FAANG_USA", "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.028, "swap_dia_r": 0.007},
+    {"simbolo": "GOLD_H4",      "factor": "7_Oro_H4_Swing",   "motor": "TENDENCIA_H4",  "activo": true,  "peaje_r": 0.028, "swap_dia_r": 0.000},
+    {"simbolo": "NZDCAD",       "factor": "8_Oceania_H4",     "motor": "LATERAL_H4",    "activo": true,  "peaje_r": 0.048, "swap_dia_r": 0.006},
+    {"simbolo": "EURJPY",       "factor": "9_Yen_H1_Sesion",  "motor": "JPY_H1_SESION", "activo": true,  "peaje_r": 0.036, "swap_dia_r": 0.000}
   ]
 }
