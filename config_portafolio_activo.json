@@ -1,7 +1,7 @@
 {
   "version": "6.0-CARTERA-ELITE-8-MOTORES-6SIGMA",
   "apalancamiento": 1000,
-  "riesgo_por_operacion_pct": 1.0,
+  "riesgo_por_operacion_pct": 1.5,
   "max_posiciones_simultaneas": 8,
   "activos": [
     {"simbolo": "GOLD",         "factor": "1_Oro_D1",         "motor": "CTA_D1",        "activo": true,  "peaje_r": 0.025, "swap_dia_r": 0.000},
