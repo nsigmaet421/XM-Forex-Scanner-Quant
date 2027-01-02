@@ -6,12 +6,12 @@
   "activos": [
     {"simbolo": "GOLD",          "factor": "1_Oro",           "motor": "GOLD_H1_SHORT", "activo": true, "peaje_r": 0.035, "swap_dia_r": 0.000},
     {"simbolo": "SILVER",        "factor": "2_Plata",         "motor": "CTA_D1",        "activo": true, "peaje_r": 0.025, "swap_dia_r": 0.004},
-    {"simbolo": "EURJPY",        "factor": "3_Yen_Sesion",    "motor": "JPY_H1_SESION", "activo": true, "peaje_r": 0.045, "swap_dia_r": 0.000},
+    {"simbolo": "EURJPY",        "factor": "3_Yen_Sesion",    "motor": "JPY_H1_SESION", "activo": false, "peaje_r": 0.045, "swap_dia_r": 0.000},
     {"simbolo": "NZDCAD",        "factor": "4_Oceania_H4",    "motor": "LATERAL_H4",    "activo": true, "peaje_r": 0.045, "swap_dia_r": 0.006},
     {"simbolo": "EURCHF",        "factor": "5_Europa_H4",     "motor": "LATERAL_H4",    "activo": true, "peaje_r": 0.045, "swap_dia_r": 0.005},
     {"simbolo": "AI_INDX",       "factor": "6_Tech_IA_USA",   "motor": "CTA_D1",        "activo": true, "peaje_r": 0.030, "swap_dia_r": 0.007},
     {"simbolo": "ChinaInternet", "factor": "7_Tech_China",    "motor": "CTA_D1",        "activo": true, "peaje_r": 0.030, "swap_dia_r": 0.006},
     {"simbolo": "Crypto_10",     "factor": "8_Cripto_Canasta","motor": "CTA_D1",        "activo": true, "peaje_r": 0.035, "swap_dia_r": 0.008},
-    {"simbolo": "TrumpWinners",  "factor": "9_Respaldo_USA",  "motor": "CTA_D1",        "activo": false,"peaje_r": 0.030, "swap_dia_r": 0.007}
+    {"simbolo": "TrumpWinners",  "factor": "9_Respaldo_USA",  "motor": "CTA_D1",        "activo": true,"peaje_r": 0.030, "swap_dia_r": 0.007}
   ]
 }
