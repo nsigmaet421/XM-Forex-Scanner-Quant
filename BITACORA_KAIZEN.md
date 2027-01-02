@@ -220,3 +220,20 @@ Para evitar contaminación de métricas entre la cuenta Demo Standard (`USD`) y 
 * **Hallazgos Clave Sellados (Ensayo #42):** Veto matemático al Breakeven prematuro en +1.0R (restaurando el éxito de 71.70% a 96.45% / 3.30 Sigma), confirmación de MAE Mediano = 71.6% SL (que justifica entradas límite retrocedidas) y Toque TP Limpio = 19.5% (que justifica órdenes divididas 65% TP1 + 35% TP2).
 ### 5. Estimador Poblacional Híbrido Sellado (Inferencia Bayesiana Empírica / James-Stein + Transferencia EWMA)
 * **Regla Permanente (1 Ene 2027):** Toda corrida 1,000,000 MC Blind Walk-Forward reporta obligatoriamente el **Piso Mecánico Solo** (WR = 57.46%, 3.30 σ) junto con la **Población Real Híbrida (Determinista + IA Cognitiva)** mediante Contracción Bayesiana Empírica + Transferencia de Aprendizaje EWMA (WR = 64.45%, EWMA = 64.79%, Saldo P50 = ,659.49 USD, 4.35 σ,  .00000% ruina).
+
+---
+
+## Capítulo IX — Meta Arquitectónica 2027: Portafolio Descorrelacionado (`1:1000` | Hasta 10 Factores) y Dimensionamiento Universal por `Tick Value`
+
+**Fecha de Sellado:** 1 de enero de 2027 (`20:25 PM` Puebla)
+
+### 1. Meta de Diversificación y Eficiencia de Capital (`Apalancamiento 1:1000`)
+* **Objetivo:** Escalar de nuestros **4 factores independientes certificados** (**Fase 1:** `GOLD`, `OILCash`, `US30/US500`, `BTC/ETH/SILVER`) hacia una cartera óptima de **8 a 10 bloques macroeconómicos descorrelacionados** (**Fase 2:** *Reversión a la Media* en `USD` y cruces `H4`, *Momentum de Sesión* en `JPY` y *Apertura Local* en `GER40/JP225`), operando posiciones fraccionadas (`~0.33%–0.50%` de riesgo individual = `$10–$15 MXN` por trade sobre `$3,000.00 MXN`) con **`Margin Level > 8,000%`**.
+* **Regla de Aduana:** Ningún bloque nuevo de Fase 2 entra a producción sin aprobar **`1,000,000` escenarios Walk-Forward *Out-of-Sample*** con `PF > 1.30`, `Cpk >= 1.33` post-*spread* y `0.00000%` ruina.
+
+### 2. Ley *Poka-Yoke* de Dimensionamiento Universal por `Contract Size` y `Tick Value`
+Dado que `0.10` lotes no valen ni mueven lo mismo entre activos (`0.10` en `EURUSDm#`/`GOLDm#` ≈ `$6 MXN` por SL vs. `0.10` en `OILCash#`/`US30Cash#` ≈ `$100 MXN` por SL), **queda estrictamente prohibido fijar un lotaje constante a ciegas**. Toda orden calcula su volumen en tiempo real mediante `mt5.symbol_info()`:
+$$\text{Lote} = \frac{\text{Riesgo\_Presupuestado}}{\text{Puntos\_SL} \times \left(\text{trade\_tick\_value} \times \frac{\text{point}}{\text{trade\_tick\_size}}\right)}$$
+* **Freno Automático:** Si el lote matemático resulta inferior al mínimo del servidor (`symbol_info.volume_min`, ej. `0.10` en instrumentos sin contrato Micro), la orden se **bloquea automáticamente** para impedir sobre-riesgo.
+### 4. Nuevo Motor Micro Certificado para Etapa 1 ($3,000 MXN): EURJPYm# (Ensayo #45 APROBADO)
+* **Regla Física (H1):** Momentum exclusivo en apertura de Tokio ( 0:00–03:00 UTC) y Londres ( 7:00–11:00 UTC), Precio > EMA50 > EMA200 (o viceversa), ruptura Donchian 6h, Hurst DFA-1 > 0.54, RVOL >= 1.0, SL = 1.3x ATR, TP = 2.0R (8h max). Resultado *Out-of-Sample* ciego: WR = 52.6%, PF = 1.76, EV = +0.354R (viable con  .10–0.20 lotes Micro en $3,000 MXN).
