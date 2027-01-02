@@ -121,7 +121,7 @@ def correr_blind_walk_1m(series: dict[str, np.ndarray], cap_ini: float, paso_lot
         eq = np.full((BATCH, HORIZONTE_DIAS + 1), cap_ini, dtype=np.float64)
         for t in range(HORIZONTE_DIAS):
             cur = eq[:, t]
-            rc = np.maximum(np.floor((cur * 0.010) / paso_lote) * paso_lote, paso_lote)
+            rc = np.maximum(np.floor((cur * 0.015) / paso_lote) * paso_lote, paso_lote)
             eq[:, t + 1] = np.maximum(cur + rc * r_mat[:, t], 0.0)
 
         fin_eq[b:b+BATCH] = eq[:, -1]
