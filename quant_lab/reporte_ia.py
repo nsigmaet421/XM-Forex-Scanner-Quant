@@ -17,10 +17,10 @@ OUT_JSON = ROOT_LAB / "reporte_ia.json"
 CSV_BITACORA = ROOT_LAB / "bitacora_ia.csv"
 
 ACTIVOS_CORE = ["GOLD#", "BTCUSD#"]
-UNIVERSO_SISTEMICO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURJPY#", "EURUSD#"]
+UNIVERSO_SISTEMICO = ["GOLD#", "BTCUSD#", "ETHUSD#", "US100Cash#", "US500Cash#", "US30Cash#", "OILCash#", "USDJPY#", "EURJPY#", "NZDCAD#", "EURCHF#", "EURUSD#"]
 SENSORES_MACRO = [
     ("EURUSD", ["EURUSD#", "EURUSD"]),
-    ("USDJPY", ["USDJPY#", "EURJPY#", "USDJPY"]),
+    ("USDJPY", ["USDJPY#", "EURJPY#", "NZDCAD#", "EURCHF#", "USDJPY"]),
     ("ETHUSD", ["ETHUSD#", "ETHUSD"]),
     ("GOLD",   ["GOLD#", "GOLD", "XAUUSD#", "XAUUSD"]),
     ("BTCUSD", ["BTCUSD#", "BTCUSD"]),
