@@ -53,3 +53,4 @@ timestamp_utc,hipotesis,activo,pf_oos,ev_r,veredicto
 2027-01-02T03:05:31Z,"Kaizen #51 Cruces Laterales H4 (ADX<20 + Hurst<0.46): NZDCADm# (WR 55.6%, PF 1.66, +0.267R) y EURCHFm# (PF 1.30, +0.138R)",CRUCES_H4_ADX20,1.66,0.267,APROBADO
 2027-01-02T03:07:03Z,Kaizen #52 Pares Mayores USD/JPY H4 (ADX<20 + Hurst<0.46): EURUSD/GBPUSD/AUDUSD/USDCHF/USDJPY/CADJPY (PF 0.49-1.01 -> Choques Fed),MAYORES_H4_ADX20,1.01,0.004,VETADO
 2027-01-02T03:20:21Z,"Kaizen #54 Nuevos Candidatos Micro: AI_INDX# CTA D1 APROBADO (WR 50.0%, PF 1.84, +0.430R | Min 0.01); AUDJPY/NZDJPY/CADCHF/CHN50/GerMid50 VETADOS",AI_INDX_D1_CTA,1.84,0.43,APROBADO
+2027-01-02T03:22:12Z,"Kaizen #55 Indices Tematicos Bajo Contrato (Min 0.01-0.05): ChinaInternet# (PF 1.60, +0.279R), Crypto_10# (PF 1.40, +0.172R) y TrumpWinners# (PF 2.47, +0.409R) APROBADOS",TEMATICOS_D1_CTA,1.6,0.279,APROBADO
